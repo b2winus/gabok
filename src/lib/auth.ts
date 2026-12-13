@@ -1,0 +1,53 @@
+import { redirect } from "next/navigation";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
+import type { Profile } from "@/lib/types";
+
+function adminEmails(): string[] {
+  return (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/** 로그인한 사용자와 프로필. ADMIN_EMAILS에 있는 사람은 자동으로 관리자·승인 처리. */
+export async function getSession(): Promise<{ userId: string; profile: Profile } | null> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+
+  const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  let profile = data as Profile | null;
+
+  const shouldBeAdmin = !!user.email && adminEmails().includes(user.email.toLowerCase());
+  if (!profile || (shouldBeAdmin && (profile.role !== "admin" || !profile.approved))) {
+    const admin = createAdminClient();
+    const { data: upserted } = await admin
+      .from("profiles")
+      .upsert({
+        id: user.id,
+        email: user.email,
+        name: profile?.name || (user.user_metadata?.name as string) || "",
+        ...(shouldBeAdmin ? { role: "admin", approved: true } : {}),
+      })
+      .select("*")
+      .single();
+    profile = upserted as Profile;
+  }
+  return { userId: user.id, profile };
+}
+
+/** 승인된 회원만 통과. 아니면 로그인/승인대기 화면으로. */
+export async function requireMember() {
+  const s = await getSession();
+  if (!s) redirect("/login");
+  if (!s.profile.approved && s.profile.role !== "admin") redirect("/pending");
+  return s;
+}
+
+export async function requireAdmin() {
+  const s = await requireMember();
+  if (s.profile.role !== "admin") redirect("/");
+  return s;
+}

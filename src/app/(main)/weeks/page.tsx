@@ -1,0 +1,36 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { formatDate } from "@/lib/format";
+
+export default async function WeeksPage() {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("weeks")
+    .select("id, service_date, title, sermon")
+    .eq("status", "published")
+    .order("service_date", { ascending: false, nullsFirst: false })
+    .limit(200);
+
+  return (
+    <div>
+      <h1 className="px-1 pt-2 font-serif text-2xl font-bold">지난 주보</h1>
+      <ul className="mt-4 space-y-2">
+        {(data ?? []).map((w) => (
+          <li key={w.id}>
+            <Link href={`/weeks/${w.id}`} className="card block p-4 hover:border-accent/40">
+              <p className="text-xs text-muted">{formatDate(w.service_date)}</p>
+              <p className="mt-0.5 font-semibold">{w.title || "가복청년 예배"}</p>
+              {w.sermon?.title && (
+                <p className="mt-0.5 text-sm text-ink/70">
+                  {w.sermon.title}
+                  {w.sermon.passages?.[0]?.reference ? ` · ${w.sermon.passages[0].reference}` : ""}
+                </p>
+              )}
+            </Link>
+          </li>
+        ))}
+        {!data?.length && <p className="card text-center text-sm text-muted">아직 없어요.</p>}
+      </ul>
+    </div>
+  );
+}

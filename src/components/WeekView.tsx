@@ -1,0 +1,91 @@
+import type { Week } from "@/lib/types";
+import { formatDate } from "@/lib/format";
+
+export default function WeekView({ week }: { week: Week }) {
+  const { sermon } = week;
+  const hasSermon = sermon.title || sermon.preacher || sermon.passages.length > 0 || sermon.summary;
+  return (
+    <div className="space-y-4">
+      <div className="px-1 pt-2">
+        <p className="label">{formatDate(week.service_date) || "날짜 미정"}</p>
+        <h1 className="mt-1 font-serif text-2xl font-bold leading-snug">{week.title || "가복청년 예배"}</h1>
+      </div>
+
+      {hasSermon && (
+        <section className="card border-accent/20 bg-gradient-to-b from-accent-soft/60 to-white">
+          <p className="label">오늘의 말씀</p>
+          {sermon.title && <h2 className="mt-2 font-serif text-xl font-bold">{sermon.title}</h2>}
+          {sermon.preacher && <p className="mt-1 text-sm text-muted">{sermon.preacher}</p>}
+          {sermon.passages.map((p, i) => (
+            <div key={i} className="mt-4">
+              <p className="inline-block rounded-full bg-accent px-3 py-1 text-sm font-semibold text-white">
+                {p.reference}
+              </p>
+              {p.text && (
+                <p className="mt-3 whitespace-pre-line font-serif text-[16px] leading-8 text-ink/90">{p.text}</p>
+              )}
+            </div>
+          ))}
+          {sermon.summary && (
+            <div className="mt-4 border-t border-line pt-4 text-[15px] leading-7 whitespace-pre-line">
+              {sermon.summary}
+            </div>
+          )}
+        </section>
+      )}
+
+      {week.worship_order.length > 0 && (
+        <section className="card">
+          <p className="label">예배 순서</p>
+          <ol className="mt-3 divide-y divide-line">
+            {week.worship_order.map((w, i) => (
+              <li key={i} className="flex items-start gap-3 py-2.5">
+                <span className="w-20 shrink-0 text-sm font-semibold text-accent">{w.item}</span>
+                <span className="flex-1 text-[15px]">{w.detail}</span>
+                {w.person && <span className="shrink-0 text-sm text-muted">{w.person}</span>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {week.announcements.length > 0 && (
+        <section className="card">
+          <p className="label">광고 · 소식</p>
+          <ul className="mt-3 space-y-4">
+            {week.announcements.map((a, i) => (
+              <li key={i} className="border-l-2 border-gold/60 pl-3">
+                <h3 className="font-semibold">{a.title}</h3>
+                {a.body && <p className="mt-1 text-[15px] leading-7 whitespace-pre-line text-ink/85">{a.body}</p>}
+                {(a.when || a.contact) && (
+                  <p className="mt-1.5 flex flex-wrap gap-x-3 text-sm text-muted">
+                    {a.when && <span>🗓 {a.when}</span>}
+                    {a.contact && <span>☎ {a.contact}</span>}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {week.prayer_requests.length > 0 && (
+        <section className="card">
+          <p className="label">함께 기도해요</p>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-7">
+            {week.prayer_requests.map((p, i) => (
+              <li key={i}>{p}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {week.notes && (
+        <section className="card">
+          <p className="label">그 밖에</p>
+          <p className="mt-2 text-[15px] leading-7 whitespace-pre-line">{week.notes}</p>
+        </section>
+      )}
+    </div>
+  );
+}
