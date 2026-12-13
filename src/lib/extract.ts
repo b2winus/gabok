@@ -3,7 +3,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import mammoth from "mammoth";
 
-const WeekSchema = z.object({
+export const WeekSchema = z.object({
   service_date: z.string().describe("예배 날짜 YYYY-MM-DD. 모르면 빈 문자열"),
   title: z.string().describe("이 주의 제목. 예: '2027년 1월 3일 가복청년 예배'"),
   sermon: z.object({
@@ -38,7 +38,7 @@ const WeekSchema = z.object({
 
 export type ExtractedWeek = z.infer<typeof WeekSchema>;
 
-const SYSTEM = `당신은 보성교회 가복청년(대학·청년부)의 주보 정리 도우미입니다.
+export const SYSTEM = `당신은 보성교회 가복청년(대학·청년부)의 주보 정리 도우미입니다.
 관리자가 올린 주보·광고·설교 자료(PDF, 사진, 문서, 텍스트)를 읽고 정해진 형식으로 정리합니다.
 
 규칙:
@@ -91,12 +91,17 @@ export async function extractWeek(files: FileInput[], hint = ""): Promise<Extrac
     text: `오늘 날짜(한국): ${today}\n${hint ? `관리자 메모: ${hint}\n` : ""}위 자료를 정리해 주세요.`,
   });
 
+  // 기본은 저렴한 Haiku(업로드 1번에 약 2원). AI_MODEL 환경변수로 바꿀 수 있음.
+  const model = process.env.AI_MODEL || "claude-haiku-5-5";
+  // 거절 시 다른 모델로 넘기는 서버 측 fallback은 Opus/Sonnet/Fable 에서만 지원
+  const fallback = /opus|sonnet|fable/.test(model)
+    ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
+    : {};
   const response = await client.beta.messages.parse({
-    model: "claude-opus-5-5",
+    model,
     max_tokens: 16000,
     system: SYSTEM,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+    ...fallback,
     output_config: { effort: "low", format: betaZodOutputFormat(WeekSchema) },
     messages: [{ role: "user", content }],
   });
@@ -108,4 +113,74 @@ export async function extractWeek(files: FileInput[], hint = ""): Promise<Extrac
     throw new Error("AI 정리 결과를 읽지 못했어요. 다시 시도해 주세요.");
   }
   return response.parsed_output;
+}
+
+export const aiEnabled = () => !!process.env.ANTHROPIC_API_KEY;
+
+/** claude.ai 등에 붙여넣을 요청문 (API 키 없이 무료로 쓰는 방법) */
+export function manualPrompt() {
+  const example = {
+    service_date: "2027-01-03",
+    title: "2027년 1월 3일 가복청년 예배",
+    sermon: {
+      title: "설교 제목",
+      preacher: "설교자",
+      passages: [{ reference: "요한복음 3:16-21", text: "파일에 실린 본문 (없으면 빈 문자열)" }],
+      summary: "",
+    },
+    worship_order: [{ item: "찬양", detail: "곡명", person: "찬양팀" }],
+    announcements: [{ title: "광고 제목", body: "내용", when: "일시", contact: "문의" }],
+    prayer_requests: ["기도제목"],
+    notes: "",
+  };
+  return `${SYSTEM}
+
+첨부한 주보 자료를 위 규칙대로 정리해서, 아래와 같은 모양의 JSON 하나만 코드블록으로 답해 주세요.
+값이 없으면 빈 문자열("")이나 빈 목록([])으로 두고, 키 이름은 바꾸지 마세요.
+
+${JSON.stringify(example, null, 2)}`;
+}
+
+/** 붙여넣은 글에서 JSON을 찾아 검사 */
+export function parsePasted(text: string): ExtractedWeek {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  let raw = fenced ? fenced[1] : text;
+  const a = raw.indexOf("{");
+  const b = raw.lastIndexOf("}");
+  if (a < 0 || b < a) throw new Error("붙여넣은 내용에서 JSON을 찾지 못했어요.");
+  raw = raw.slice(a, b + 1);
+  let obj: unknown;
+  try {
+    obj = JSON.parse(raw);
+  } catch {
+    throw new Error("JSON 모양이 깨져 있어요. AI 답변의 코드블록 전체를 복사해 주세요.");
+  }
+  const o = (obj ?? {}) as Record<string, unknown>;
+  const sermon = (o.sermon ?? {}) as Record<string, unknown>;
+  const str = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v));
+  const arr = (v: unknown) => (Array.isArray(v) ? v : []);
+  const rec = (v: unknown) => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
+  return {
+    service_date: str(o.service_date),
+    title: str(o.title),
+    sermon: {
+      title: str(sermon.title),
+      preacher: str(sermon.preacher),
+      passages: arr(sermon.passages).map((p) => ({ reference: str(rec(p).reference), text: str(rec(p).text) })),
+      summary: str(sermon.summary),
+    },
+    worship_order: arr(o.worship_order).map((w) => ({
+      item: str(rec(w).item),
+      detail: str(rec(w).detail),
+      person: str(rec(w).person),
+    })),
+    announcements: arr(o.announcements).map((x) => ({
+      title: str(rec(x).title),
+      body: str(rec(x).body),
+      when: str(rec(x).when),
+      contact: str(rec(x).contact),
+    })),
+    prayer_requests: arr(o.prayer_requests).map(str).filter(Boolean),
+    notes: str(o.notes),
+  };
 }

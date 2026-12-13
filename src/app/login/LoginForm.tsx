@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import ProfileFields, { checkProfileForm, emptyProfileForm, type ProfileForm } from "@/components/ProfileFields";
 
 const messages: Record<string, string> = {
   "Invalid login credentials": "이메일 또는 비밀번호가 맞지 않아요.",
@@ -13,7 +14,7 @@ const messages: Record<string, string> = {
 export default function LoginForm({ next }: { next: string }) {
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "signup">("login");
-  const [name, setName] = useState("");
+  const [profile, setProfile] = useState<ProfileForm>(emptyProfileForm);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -34,8 +35,9 @@ export default function LoginForm({ next }: { next: string }) {
         router.refresh();
       }
     } else {
-      if (!name.trim()) {
-        setError("이름을 적어 주세요.");
+      const problem = checkProfileForm(profile);
+      if (problem) {
+        setError(problem);
         setBusy(false);
         return;
       }
@@ -43,7 +45,11 @@ export default function LoginForm({ next }: { next: string }) {
         email,
         password,
         options: {
-          data: { name: name.trim() },
+          data: {
+            ...profile,
+            name: profile.name.trim(),
+            nickname: profile.nickname.trim(),
+          },
           emailRedirectTo: `${location.origin}/auth/callback`,
         },
       });
@@ -70,9 +76,6 @@ export default function LoginForm({ next }: { next: string }) {
           </button>
         ))}
       </div>
-      {mode === "signup" && (
-        <input className="input" placeholder="이름 (예: 홍길동)" value={name} onChange={(e) => setName(e.target.value)} />
-      )}
       <input
         className="input"
         type="email"
@@ -92,6 +95,11 @@ export default function LoginForm({ next }: { next: string }) {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
+      {mode === "signup" && (
+        <div className="border-t border-line pt-3">
+          <ProfileFields value={profile} onChange={setProfile} />
+        </div>
+      )}
       {error && <p className="text-sm text-red-600">{error}</p>}
       {info && <p className="text-sm text-accent">{info}</p>}
       <button className="btn w-full" disabled={busy}>

@@ -23,12 +23,22 @@ export async function getSession(): Promise<{ userId: string; profile: Profile }
   const shouldBeAdmin = !!user.email && adminEmails().includes(user.email.toLowerCase());
   if (!profile || (shouldBeAdmin && (profile.role !== "admin" || !profile.approved))) {
     const admin = createAdminClient();
+    const meta = (user.user_metadata ?? {}) as Record<string, string | undefined>;
     const { data: upserted } = await admin
       .from("profiles")
       .upsert({
         id: user.id,
         email: user.email,
-        name: profile?.name || (user.user_metadata?.name as string) || "",
+        ...(profile
+          ? {}
+          : {
+              name: meta.name ?? "",
+              nickname: meta.nickname ?? "",
+              phone: meta.phone ?? "",
+              birthdate: meta.birthdate || null,
+              gender: meta.gender || null,
+              baptism: meta.baptism || null,
+            }),
         ...(shouldBeAdmin ? { role: "admin", approved: true } : {}),
       })
       .select("*")

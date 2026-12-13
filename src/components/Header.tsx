@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Profile } from "@/lib/types";
-import { signOut } from "@/app/actions";
 
 export default function Header({ profile }: { profile: Profile }) {
   return (
@@ -18,11 +17,7 @@ export default function Header({ profile }: { profile: Profile }) {
               관리
             </Link>
           )}
-          <form action={signOut}>
-            <button className="rounded-lg px-2.5 py-1.5 text-muted hover:bg-white" title={profile.name}>
-              로그아웃
-            </button>
-          </form>
+          <Link href="/me" className="rounded-lg px-2.5 py-1.5 text-muted hover:bg-white">내 정보</Link>
         </nav>
       </div>
     </header>

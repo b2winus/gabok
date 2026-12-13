@@ -3,6 +3,8 @@ import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/format";
 import Uploader from "./Uploader";
+import ManualPaste from "./ManualPaste";
+import { aiEnabled, manualPrompt } from "@/lib/extract";
 import { createBlankWeek } from "./actions";
 
 export default async function AdminPage() {
@@ -26,7 +28,24 @@ export default async function AdminPage() {
         </Link>
       </div>
 
-      <Uploader />
+      {aiEnabled() ? (
+        <>
+          <Uploader />
+          <details className="card">
+            <summary className="cursor-pointer text-sm text-muted">AI 키 없이 무료로 정리하기 (복사·붙여넣기)</summary>
+            <div className="mt-3">
+              <ManualPaste prompt={manualPrompt()} />
+            </div>
+          </details>
+        </>
+      ) : (
+        <section className="card">
+          <p className="label">새 주보 올리기 (복사·붙여넣기)</p>
+          <div className="mt-2">
+            <ManualPaste prompt={manualPrompt()} />
+          </div>
+        </section>
+      )}
 
       <form action={createBlankWeek} className="text-center">
         <button className="text-sm text-muted underline">파일 없이 직접 입력하기</button>

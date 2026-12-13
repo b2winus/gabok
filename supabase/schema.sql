@@ -5,17 +5,39 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text,
   name text not null default '',
+  nickname text not null default '',
+  phone text not null default '',
+  birthdate date,
+  gender text check (gender in ('male', 'female')),
+  baptism text check (baptism in ('baptized', 'confirmed', 'infant', 'catechumen', 'none')),
   role text not null default 'member' check (role in ('member', 'admin')),
   approved boolean not null default false,
   created_at timestamptz not null default now()
 );
 
--- 가입하면 profiles 행 자동 생성
+-- 예전 버전에서 올린 경우를 위한 열 추가
+alter table public.profiles add column if not exists nickname text not null default '';
+alter table public.profiles add column if not exists phone text not null default '';
+alter table public.profiles add column if not exists birthdate date;
+alter table public.profiles add column if not exists gender text check (gender in ('male', 'female'));
+alter table public.profiles add column if not exists baptism text
+  check (baptism in ('baptized', 'confirmed', 'infant', 'catechumen', 'none'));
+
+-- 가입하면 profiles 행 자동 생성 (가입 화면에서 받은 정보 포함)
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, email, name)
-  values (new.id, new.email, coalesce(new.raw_user_meta_data->>'name', ''))
+  insert into public.profiles (id, email, name, nickname, phone, birthdate, gender, baptism)
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data->>'name', ''),
+    coalesce(new.raw_user_meta_data->>'nickname', ''),
+    coalesce(new.raw_user_meta_data->>'phone', ''),
+    nullif(new.raw_user_meta_data->>'birthdate', '')::date,
+    nullif(new.raw_user_meta_data->>'gender', ''),
+    nullif(new.raw_user_meta_data->>'baptism', '')
+  )
   on conflict (id) do nothing;
   return new;
 end $$;

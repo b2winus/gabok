@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import type { Profile } from "@/lib/types";
+import { BAPTISMS, GENDERS, labelOf, type Profile } from "@/lib/types";
 import { removeMember, setMember } from "../actions";
 
 export default function MemberRow({ p, self }: { p: Profile; self: boolean }) {
@@ -15,9 +15,27 @@ export default function MemberRow({ p, self }: { p: Profile; self: boolean }) {
     <li className="card flex flex-wrap items-center gap-2 p-4">
       <div className="min-w-0 flex-1">
         <p className="font-semibold">
-          {p.name || "(이름 없음)"} {p.role === "admin" && <span className="ml-1 rounded bg-accent-soft px-1.5 text-xs text-accent">관리자</span>}
+          {p.name || "(이름 없음)"}
+          {p.nickname && <span className="ml-1 font-normal text-muted">({p.nickname})</span>}{" "}
+          {p.role === "admin" && <span className="ml-1 rounded bg-accent-soft px-1.5 text-xs text-accent">관리자</span>}
         </p>
-        <p className="truncate text-xs text-muted">{p.email}</p>
+        <p className="mt-0.5 text-sm text-ink/80">
+          {[
+            labelOf(GENDERS, p.gender),
+            p.birthdate ? p.birthdate.replaceAll("-", ".") : "",
+            labelOf(BAPTISMS, p.baptism),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+        <p className="truncate text-xs text-muted">
+          {p.phone && (
+            <a href={`tel:${p.phone}`} className="mr-2 underline">
+              {p.phone}
+            </a>
+          )}
+          {p.email}
+        </p>
       </div>
       {!p.approved && p.role !== "admin" ? (
         <>

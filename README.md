@@ -3,10 +3,15 @@
 보성교회 가복청년(대학·청년부)의 이번 주 예배 순서, 설교 말씀, 광고·소식을 보는 웹앱입니다.
 관리자가 주보 파일(PDF·사진·Word·텍스트)을 올리면 Claude AI가 자동으로 정리하고, 확인·수정 후 게시합니다.
 
-- 청년: 회원가입 → 임원 승인 → 이번 주 / 지난 주보 보기 (휴대폰 홈 화면에 추가 가능)
+- 청년: 회원가입(이름·별명·이메일·연락처·생년월일·성별·세례 여부) → 임원 승인 → 이번 주 / 지난 주보 보기, 내 정보 수정 (휴대폰 홈 화면에 추가 가능)
 - 관리자: 파일 올리기 → AI 정리 → 미리보기·수정 → 게시, 회원 승인·관리자 지정
 
-기술: Next.js 16 · Supabase(로그인, DB, 파일 보관) · Vercel(배포) · Claude API(`claude-opus-5-5`)
+기술: Next.js 16 · Supabase(로그인, DB, 파일 보관) · Vercel(배포) · Claude API(`claude-haiku-5-5`, 선택)
+
+## AI 정리 두 가지 방법
+- **자동 (API 키 있을 때)**: 파일을 올리면 바로 정리. Haiku 기준 업로드 1번에 약 2원.
+- **무료 복사·붙여넣기 (API 키 없어도 됨)**: 관리 화면에서 요청문을 복사 → claude.ai(Pro 구독)에 주보 파일과 함께 보내기 → 답변을 앱에 붙여넣기.
+  `ANTHROPIC_API_KEY` 를 비워두면 이 방식만 보입니다.
 
 ## 처음 설치 (한 번만)
 
@@ -20,12 +25,13 @@
    - Redirect URLs: `https://gabok.vercel.app/auth/callback` 추가
 5. **Project Settings → API** 에서 Project URL, `anon` key, `service_role` key 복사
 
-### 2. Anthropic API 키
-https://console.anthropic.com → API Keys → Create Key. 크레딧을 조금(예: $5) 충전하면 수십 주 이상 쓸 수 있습니다.
+### 2. Anthropic API 키 (선택)
+자동 정리를 쓰려면 https://console.anthropic.com → API Keys → Create Key. Claude Pro 구독과는 별도 요금이며, 최소 충전액($5)으로 사실상 수년 쓸 수 있습니다.
+건너뛰면 무료 복사·붙여넣기 방식으로 씁니다.
 
 ### 3. Vercel
 1. https://vercel.com → Add New → Project → GitHub `gabok` 저장소 Import
-2. **Environment Variables** 에 `.env.example` 의 값 5개 입력
+2. **Environment Variables** 에 `.env.example` 의 값 입력 (API 키는 선택)
    - `ADMIN_EMAILS` 에 관리자 이메일 (쉼표로 여러 명)
 3. Deploy
 
@@ -35,6 +41,7 @@ https://console.anthropic.com → API Keys → Create Key. 크레딧을 조금(�
 
 ## 매주 사용법
 1. **관리 → 새 주보 올리기** 에 파일을 올리고 **AI로 정리하기** (30초~1분)
+   - 또는 **복사·붙여넣기**: 요청문 복사 → claude.ai 에 파일과 함께 보내기 → 답변 붙여넣기
 2. 정리된 내용을 확인·수정하고 **미리보기**
 3. **저장하고 게시** → 청년들 화면에 바로 나타납니다
 

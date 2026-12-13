@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import type { Week } from "@/lib/types";
+import { parsePasted } from "@/lib/extract";
+import { insertDraftWeek } from "@/lib/weeks";
 
 type WeekInput = Pick<
   Week,
@@ -73,4 +75,15 @@ export async function removeMember(id: string) {
   if (error) return { error: error.message };
   revalidatePath("/admin/members");
   return { ok: true };
+}
+
+export async function createFromPaste(text: string) {
+  const s = await requireAdmin();
+  let id: string;
+  try {
+    id = await insertDraftWeek(parsePasted(text), s.userId);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
+  redirect(`/admin/weeks/${id}`);
 }
