@@ -8,7 +8,15 @@ export type Sermon = {
   questions: string[];
 };
 export type NewsCategory = "church" | "youth" | "migrant" | "goel";
-export type Announcement = { category: NewsCategory; title: string; body: string; when: string; contact: string };
+export type Announcement = {
+  category: NewsCategory;
+  title: string;
+  summary: string;
+  body: string;
+  when: string;
+  contact: string;
+  tags: string[];
+};
 
 export const NEWS_CATEGORIES: { value: NewsCategory; label: string; icon: string }[] = [
   { value: "youth", label: "가복청년 공지", icon: "📣" },
@@ -66,6 +74,8 @@ export function normalizeWeek(row: Record<string, unknown>): Week {
     announcements: (w.announcements ?? []).map((a) => ({
       ...a,
       category: isNewsCategory(a.category) ? a.category : "youth",
+      summary: a.summary ?? "",
+      tags: Array.isArray(a.tags) ? a.tags : [],
     })),
     prayer_requests: w.prayer_requests ?? [],
     notes: w.notes ?? "",
@@ -97,4 +107,16 @@ export function formatPhone(raw: string) {
   if (d.length < 4) return d;
   if (d.length < 8) return `${d.slice(0, 3)}-${d.slice(3)}`;
   return `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`;
+}
+
+/** "#수련회, 봉사 모집" → ["수련회", "봉사", "모집"] */
+export function parseTags(raw: string): string[] {
+  return Array.from(
+    new Set(
+      raw
+        .split(/[,\s#]+/)
+        .map((t) => t.trim())
+        .filter(Boolean),
+    ),
+  ).slice(0, 8);
 }

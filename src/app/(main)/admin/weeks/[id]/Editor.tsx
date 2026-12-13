@@ -6,6 +6,7 @@ import WeekView from "@/components/WeekView";
 import { NEWS_CATEGORIES, type Announcement, type Passage, type Week, type WorshipItem } from "@/lib/types";
 import { deleteWeek, saveWeek, sourceFileUrl } from "../../actions";
 import SermonFill from "./SermonFill";
+import TagInput from "./TagInput";
 
 function List<T>({
   items,
@@ -193,7 +194,7 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
             <List<Announcement>
               items={w.announcements}
               onChange={(v) => set("announcements", v)}
-              blank={{ category: "youth", title: "", body: "", when: "", contact: "" }}
+              blank={{ category: "youth", title: "", summary: "", body: "", when: "", contact: "", tags: [] }}
               addLabel="광고 추가"
               render={(a, setA) => (
                 <>
@@ -212,11 +213,13 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
                     ))}
                   </div>
                   <input className="input font-semibold" placeholder="제목" value={a.title} onChange={(e) => setA({ ...a, title: e.target.value })} />
+                  <input className="input" placeholder="한 줄 요약 (접혀 있을 때 보여요)" value={a.summary} onChange={(e) => setA({ ...a, summary: e.target.value })} />
                   <textarea className="input min-h-20" placeholder="내용" value={a.body} onChange={(e) => setA({ ...a, body: e.target.value })} />
                   <div className="grid grid-cols-2 gap-1.5">
                     <input className="input" placeholder="일시·기한" value={a.when} onChange={(e) => setA({ ...a, when: e.target.value })} />
                     <input className="input" placeholder="문의" value={a.contact} onChange={(e) => setA({ ...a, contact: e.target.value })} />
                   </div>
+                  <TagInput tags={a.tags} onChange={(tags) => setA({ ...a, tags })} />
                 </>
               )}
             />

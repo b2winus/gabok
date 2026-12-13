@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { NEWS_CATEGORIES, type Announcement, type Week } from "@/lib/types";
 import { formatDate } from "@/lib/format";
 
@@ -102,16 +103,45 @@ export default function WeekView({ week }: { week: Week }) {
 
 export function AnnouncementList({ items }: { items: Announcement[] }) {
   return (
-    <ul className="mt-3 space-y-4">
+    <ul className="mt-3 divide-y divide-line">
       {items.map((a, i) => (
-        <li key={i} className="border-l-2 border-gold/60 pl-3">
-          <h3 className="font-semibold">{a.title}</h3>
-          {a.body && <p className="mt-1 text-[15px] leading-7 whitespace-pre-line text-ink/85">{a.body}</p>}
-          {(a.when || a.contact) && (
-            <p className="mt-1.5 flex flex-wrap gap-x-3 text-sm text-muted">
-              {a.when && <span>🗓 {a.when}</span>}
-              {a.contact && <span>☎ {a.contact}</span>}
-            </p>
+        <li key={i}>
+          <details className="group py-3">
+            <summary className="flex cursor-pointer list-none items-start gap-2 [&::-webkit-details-marker]:hidden">
+              <div className="min-w-0 flex-1">
+                <h3 className="font-semibold">{a.title}</h3>
+                {(a.summary || a.when) && (
+                  <p className="mt-0.5 text-sm text-ink/70">
+                    {a.summary}
+                    {a.summary && a.when ? " · " : ""}
+                    {a.when && <span className="text-muted">{a.when}</span>}
+                  </p>
+                )}
+              </div>
+              <span className="mt-1 shrink-0 text-xs text-muted transition group-open:rotate-180">▾</span>
+            </summary>
+            <div className="mt-2 border-l-2 border-gold/60 pl-3">
+              {a.body && <p className="text-[15px] leading-7 whitespace-pre-line text-ink/85">{a.body}</p>}
+              {(a.when || a.contact) && (
+                <p className="mt-1.5 flex flex-wrap gap-x-3 text-sm text-muted">
+                  {a.when && <span>🗓 {a.when}</span>}
+                  {a.contact && <span>☎ {a.contact}</span>}
+                </p>
+              )}
+            </div>
+          </details>
+          {a.tags?.length > 0 && (
+            <div className="-mt-1 mb-3 flex flex-wrap gap-1">
+              {a.tags.map((t) => (
+                <Link
+                  key={t}
+                  href={`/news?tag=${encodeURIComponent(t)}`}
+                  className="rounded-full bg-paper px-2 py-0.5 text-xs text-accent hover:bg-accent-soft"
+                >
+                  #{t}
+                </Link>
+              ))}
+            </div>
           )}
         </li>
       ))}

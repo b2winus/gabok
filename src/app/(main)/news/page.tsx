@@ -2,13 +2,17 @@ import Link from "next/link";
 import { AnnouncementList } from "@/components/WeekView";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/format";
-import { NEWS_CATEGORIES, isNewsCategory, normalizeWeek } from "@/lib/types";
+import { NEWS_CATEGORIES, isNewsCategory, normalizeWeek, type Announcement } from "@/lib/types";
 
-/** 분류별 소식 모아보기: 최근 게시된 주보들에서 해당 분류 광고만 */
+const one = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim() : "");
+
+/** 소식: 분류별 모아보기 + 검색(글자·태그) */
 export default async function NewsPage({ searchParams }: PageProps<"/news">) {
   const sp = await searchParams;
-  const cat = isNewsCategory(sp.c) ? sp.c : "youth";
-  const current = NEWS_CATEGORIES.find((c) => c.value === cat)!;
+  const q = one(sp.q);
+  const tag = one(sp.tag).replace(/^#/, "");
+  const searching = !!(q || tag);
+  const cat = isNewsCategory(sp.c) ? sp.c : searching ? null : "youth";
 
   const supabase = await createClient();
   const { data } = await supabase
@@ -16,19 +20,51 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
     .select("*")
     .eq("status", "published")
     .order("service_date", { ascending: false, nullsFirst: false })
-    .limit(12);
-  const weeks = (data ?? [])
-    .map(normalizeWeek)
-    .map((w) => ({ w, items: w.announcements.filter((a) => a.category === cat) }))
+    .limit(searching ? 200 : 12);
+  const weeks = (data ?? []).map(normalizeWeek);
+
+  const needle = q.toLowerCase();
+  const match = (a: Announcement) =>
+    (!cat || a.category === cat) &&
+    (!tag || a.tags.includes(tag)) &&
+    (!needle ||
+      [a.title, a.summary, a.body, a.when, a.contact, ...a.tags].join(" ").toLowerCase().includes(needle));
+
+  const groups = weeks
+    .map((w) => ({ w, items: w.announcements.filter(match) }))
     .filter((x) => x.items.length);
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+
+  // 자주 쓰인 태그
+  const counts = new Map<string, number>();
+  for (const w of weeks) for (const a of w.announcements) for (const t of a.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+  const popular = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([t]) => t);
+
+  const href = (params: Record<string, string | null>) => {
+    const u = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) if (v) u.set(k, v);
+    const s = u.toString();
+    return s ? `/news?${s}` : "/news";
+  };
 
   return (
     <div className="space-y-4">
-      <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pt-2">
+      <form action="/news" className="flex gap-2 pt-2">
+        <input name="q" defaultValue={q} placeholder="소식 검색 (예: 수련회)" className="input" />
+        {cat && <input type="hidden" name="c" value={cat} />}
+        <button className="btn shrink-0">검색</button>
+      </form>
+
+      <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4">
+        {searching && (
+          <Link href={href({ q, tag })} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm ${!cat ? "border-accent bg-accent text-white" : "border-line bg-white"}`}>
+            전체
+          </Link>
+        )}
         {NEWS_CATEGORIES.map((c) => (
           <Link
             key={c.value}
-            href={`/news?c=${c.value}`}
+            href={href({ c: c.value, q, tag })}
             className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm ${
               c.value === cat ? "border-accent bg-accent text-white" : "border-line bg-white"
             }`}
@@ -37,16 +73,43 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
           </Link>
         ))}
       </div>
-      <h1 className="px-1 font-serif text-2xl font-bold">{current.label}</h1>
-      {weeks.map(({ w, items }) => (
+
+      {popular.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {popular.map((t) => (
+            <Link
+              key={t}
+              href={t === tag ? href({ c: cat, q }) : href({ c: cat, q, tag: t })}
+              className={`rounded-full px-2.5 py-1 text-xs ${t === tag ? "bg-accent text-white" : "bg-white text-accent"}`}
+            >
+              #{t}
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {searching ? (
+        <p className="px-1 text-sm text-muted">
+          {tag && <b className="text-accent">#{tag} </b>}
+          {q && <b className="text-ink">“{q}” </b>}
+          검색 결과 {total}개 ·{" "}
+          <Link href={href({ c: cat })} className="underline">
+            지우기
+          </Link>
+        </p>
+      ) : (
+        <h1 className="px-1 font-serif text-2xl font-bold">{NEWS_CATEGORIES.find((c) => c.value === cat)?.label}</h1>
+      )}
+
+      {groups.map(({ w, items }) => (
         <section key={w.id} className="card">
-          <Link href={`/weeks/${w.id}#${cat}`} className="label hover:underline">
+          <Link href={`/weeks/${w.id}${cat ? `#${cat}` : ""}`} className="label hover:underline">
             {formatDate(w.service_date) || w.title}
           </Link>
           <AnnouncementList items={items} />
         </section>
       ))}
-      {!weeks.length && <p className="card text-center text-sm text-muted">최근 소식이 없어요.</p>}
+      {!groups.length && <p className="card text-center text-sm text-muted">{searching ? "찾는 소식이 없어요." : "최근 소식이 없어요."}</p>}
     </div>
   );
 }
