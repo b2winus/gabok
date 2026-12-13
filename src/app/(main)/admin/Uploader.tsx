@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { uploadFiles } from "@/lib/upload-client";
 
 export default function Uploader() {
   const router = useRouter();
@@ -24,23 +24,7 @@ export default function Uploader() {
     setBusy(true);
     setError("");
     try {
-      const supabase = createClient();
-      const uploaded: { path: string; name: string; mime: string }[] = [];
-      for (const [i, f] of files.entries()) {
-        setStatus(`파일 올리는 중… (${i + 1}/${files.length})`);
-        const res = await fetch("/api/upload-url", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ name: f.name }),
-        });
-        const j = await res.json();
-        if (!res.ok) throw new Error(j.error);
-        const { error } = await supabase.storage.from("bulletins").uploadToSignedUrl(j.path, j.token, f, {
-          contentType: f.type || "application/octet-stream",
-        });
-        if (error) throw new Error(error.message);
-        uploaded.push({ path: j.path, name: f.name, mime: f.type });
-      }
+      const uploaded = await uploadFiles(files, (i) => setStatus(`파일 올리는 중… (${i + 1}/${files.length})`));
       setStatus("AI가 내용을 정리하는 중… (30초~1분)");
       const res = await fetch("/api/extract", {
         method: "POST",
@@ -62,7 +46,7 @@ export default function Uploader() {
       <div>
         <p className="label">새 주보 올리기</p>
         <p className="mt-1 text-sm text-muted">
-          주보, 광고, 설교 자료를 올리면 AI가 예배 순서·말씀·광고로 정리해요. 확인하고 고친 뒤 게시하면 돼요.
+          주보, 광고, 설교 슬라이드(PDF)를 함께 올리면 AI가 예배 순서·말씀·광고로 정리해요. 확인하고 고친 뒤 게시하면 돼요.
         </p>
       </div>
       <div

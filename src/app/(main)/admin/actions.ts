@@ -87,3 +87,12 @@ export async function createFromPaste(text: string) {
   }
   redirect(`/admin/weeks/${id}`);
 }
+
+export async function parsePastedSermon(text: string) {
+  await requireAdmin();
+  try {
+    return { sermon: parsePasted(text).sermon };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
+}

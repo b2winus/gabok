@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { normalizeWeek } from "@/lib/types";
 import Editor from "./Editor";
+import { aiEnabled, manualSermonPrompt } from "@/lib/extract";
 
 export default async function EditWeekPage({ params }: PageProps<"/admin/weeks/[id]">) {
   await requireAdmin();
@@ -13,7 +14,7 @@ export default async function EditWeekPage({ params }: PageProps<"/admin/weeks/[
   return (
     <>
       <Link href="/admin" className="text-sm text-muted">← 관리</Link>
-      <Editor initial={normalizeWeek(data)} />
+      <Editor initial={normalizeWeek(data)} ai={aiEnabled()} sermonPrompt={manualSermonPrompt()} />
     </>
   );
 }

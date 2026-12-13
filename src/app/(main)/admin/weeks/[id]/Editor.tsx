@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import WeekView from "@/components/WeekView";
 import { NEWS_CATEGORIES, type Announcement, type Passage, type Week, type WorshipItem } from "@/lib/types";
 import { deleteWeek, saveWeek, sourceFileUrl } from "../../actions";
+import SermonFill from "./SermonFill";
 
 function List<T>({
   items,
@@ -47,7 +48,7 @@ function List<T>({
   );
 }
 
-export default function Editor({ initial }: { initial: Week }) {
+export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; ai: boolean; sermonPrompt: string }) {
   const router = useRouter();
   const [w, setW] = useState<Week>(initial);
   const [tab, setTab] = useState<"edit" | "preview">("edit");
@@ -65,7 +66,7 @@ export default function Editor({ initial }: { initial: Week }) {
         {
           service_date: rest.service_date,
           title: rest.title,
-          sermon: rest.sermon,
+          sermon: { ...rest.sermon, questions: rest.sermon.questions.filter((q) => q.trim()) },
           worship_order: rest.worship_order,
           announcements: rest.announcements,
           prayer_requests: rest.prayer_requests.filter((p) => p.trim()),
@@ -129,6 +130,22 @@ export default function Editor({ initial }: { initial: Week }) {
 
           <section className="card space-y-2">
             <p className="label">말씀</p>
+            <SermonFill
+              ai={ai}
+              prompt={sermonPrompt}
+              onSermon={(n) =>
+                setW((p) => ({
+                  ...p,
+                  sermon: {
+                    title: n.title || p.sermon.title,
+                    preacher: n.preacher || p.sermon.preacher,
+                    passages: n.passages?.length ? n.passages : p.sermon.passages,
+                    summary: n.summary || p.sermon.summary,
+                    questions: n.questions?.length ? n.questions : p.sermon.questions,
+                  },
+                }))
+              }
+            />
             <input className="input" placeholder="설교 제목" value={w.sermon.title} onChange={(e) => setSermon({ title: e.target.value })} />
             <input className="input" placeholder="설교자" value={w.sermon.preacher} onChange={(e) => setSermon({ preacher: e.target.value })} />
             <List<Passage>
@@ -143,7 +160,15 @@ export default function Editor({ initial }: { initial: Week }) {
                 </>
               )}
             />
-            <textarea className="input min-h-24" placeholder="설교 요약 · 나눔 질문 (선택)" value={w.sermon.summary} onChange={(e) => setSermon({ summary: e.target.value })} />
+            <textarea className="input min-h-24" placeholder="설교 요약 (선택)" value={w.sermon.summary} onChange={(e) => setSermon({ summary: e.target.value })} />
+            <p className="pt-1 text-xs font-semibold text-muted">소그룹 나눔 질문</p>
+            <List<string>
+              items={w.sermon.questions}
+              onChange={(questions) => setSermon({ questions })}
+              blank=""
+              addLabel="나눔 질문 추가"
+              render={(q, setQ) => <textarea className="input min-h-16" value={q} onChange={(e) => setQ(e.target.value)} />}
+            />
           </section>
 
           <section className="card space-y-2">

@@ -5,6 +5,7 @@ export type Sermon = {
   preacher: string;
   passages: Passage[];
   summary: string;
+  questions: string[];
 };
 export type NewsCategory = "church" | "youth" | "migrant" | "goel";
 export type Announcement = { category: NewsCategory; title: string; body: string; when: string; contact: string };
@@ -49,13 +50,18 @@ export type Profile = {
   created_at: string;
 };
 
-export const emptySermon: Sermon = { title: "", preacher: "", passages: [], summary: "" };
+export const emptySermon: Sermon = { title: "", preacher: "", passages: [], summary: "", questions: [] };
 
 export function normalizeWeek(row: Record<string, unknown>): Week {
   const w = row as unknown as Week;
   return {
     ...w,
-    sermon: { ...emptySermon, ...(w.sermon ?? {}), passages: w.sermon?.passages ?? [] },
+    sermon: {
+      ...emptySermon,
+      ...(w.sermon ?? {}),
+      passages: w.sermon?.passages ?? [],
+      questions: w.sermon?.questions ?? [],
+    },
     worship_order: w.worship_order ?? [],
     announcements: (w.announcements ?? []).map((a) => ({
       ...a,

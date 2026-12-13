@@ -16,6 +16,7 @@ export const WeekSchema = z.object({
       }),
     ),
     summary: z.string().describe("파일에 설교 요약·개요가 있으면 정리. 없으면 빈 문자열"),
+    questions: z.array(z.string()).describe("소그룹 나눔 질문. 번호 없이 질문 하나씩"),
   }),
   worship_order: z.array(
     z.object({
@@ -47,6 +48,7 @@ export const SYSTEM = `당신은 보성교회 가복청년(대학·청년부)의
 규칙:
 - 파일에 있는 내용만 옮깁니다. 없는 내용(성경 본문, 이름, 날짜 등)을 지어내지 않습니다.
 - 성경 본문 text는 파일에 실린 글을 그대로 옮기고, 실려 있지 않으면 빈 문자열로 둡니다.
+- 설교 슬라이드(PDF)가 오면 슬라이드에 실린 설교 본문(성경 구절)을 빠짐없이 이어 붙여 passages.text에 옮기고, 소그룹 나눔 질문은 sermon.questions에 하나씩 넣습니다. 슬라이드에서 같은 구절이 여러 장에 걸쳐 나뉘어 있으면 하나로 합칩니다.
 - 성경 구절 표기는 '요한복음 3:16-21'처럼 책 이름 전체와 장:절로 씁니다.
 - 광고는 항목별로 나누고, 제목은 짧게, 본문은 청년들이 읽기 쉬운 문장으로 다듬되 정보(일시, 장소, 금액, 문의)는 빠뜨리지 않습니다.
 - 광고·소식은 category로 나눕니다: 청년부(가복청년) 공지는 youth, 교회 전체 소식은 church, 이주민 사역부 소식은 migrant, 고엘뱅크 소식·업데이트는 goel.
@@ -131,6 +133,7 @@ export function manualPrompt() {
       preacher: "설교자",
       passages: [{ reference: "요한복음 3:16-21", text: "파일에 실린 본문 (없으면 빈 문자열)" }],
       summary: "",
+      questions: ["소그룹 나눔 질문 1", "소그룹 나눔 질문 2"],
     },
     worship_order: [{ item: "찬양", detail: "곡명", person: "찬양팀" }],
     announcements: [
@@ -176,6 +179,7 @@ export function parsePasted(text: string): ExtractedWeek {
       preacher: str(sermon.preacher),
       passages: arr(sermon.passages).map((p) => ({ reference: str(rec(p).reference), text: str(rec(p).text) })),
       summary: str(sermon.summary),
+      questions: arr(sermon.questions).map(str).filter(Boolean),
     },
     worship_order: arr(o.worship_order).map((w) => ({
       item: str(rec(w).item),
@@ -192,4 +196,26 @@ export function parsePasted(text: string): ExtractedWeek {
     prayer_requests: arr(o.prayer_requests).map(str).filter(Boolean),
     notes: str(o.notes),
   };
+}
+
+/** 설교 슬라이드만 붙여넣기 할 때 쓰는 요청문 */
+export function manualSermonPrompt() {
+  return `${SYSTEM}
+
+첨부한 설교 슬라이드에서 설교 제목, 설교자, 설교 본문(성경 구절과 내용 전체), 요약, 소그룹 나눔 질문을 뽑아
+아래 모양의 JSON 하나만 코드블록으로 답해 주세요. 없는 값은 빈 문자열이나 빈 목록으로 둡니다.
+
+${JSON.stringify(
+    {
+      sermon: {
+        title: "설교 제목",
+        preacher: "설교자",
+        passages: [{ reference: "요한복음 3:16-21", text: "본문 전체" }],
+        summary: "",
+        questions: ["소그룹 나눔 질문 1", "소그룹 나눔 질문 2"],
+      },
+    },
+    null,
+    2,
+  )}`;
 }

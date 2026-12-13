@@ -4,6 +4,7 @@ import { formatDate } from "@/lib/format";
 export default function WeekView({ week }: { week: Week }) {
   const { sermon } = week;
   const hasSermon = sermon.title || sermon.preacher || sermon.passages.length > 0 || sermon.summary;
+  const questions = sermon.questions ?? [];
   return (
     <div className="space-y-4">
       <div className="px-1 pt-2">
@@ -31,6 +32,22 @@ export default function WeekView({ week }: { week: Week }) {
               {sermon.summary}
             </div>
           )}
+        </section>
+      )}
+
+      {questions.length > 0 && (
+        <section className="card">
+          <p className="label">소그룹 나눔</p>
+          <ol className="mt-3 space-y-3">
+            {questions.map((q, i) => (
+              <li key={i} className="flex gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
+                  {i + 1}
+                </span>
+                <span className="text-[15px] leading-7 whitespace-pre-line">{q}</span>
+              </li>
+            ))}
+          </ol>
         </section>
       )}
 
