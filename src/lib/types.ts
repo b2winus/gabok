@@ -20,6 +20,10 @@ export type Announcement = {
   end_date: string;
   /** 시작 시각 HH:MM */
   time: string;
+  /** 장소 이름 (예: 교육관, 양평 OO수양관) */
+  place: string;
+  /** 지도 검색용 주소 (모르면 빈 문자열) */
+  address: string;
   contact: string;
   tags: string[];
 };
@@ -84,6 +88,8 @@ export function normalizeWeek(row: Record<string, unknown>): Week {
       start_date: a.start_date ?? "",
       end_date: a.end_date ?? "",
       time: a.time ?? "",
+      place: a.place ?? "",
+      address: a.address ?? "",
       tags: Array.isArray(a.tags) ? a.tags : [],
     })),
     prayer_requests: w.prayer_requests ?? [],
@@ -129,3 +135,5 @@ export function parseTags(raw: string): string[] {
     ),
   ).slice(0, 8);
 }
+
+export const CHURCH = { name: "보성교회", address: "서울 용산구 장문로 68-12" };

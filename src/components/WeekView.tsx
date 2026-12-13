@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MapLink from "@/components/MapLink";
 import { NEWS_CATEGORIES, type Announcement, type Week } from "@/lib/types";
 import { formatDate } from "@/lib/format";
 
@@ -150,7 +151,7 @@ export function AnnouncementList({
               )}
             </div>
           </details>
-          {(a.tags?.length > 0 || (linkDates && a.start_date)) && (
+          {(a.tags?.length > 0 || (linkDates && a.start_date) || a.place || a.address) && (
             <div className="-mt-1 mb-3 flex flex-wrap gap-1">
               {linkDates && a.start_date && (
                 <Link
@@ -161,6 +162,7 @@ export function AnnouncementList({
                   {a.time && ` ${a.time}`}
                 </Link>
               )}
+              {(a.place || a.address) && <MapLink place={a.place} address={a.address} />}
               {a.tags.map((t) => (
                 <Link
                   key={t}

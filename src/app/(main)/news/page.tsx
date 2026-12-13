@@ -28,7 +28,7 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
     (!cat || a.category === cat) &&
     (!tag || a.tags.includes(tag)) &&
     (!needle ||
-      [a.title, a.summary, a.body, a.when, a.contact, ...a.tags].join(" ").toLowerCase().includes(needle));
+      [a.title, a.summary, a.body, a.when, a.contact, a.place, a.address, ...a.tags].join(" ").toLowerCase().includes(needle));
 
   const groups = weeks
     .map((w) => ({ w, items: w.announcements.filter(match) }))
@@ -50,7 +50,7 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
   return (
     <div className="space-y-4">
       <form action="/news" className="flex gap-2 pt-2">
-        <input name="q" defaultValue={q} placeholder="소식 검색 (예: 수련회)" className="input" />
+        <input name="q" defaultValue={q} placeholder="소식·장소 검색 (예: 수련회, 교육관)" className="input" />
         {cat && <input type="hidden" name="c" value={cat} />}
         <button className="btn shrink-0">검색</button>
       </form>

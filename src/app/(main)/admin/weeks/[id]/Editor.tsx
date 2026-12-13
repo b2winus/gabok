@@ -194,7 +194,7 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
             <List<Announcement>
               items={w.announcements}
               onChange={(v) => set("announcements", v)}
-              blank={{ category: "youth", title: "", summary: "", body: "", when: "", start_date: "", end_date: "", time: "", contact: "", tags: [] }}
+              blank={{ category: "youth", title: "", summary: "", body: "", when: "", start_date: "", end_date: "", time: "", place: "", address: "", contact: "", tags: [] }}
               addLabel="광고 추가"
               render={(a, setA) => (
                 <>
@@ -232,6 +232,10 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
                       시각
                       <input type="time" className="input px-2" value={a.time} onChange={(e) => setA({ ...a, time: e.target.value })} />
                     </label>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <input className="input" placeholder="장소 (예: 교육관)" value={a.place} onChange={(e) => setA({ ...a, place: e.target.value })} />
+                    <input className="input" placeholder="지도용 주소 (선택)" value={a.address} onChange={(e) => setA({ ...a, address: e.target.value })} />
                   </div>
                   <TagInput tags={a.tags} onChange={(tags) => setA({ ...a, tags })} />
                 </>
