@@ -1,0 +1,284 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import WeekView from "@/components/WeekView";
+import { NEWS_CATEGORIES, type Announcement, type Passage, type Week, type WorshipItem } from "@/lib/types";
+import { deleteWeek, saveWeek, sourceFileUrl } from "../../actions";
+import SermonFill from "./SermonFill";
+import TagInput from "./TagInput";
+
+function List<T>({
+  items,
+  onChange,
+  blank,
+  render,
+  addLabel,
+}: {
+  items: T[];
+  onChange: (v: T[]) => void;
+  blank: T;
+  render: (item: T, set: (v: T) => void) => React.ReactNode;
+  addLabel: string;
+}) {
+  const move = (i: number, d: number) => {
+    const j = i + d;
+    if (j < 0 || j >= items.length) return;
+    const next = [...items];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+  return (
+    <div className="space-y-2">
+      {items.map((it, i) => (
+        <div key={i} className="flex gap-2 rounded-xl bg-paper p-2">
+          <div className="flex-1 space-y-1.5">
+            {render(it, (v) => onChange(items.map((x, j) => (j === i ? v : x))))}
+          </div>
+          <div className="flex flex-col text-xs text-muted">
+            <button type="button" onClick={() => move(i, -1)} className="px-1.5 py-1 hover:text-ink">▲</button>
+            <button type="button" onClick={() => move(i, 1)} className="px-1.5 py-1 hover:text-ink">▼</button>
+            <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="px-1.5 py-1 hover:text-red-600">✕</button>
+          </div>
+        </div>
+      ))}
+      <button type="button" className="text-sm font-medium text-accent" onClick={() => onChange([...items, blank])}>
+        + {addLabel}
+      </button>
+    </div>
+  );
+}
+
+export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; ai: boolean; sermonPrompt: string }) {
+  const router = useRouter();
+  const [w, setW] = useState<Week>(initial);
+  const [tab, setTab] = useState<"edit" | "preview">("edit");
+  const [msg, setMsg] = useState("");
+  const [pending, start] = useTransition();
+  const set = <K extends keyof Week>(k: K, v: Week[K]) => setW((p) => ({ ...p, [k]: v }));
+  const setSermon = (patch: Partial<Week["sermon"]>) => setW((p) => ({ ...p, sermon: { ...p.sermon, ...patch } }));
+
+  function save(publish?: boolean) {
+    start(async () => {
+      const { status: _s, ...rest } = w;
+      void _s;
+      const res = await saveWeek(
+        w.id,
+        {
+          service_date: rest.service_date,
+          title: rest.title,
+          sermon: { ...rest.sermon, questions: rest.sermon.questions.filter((q) => q.trim()) },
+          worship_order: rest.worship_order,
+          announcements: rest.announcements,
+          prayer_requests: rest.prayer_requests.filter((p) => p.trim()),
+          notes: rest.notes,
+        },
+        publish,
+      );
+      if ("error" in res && res.error) setMsg("저장 실패: " + res.error);
+      else {
+        if (publish !== undefined) set("status", publish ? "published" : "draft");
+        setMsg(publish === true ? "게시했어요! 청년들이 지금 볼 수 있어요." : publish === false ? "게시를 내렸어요." : "저장했어요.");
+        router.refresh();
+      }
+    });
+  }
+
+  async function openSource(path: string) {
+    const url = await sourceFileUrl(path);
+    if (url) window.open(url, "_blank");
+  }
+
+  return (
+    <div className="space-y-4 pt-2">
+      <div className="flex items-center justify-between">
+        <span
+          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+            w.status === "published" ? "bg-accent-soft text-accent" : "bg-white text-muted"
+          }`}
+        >
+          {w.status === "published" ? "게시됨" : "임시저장 (청년들에게 안 보임)"}
+        </span>
+        <div className="grid grid-cols-2 rounded-xl bg-white p-1 text-sm">
+          {(["edit", "preview"] as const).map((t) => (
+            <button key={t} onClick={() => setTab(t)} className={`rounded-lg px-3 py-1.5 ${tab === t ? "bg-accent text-white" : "text-muted"}`}>
+              {t === "edit" ? "수정" : "미리보기"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {w.source_path && (
+        <p className="text-xs text-muted">
+          원본:{" "}
+          {w.source_path.split("\n").map((p, i) => (
+            <button key={p} className="mr-2 underline" onClick={() => openSource(p)}>
+              {w.source_name?.split(", ")[i] ?? `파일 ${i + 1}`}
+            </button>
+          ))}
+        </p>
+      )}
+
+      {tab === "preview" ? (
+        <WeekView week={w} />
+      ) : (
+        <div className="space-y-4">
+          <section className="card space-y-2">
+            <p className="label">기본</p>
+            <input type="date" className="input" value={w.service_date ?? ""} onChange={(e) => set("service_date", e.target.value || null)} />
+            <input className="input" placeholder="제목" value={w.title} onChange={(e) => set("title", e.target.value)} />
+          </section>
+
+          <section className="card space-y-2">
+            <p className="label">말씀</p>
+            <SermonFill
+              ai={ai}
+              prompt={sermonPrompt}
+              onSermon={(n) =>
+                setW((p) => ({
+                  ...p,
+                  sermon: {
+                    title: n.title || p.sermon.title,
+                    preacher: n.preacher || p.sermon.preacher,
+                    passages: n.passages?.length ? n.passages : p.sermon.passages,
+                    summary: n.summary || p.sermon.summary,
+                    questions: n.questions?.length ? n.questions : p.sermon.questions,
+                  },
+                }))
+              }
+            />
+            <input className="input" placeholder="설교 제목" value={w.sermon.title} onChange={(e) => setSermon({ title: e.target.value })} />
+            <input className="input" placeholder="설교자" value={w.sermon.preacher} onChange={(e) => setSermon({ preacher: e.target.value })} />
+            <List<Passage>
+              items={w.sermon.passages}
+              onChange={(passages) => setSermon({ passages })}
+              blank={{ reference: "", text: "" }}
+              addLabel="본문 추가"
+              render={(p, setP) => (
+                <>
+                  <input className="input" placeholder="예: 요한복음 3:16-21" value={p.reference} onChange={(e) => setP({ ...p, reference: e.target.value })} />
+                  <textarea className="input min-h-24" placeholder="본문 내용 (선택)" value={p.text} onChange={(e) => setP({ ...p, text: e.target.value })} />
+                </>
+              )}
+            />
+            <textarea className="input min-h-24" placeholder="설교 요약 (선택)" value={w.sermon.summary} onChange={(e) => setSermon({ summary: e.target.value })} />
+            <p className="pt-1 text-xs font-semibold text-muted">소그룹 나눔 질문</p>
+            <List<string>
+              items={w.sermon.questions}
+              onChange={(questions) => setSermon({ questions })}
+              blank=""
+              addLabel="나눔 질문 추가"
+              render={(q, setQ) => <textarea className="input min-h-16" value={q} onChange={(e) => setQ(e.target.value)} />}
+            />
+          </section>
+
+          <section className="card space-y-2">
+            <p className="label">예배 순서</p>
+            <List<WorshipItem>
+              items={w.worship_order}
+              onChange={(v) => set("worship_order", v)}
+              blank={{ item: "", detail: "", person: "" }}
+              addLabel="순서 추가"
+              render={(it, setIt) => (
+                <div className="grid grid-cols-[5.5rem_1fr_5rem] gap-1.5">
+                  <input className="input px-2" placeholder="순서" value={it.item} onChange={(e) => setIt({ ...it, item: e.target.value })} />
+                  <input className="input px-2" placeholder="내용" value={it.detail} onChange={(e) => setIt({ ...it, detail: e.target.value })} />
+                  <input className="input px-2" placeholder="담당" value={it.person} onChange={(e) => setIt({ ...it, person: e.target.value })} />
+                </div>
+              )}
+            />
+          </section>
+
+          <section className="card space-y-2">
+            <p className="label">광고 · 소식</p>
+            <List<Announcement>
+              items={w.announcements}
+              onChange={(v) => set("announcements", v)}
+              blank={{ category: "youth", title: "", summary: "", body: "", when: "", start_date: "", end_date: "", time: "", place: "", address: "", contact: "", tags: [] }}
+              addLabel="광고 추가"
+              render={(a, setA) => (
+                <>
+                  <div className="flex flex-wrap gap-1">
+                    {NEWS_CATEGORIES.map((c) => (
+                      <button
+                        key={c.value}
+                        type="button"
+                        onClick={() => setA({ ...a, category: c.value })}
+                        className={`rounded-full border px-2.5 py-1 text-xs ${
+                          a.category === c.value ? "border-accent bg-accent text-white" : "border-line bg-white text-muted"
+                        }`}
+                      >
+                        {c.icon} {c.label}
+                      </button>
+                    ))}
+                  </div>
+                  <input className="input font-semibold" placeholder="제목" value={a.title} onChange={(e) => setA({ ...a, title: e.target.value })} />
+                  <input className="input" placeholder="한 줄 요약 (접혀 있을 때 보여요)" value={a.summary} onChange={(e) => setA({ ...a, summary: e.target.value })} />
+                  <textarea className="input min-h-20" placeholder="내용" value={a.body} onChange={(e) => setA({ ...a, body: e.target.value })} />
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <input className="input" placeholder="일시·기한" value={a.when} onChange={(e) => setA({ ...a, when: e.target.value })} />
+                    <input className="input" placeholder="문의" value={a.contact} onChange={(e) => setA({ ...a, contact: e.target.value })} />
+                  </div>
+                  <div className="grid grid-cols-[1fr_1fr_6rem] gap-1.5">
+                    <label className="text-[11px] text-muted">
+                      캘린더 날짜
+                      <input type="date" className="input px-2" value={a.start_date} onChange={(e) => setA({ ...a, start_date: e.target.value })} />
+                    </label>
+                    <label className="text-[11px] text-muted">
+                      끝나는 날 (선택)
+                      <input type="date" className="input px-2" value={a.end_date} onChange={(e) => setA({ ...a, end_date: e.target.value })} />
+                    </label>
+                    <label className="text-[11px] text-muted">
+                      시각
+                      <input type="time" className="input px-2" value={a.time} onChange={(e) => setA({ ...a, time: e.target.value })} />
+                    </label>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <input className="input" placeholder="장소 (예: 교육관)" value={a.place} onChange={(e) => setA({ ...a, place: e.target.value })} />
+                    <input className="input" placeholder="지도용 주소 (선택)" value={a.address} onChange={(e) => setA({ ...a, address: e.target.value })} />
+                  </div>
+                  <TagInput tags={a.tags} onChange={(tags) => setA({ ...a, tags })} />
+                </>
+              )}
+            />
+          </section>
+
+          <section className="card space-y-2">
+            <p className="label">기도제목</p>
+            <List<string>
+              items={w.prayer_requests}
+              onChange={(v) => set("prayer_requests", v)}
+              blank=""
+              addLabel="기도제목 추가"
+              render={(p, setP) => <input className="input" value={p} onChange={(e) => setP(e.target.value)} />}
+            />
+          </section>
+
+          <section className="card space-y-2">
+            <p className="label">그 밖에</p>
+            <textarea className="input min-h-20" value={w.notes} onChange={(e) => set("notes", e.target.value)} />
+          </section>
+        </div>
+      )}
+
+      <div className="sticky bottom-20 z-10 card flex flex-wrap items-center gap-2 p-3 shadow-lg">
+        <button className="btn-ghost" disabled={pending} onClick={() => save()}>저장</button>
+        {w.status === "published" ? (
+          <button className="btn-ghost" disabled={pending} onClick={() => save(false)}>게시 내리기</button>
+        ) : (
+          <button className="btn flex-1" disabled={pending} onClick={() => save(true)}>저장하고 게시</button>
+        )}
+        <button
+          className="ml-auto text-sm text-red-600"
+          disabled={pending}
+          onClick={() => {
+            if (window.confirm("이 주보를 지울까요? 되돌릴 수 없어요.")) start(() => deleteWeek(w.id));
+          }}
+        >
+          삭제
+        </button>
+        {msg && <p className="w-full text-sm text-accent">{msg}</p>}
+      </div>
+    </div>
+  );
+}
