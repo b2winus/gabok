@@ -6,7 +6,8 @@ export default function Header({ profile }: { profile: Profile }) {
   const items = [
     { href: "/", label: "이번 주", icon: "✝" },
     { href: "/news", label: "소식", icon: "📣" },
-    { href: "/weeks", label: "지난 주보", icon: "🗂" },
+    { href: "/calendar", label: "캘린더", icon: "📅" },
+    { href: "/weeks", label: "주보", icon: "🗂" },
     ...(profile.role === "admin" ? [{ href: "/admin", label: "관리", icon: "⚙" }] : []),
     { href: "/me", label: "내 정보", icon: "👤" },
   ];

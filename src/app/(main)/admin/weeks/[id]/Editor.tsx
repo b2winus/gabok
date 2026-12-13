@@ -194,7 +194,7 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
             <List<Announcement>
               items={w.announcements}
               onChange={(v) => set("announcements", v)}
-              blank={{ category: "youth", title: "", summary: "", body: "", when: "", contact: "", tags: [] }}
+              blank={{ category: "youth", title: "", summary: "", body: "", when: "", start_date: "", end_date: "", time: "", contact: "", tags: [] }}
               addLabel="광고 추가"
               render={(a, setA) => (
                 <>
@@ -218,6 +218,20 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
                   <div className="grid grid-cols-2 gap-1.5">
                     <input className="input" placeholder="일시·기한" value={a.when} onChange={(e) => setA({ ...a, when: e.target.value })} />
                     <input className="input" placeholder="문의" value={a.contact} onChange={(e) => setA({ ...a, contact: e.target.value })} />
+                  </div>
+                  <div className="grid grid-cols-[1fr_1fr_6rem] gap-1.5">
+                    <label className="text-[11px] text-muted">
+                      캘린더 날짜
+                      <input type="date" className="input px-2" value={a.start_date} onChange={(e) => setA({ ...a, start_date: e.target.value })} />
+                    </label>
+                    <label className="text-[11px] text-muted">
+                      끝나는 날 (선택)
+                      <input type="date" className="input px-2" value={a.end_date} onChange={(e) => setA({ ...a, end_date: e.target.value })} />
+                    </label>
+                    <label className="text-[11px] text-muted">
+                      시각
+                      <input type="time" className="input px-2" value={a.time} onChange={(e) => setA({ ...a, time: e.target.value })} />
+                    </label>
                   </div>
                   <TagInput tags={a.tags} onChange={(tags) => setA({ ...a, tags })} />
                 </>

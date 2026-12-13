@@ -1,0 +1,140 @@
+import Link from "next/link";
+import { AnnouncementList } from "@/components/WeekView";
+import { NEWS_CATEGORIES } from "@/lib/types";
+import { addDays, eventsOn, weekday, type CalEvent } from "@/lib/calendar";
+
+const WD = ["일", "월", "화", "수", "목", "금", "토"];
+
+const color: Record<CalEvent["category"], string> = {
+  worship: "bg-accent text-white",
+  youth: "bg-accent-soft text-accent",
+  church: "bg-amber-100 text-amber-800",
+  migrant: "bg-sky-100 text-sky-800",
+  goel: "bg-rose-100 text-rose-800",
+};
+const icon = (c: CalEvent["category"]) => (c === "worship" ? "✝" : NEWS_CATEGORIES.find((x) => x.value === c)?.icon);
+
+
+export function MonthGrid({ from, to, month, today, events }: { from: string; to: string; month: string; today: string; events: CalEvent[] }) {
+  const days: string[] = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
+  const agenda = events.filter((e) => e.category !== "worship" && (e.date.slice(0, 7) === month || e.end.slice(0, 7) === month));
+  return (
+    <>
+    <div className="card overflow-hidden p-0">
+      <div className="grid grid-cols-7 border-b border-line text-center text-xs text-muted">
+        {WD.map((w, i) => (
+          <div key={w} className={`py-2 ${i === 0 ? "text-red-500" : ""}`}>{w}</div>
+        ))}
+      </div>
+      <div className="grid grid-cols-7">
+        {days.map((d) => {
+          const evs = eventsOn(events, d);
+          const out = d.slice(0, 7) !== month;
+          return (
+            <Link
+              key={d}
+              href={`/calendar?view=day&date=${d}`}
+              className={`min-h-20 border-b border-r border-line p-1 text-left hover:bg-paper ${out ? "bg-paper/50 text-muted/60" : ""}`}
+            >
+              <span
+                className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${
+                  d === today ? "bg-accent font-bold text-white" : weekday(d) === 0 ? "text-red-500" : ""
+                }`}
+              >
+                {Number(d.slice(8))}
+              </span>
+              <div className="mt-0.5 space-y-0.5">
+                {evs.slice(0, 3).map((e) => (
+                  <div key={e.key} className={`overflow-hidden whitespace-nowrap rounded px-0.5 text-[10px] leading-4 tracking-tighter ${color[e.category]}`}>
+                    {e.title}
+                  </div>
+                ))}
+                {evs.length > 3 && <div className="px-1 text-[10px] text-muted">+{evs.length - 3}</div>}
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+    {agenda.length > 0 && (
+      <section className="card">
+        <p className="label">이달의 일정</p>
+        <ul className="mt-2 divide-y divide-line">
+          {agenda.map((e) => (
+            <li key={e.key}>
+              <Link href={`/calendar?view=day&date=${e.date}`} className="flex items-center gap-3 py-2.5 hover:bg-paper">
+                <span className="w-14 shrink-0 text-sm font-semibold text-accent">
+                  {Number(e.date.slice(5, 7))}/{Number(e.date.slice(8))}
+                  <span className="ml-0.5 text-xs font-normal text-muted">({WD[weekday(e.date)]})</span>
+                </span>
+                <span className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] ${color[e.category]}`}>{icon(e.category)}</span>
+                <span className="min-w-0 flex-1 truncate text-[15px]">{e.title}</span>
+                <span className="shrink-0 text-xs text-muted">
+                  {e.date !== e.end ? `~${Number(e.end.slice(5, 7))}/${Number(e.end.slice(8))}` : e.time}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    </>
+  );
+}
+
+export function WeekList({ from, today, events }: { from: string; today: string; events: CalEvent[] }) {
+  return (
+    <div className="space-y-2">
+      {Array.from({ length: 7 }, (_, i) => addDays(from, i)).map((d) => {
+        const evs = eventsOn(events, d);
+        return (
+          <Link key={d} href={`/calendar?view=day&date=${d}`} className={`card flex gap-3 p-3 hover:border-accent/40 ${d === today ? "border-accent/50" : ""}`}>
+            <div className="w-12 shrink-0 text-center">
+              <p className={`text-xs ${weekday(d) === 0 ? "text-red-500" : "text-muted"}`}>{WD[weekday(d)]}</p>
+              <p className={`text-xl font-bold ${d === today ? "text-accent" : ""}`}>{Number(d.slice(8))}</p>
+            </div>
+            <div className="min-w-0 flex-1 space-y-1 py-0.5">
+              {evs.map((e) => (
+                <p key={e.key} className="truncate text-sm">
+                  <span className={`mr-1.5 rounded px-1.5 py-0.5 text-[11px] ${color[e.category]}`}>
+                    {icon(e.category)} {e.time || (e.date !== e.end ? "기간" : "종일")}
+                  </span>
+                  {e.title}
+                </p>
+              ))}
+              {!evs.length && <p className="text-sm text-muted/70">일정 없음</p>}
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+export function DayDetail({ day, events }: { day: string; events: CalEvent[] }) {
+  if (!events.length) return <p className="card text-center text-sm text-muted">이 날은 일정이 없어요.</p>;
+  return (
+    <div className="space-y-3">
+      {events.map((e) =>
+        e.category === "worship" ? (
+          <Link key={e.key} href={`/weeks/${e.weekId}`} className="card block bg-accent-soft/50 hover:border-accent/40">
+            <p className="label">✝ 예배</p>
+            <p className="mt-1 font-semibold">{e.title}</p>
+            {e.sermon && <p className="text-sm text-ink/70">{e.sermon}</p>}
+          </Link>
+        ) : (
+          <section key={e.key} className="card">
+            <p className="label">
+              {icon(e.category)} {NEWS_CATEGORIES.find((c) => c.value === e.category)?.label}
+              {e.time && ` · ${e.time}`}
+              {e.date !== e.end && ` · ${Number(e.date.slice(5, 7))}/${Number(e.date.slice(8))}~${Number(e.end.slice(5, 7))}/${Number(e.end.slice(8))}`}
+            </p>
+            <AnnouncementList items={[e.announcement!]} open linkDates={false} />
+          </section>
+        ),
+      )}
+      <p className="text-center text-xs text-muted">{day}</p>
+    </div>
+  );
+}

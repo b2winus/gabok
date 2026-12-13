@@ -34,6 +34,9 @@ export const WeekSchema = z.object({
       summary: z.string().describe("목록에 보일 한 줄 요약 (40자 이내)"),
       body: z.string(),
       when: z.string().describe("일시·기한. 없으면 빈 문자열"),
+      start_date: z.string().describe("행사·마감의 날짜 YYYY-MM-DD. 날짜가 없으면 빈 문자열"),
+      end_date: z.string().describe("여러 날 행사의 마지막 날 YYYY-MM-DD. 하루면 빈 문자열"),
+      time: z.string().describe("시작 시각 24시간 HH:MM. 없으면 빈 문자열"),
       contact: z.string().describe("문의처. 없으면 빈 문자열"),
       tags: z.array(z.string()).describe("검색용 태그 2~4개, # 없이 짧은 명사. 예: 수련회, 봉사, 모집, 헌금, 성탄"),
     }),
@@ -54,6 +57,7 @@ export const SYSTEM = `당신은 보성교회 가복청년(대학·청년부)의
 - 성경 구절 표기는 '요한복음 3:16-21'처럼 책 이름 전체와 장:절로 씁니다.
 - 광고는 항목별로 나누고, 제목은 짧게, 본문은 청년들이 읽기 쉬운 문장으로 다듬되 정보(일시, 장소, 금액, 문의)는 빠뜨리지 않습니다.
 - 광고마다 한 줄 요약(summary, 40자 이내)과 검색용 태그(tags, 2~4개, # 없는 짧은 명사)를 붙입니다. 같은 종류 행사에는 매번 같은 태그를 씁니다(예: 수련회, 봉사, 모집, 헌금, 성탄, 새가족, 기도회).
+- 광고에 날짜가 있으면 start_date(YYYY-MM-DD), 여러 날이면 end_date, 시각이 있으면 time(HH:MM, 24시간)을 채웁니다. '~까지' 마감은 그 날짜를 start_date로 씁니다. 연도가 없으면 오늘 이후 가장 가까운 날짜로 정합니다.
 - 광고·소식은 category로 나눕니다: 청년부(가복청년) 공지는 youth, 교회 전체 소식은 church, 이주민 사역부 소식은 migrant, 고엘뱅크 소식·업데이트는 goel.
 - 가복청년과 관계없는 다른 부서 예배 순서가 섞여 있으면 청년부 내용 위주로 정리하고 나머지는 notes에 짧게 남깁니다.
 - 날짜에 연도가 없으면 오늘 날짜를 기준으로 가장 가까운 주일로 추정합니다.`;
@@ -140,8 +144,8 @@ export function manualPrompt() {
     },
     worship_order: [{ item: "찬양", detail: "곡명", person: "찬양팀" }],
     announcements: [
-      { category: "youth", title: "광고 제목", summary: "한 줄 요약", body: "내용", when: "일시", contact: "문의", tags: ["수련회", "모집"] },
-      { category: "church", title: "교회 소식", summary: "", body: "", when: "", contact: "", tags: [] },
+      { category: "youth", title: "광고 제목", summary: "한 줄 요약", body: "내용", when: "1/9(토)~1/11(월)", start_date: "2027-01-09", end_date: "2027-01-11", time: "14:00", contact: "문의", tags: ["수련회", "모집"] },
+      { category: "church", title: "교회 소식", summary: "", body: "", when: "", start_date: "", end_date: "", time: "", contact: "", tags: [] },
     ],
     prayer_requests: ["기도제목"],
     notes: "",
@@ -193,6 +197,9 @@ export function parsePasted(text: string): ExtractedWeek {
       category: (["youth", "church", "migrant", "goel"] as const).find((c) => c === rec(x).category) ?? "youth",
       title: str(rec(x).title),
       summary: str(rec(x).summary),
+      start_date: str(rec(x).start_date),
+      end_date: str(rec(x).end_date),
+      time: str(rec(x).time),
       tags: arr(rec(x).tags).map(str).map((t) => t.replace(/^#/, "").trim()).filter(Boolean),
       body: str(rec(x).body),
       when: str(rec(x).when),

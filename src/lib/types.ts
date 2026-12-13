@@ -14,6 +14,12 @@ export type Announcement = {
   summary: string;
   body: string;
   when: string;
+  /** 캘린더용 시작일 YYYY-MM-DD (없으면 캘린더에 안 나옴) */
+  start_date: string;
+  /** 여러 날 행사의 마지막 날 YYYY-MM-DD */
+  end_date: string;
+  /** 시작 시각 HH:MM */
+  time: string;
   contact: string;
   tags: string[];
 };
@@ -75,6 +81,9 @@ export function normalizeWeek(row: Record<string, unknown>): Week {
       ...a,
       category: isNewsCategory(a.category) ? a.category : "youth",
       summary: a.summary ?? "",
+      start_date: a.start_date ?? "",
+      end_date: a.end_date ?? "",
+      time: a.time ?? "",
       tags: Array.isArray(a.tags) ? a.tags : [],
     })),
     prayer_requests: w.prayer_requests ?? [],

@@ -101,12 +101,20 @@ export default function WeekView({ week }: { week: Week }) {
   );
 }
 
-export function AnnouncementList({ items }: { items: Announcement[] }) {
+export function AnnouncementList({
+  items,
+  open = false,
+  linkDates = true,
+}: {
+  items: Announcement[];
+  open?: boolean;
+  linkDates?: boolean;
+}) {
   return (
     <ul className="mt-3 divide-y divide-line">
       {items.map((a, i) => (
         <li key={i}>
-          <details className="group py-3">
+          <details className="group py-3" open={open}>
             <summary className="flex cursor-pointer list-none items-start gap-2 [&::-webkit-details-marker]:hidden">
               <div className="min-w-0 flex-1">
                 <h3 className="font-semibold">{a.title}</h3>
@@ -124,14 +132,35 @@ export function AnnouncementList({ items }: { items: Announcement[] }) {
               {a.body && <p className="text-[15px] leading-7 whitespace-pre-line text-ink/85">{a.body}</p>}
               {(a.when || a.contact) && (
                 <p className="mt-1.5 flex flex-wrap gap-x-3 text-sm text-muted">
-                  {a.when && <span>🗓 {a.when}</span>}
+                  {a.when &&
+                    (linkDates && a.start_date ? (
+                      <Link href={`/calendar?view=day&date=${a.start_date}`} className="text-accent underline underline-offset-2">
+                        🗓 {a.when}
+                      </Link>
+                    ) : (
+                      <span>🗓 {a.when}</span>
+                    ))}
                   {a.contact && <span>☎ {a.contact}</span>}
                 </p>
               )}
+              {linkDates && a.start_date && !a.when && (
+                <Link href={`/calendar?view=day&date=${a.start_date}`} className="mt-1.5 inline-block text-sm text-accent underline">
+                  🗓 캘린더에서 보기
+                </Link>
+              )}
             </div>
           </details>
-          {a.tags?.length > 0 && (
+          {(a.tags?.length > 0 || (linkDates && a.start_date)) && (
             <div className="-mt-1 mb-3 flex flex-wrap gap-1">
+              {linkDates && a.start_date && (
+                <Link
+                  href={`/calendar?view=day&date=${a.start_date}`}
+                  className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent hover:bg-accent hover:text-white"
+                >
+                  🗓 {Number(a.start_date.slice(5, 7))}/{Number(a.start_date.slice(8))}
+                  {a.time && ` ${a.time}`}
+                </Link>
+              )}
               {a.tags.map((t) => (
                 <Link
                   key={t}
