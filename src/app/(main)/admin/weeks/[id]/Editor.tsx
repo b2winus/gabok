@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import WeekView from "@/components/WeekView";
-import type { Announcement, Passage, Week, WorshipItem } from "@/lib/types";
+import { NEWS_CATEGORIES, type Announcement, type Passage, type Week, type WorshipItem } from "@/lib/types";
 import { deleteWeek, saveWeek, sourceFileUrl } from "../../actions";
 
 function List<T>({
@@ -168,10 +168,24 @@ export default function Editor({ initial }: { initial: Week }) {
             <List<Announcement>
               items={w.announcements}
               onChange={(v) => set("announcements", v)}
-              blank={{ title: "", body: "", when: "", contact: "" }}
+              blank={{ category: "youth", title: "", body: "", when: "", contact: "" }}
               addLabel="광고 추가"
               render={(a, setA) => (
                 <>
+                  <div className="flex flex-wrap gap-1">
+                    {NEWS_CATEGORIES.map((c) => (
+                      <button
+                        key={c.value}
+                        type="button"
+                        onClick={() => setA({ ...a, category: c.value })}
+                        className={`rounded-full border px-2.5 py-1 text-xs ${
+                          a.category === c.value ? "border-accent bg-accent text-white" : "border-line bg-white text-muted"
+                        }`}
+                      >
+                        {c.icon} {c.label}
+                      </button>
+                    ))}
+                  </div>
                   <input className="input font-semibold" placeholder="제목" value={a.title} onChange={(e) => setA({ ...a, title: e.target.value })} />
                   <textarea className="input min-h-20" placeholder="내용" value={a.body} onChange={(e) => setA({ ...a, body: e.target.value })} />
                   <div className="grid grid-cols-2 gap-1.5">
@@ -201,7 +215,7 @@ export default function Editor({ initial }: { initial: Week }) {
         </div>
       )}
 
-      <div className="sticky bottom-3 z-10 card flex flex-wrap items-center gap-2 p-3 shadow-lg">
+      <div className="sticky bottom-20 z-10 card flex flex-wrap items-center gap-2 p-3 shadow-lg">
         <button className="btn-ghost" disabled={pending} onClick={() => save()}>저장</button>
         {w.status === "published" ? (
           <button className="btn-ghost" disabled={pending} onClick={() => save(false)}>게시 내리기</button>

@@ -1,4 +1,4 @@
-import type { Week } from "@/lib/types";
+import { NEWS_CATEGORIES, type Announcement, type Week } from "@/lib/types";
 import { formatDate } from "@/lib/format";
 
 export default function WeekView({ week }: { week: Week }) {
@@ -49,25 +49,18 @@ export default function WeekView({ week }: { week: Week }) {
         </section>
       )}
 
-      {week.announcements.length > 0 && (
-        <section className="card">
-          <p className="label">광고 · 소식</p>
-          <ul className="mt-3 space-y-4">
-            {week.announcements.map((a, i) => (
-              <li key={i} className="border-l-2 border-gold/60 pl-3">
-                <h3 className="font-semibold">{a.title}</h3>
-                {a.body && <p className="mt-1 text-[15px] leading-7 whitespace-pre-line text-ink/85">{a.body}</p>}
-                {(a.when || a.contact) && (
-                  <p className="mt-1.5 flex flex-wrap gap-x-3 text-sm text-muted">
-                    {a.when && <span>🗓 {a.when}</span>}
-                    {a.contact && <span>☎ {a.contact}</span>}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {NEWS_CATEGORIES.map((c) => {
+        const items = week.announcements.filter((a) => a.category === c.value);
+        if (!items.length) return null;
+        return (
+          <section key={c.value} id={c.value} className="card scroll-mt-20">
+            <p className="label">
+              {c.icon} {c.label}
+            </p>
+            <AnnouncementList items={items} />
+          </section>
+        );
+      })}
 
       {week.prayer_requests.length > 0 && (
         <section className="card">
@@ -87,5 +80,24 @@ export default function WeekView({ week }: { week: Week }) {
         </section>
       )}
     </div>
+  );
+}
+
+export function AnnouncementList({ items }: { items: Announcement[] }) {
+  return (
+    <ul className="mt-3 space-y-4">
+      {items.map((a, i) => (
+        <li key={i} className="border-l-2 border-gold/60 pl-3">
+          <h3 className="font-semibold">{a.title}</h3>
+          {a.body && <p className="mt-1 text-[15px] leading-7 whitespace-pre-line text-ink/85">{a.body}</p>}
+          {(a.when || a.contact) && (
+            <p className="mt-1.5 flex flex-wrap gap-x-3 text-sm text-muted">
+              {a.when && <span>🗓 {a.when}</span>}
+              {a.contact && <span>☎ {a.contact}</span>}
+            </p>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }

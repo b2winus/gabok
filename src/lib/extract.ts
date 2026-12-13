@@ -26,6 +26,9 @@ export const WeekSchema = z.object({
   ),
   announcements: z.array(
     z.object({
+      category: z
+        .enum(["youth", "church", "migrant", "goel"])
+        .describe("youth=가복청년(청년부) 공지, church=보성교회 전체 소식, migrant=이주민 사역부, goel=고엘뱅크"),
       title: z.string(),
       body: z.string(),
       when: z.string().describe("일시·기한. 없으면 빈 문자열"),
@@ -46,7 +49,8 @@ export const SYSTEM = `당신은 보성교회 가복청년(대학·청년부)의
 - 성경 본문 text는 파일에 실린 글을 그대로 옮기고, 실려 있지 않으면 빈 문자열로 둡니다.
 - 성경 구절 표기는 '요한복음 3:16-21'처럼 책 이름 전체와 장:절로 씁니다.
 - 광고는 항목별로 나누고, 제목은 짧게, 본문은 청년들이 읽기 쉬운 문장으로 다듬되 정보(일시, 장소, 금액, 문의)는 빠뜨리지 않습니다.
-- 가복청년과 관계없는 다른 부서 순서가 섞여 있으면 청년부 내용 위주로 정리하고 나머지는 notes에 짧게 남깁니다.
+- 광고·소식은 category로 나눕니다: 청년부(가복청년) 공지는 youth, 교회 전체 소식은 church, 이주민 사역부 소식은 migrant, 고엘뱅크 소식·업데이트는 goel.
+- 가복청년과 관계없는 다른 부서 예배 순서가 섞여 있으면 청년부 내용 위주로 정리하고 나머지는 notes에 짧게 남깁니다.
 - 날짜에 연도가 없으면 오늘 날짜를 기준으로 가장 가까운 주일로 추정합니다.`;
 
 type FileInput = { bytes: Buffer; mime: string; name: string; hint?: string };
@@ -129,7 +133,10 @@ export function manualPrompt() {
       summary: "",
     },
     worship_order: [{ item: "찬양", detail: "곡명", person: "찬양팀" }],
-    announcements: [{ title: "광고 제목", body: "내용", when: "일시", contact: "문의" }],
+    announcements: [
+      { category: "youth", title: "광고 제목", body: "내용", when: "일시", contact: "문의" },
+      { category: "church", title: "교회 소식", body: "", when: "", contact: "" },
+    ],
     prayer_requests: ["기도제목"],
     notes: "",
   };
@@ -137,6 +144,7 @@ export function manualPrompt() {
 
 첨부한 주보 자료를 위 규칙대로 정리해서, 아래와 같은 모양의 JSON 하나만 코드블록으로 답해 주세요.
 값이 없으면 빈 문자열("")이나 빈 목록([])으로 두고, 키 이름은 바꾸지 마세요.
+category 는 youth(가복청년 공지), church(보성교회 소식), migrant(이주민 사역부), goel(고엘뱅크) 중 하나입니다.
 
 ${JSON.stringify(example, null, 2)}`;
 }
@@ -175,6 +183,7 @@ export function parsePasted(text: string): ExtractedWeek {
       person: str(rec(w).person),
     })),
     announcements: arr(o.announcements).map((x) => ({
+      category: (["youth", "church", "migrant", "goel"] as const).find((c) => c === rec(x).category) ?? "youth",
       title: str(rec(x).title),
       body: str(rec(x).body),
       when: str(rec(x).when),

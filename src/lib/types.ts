@@ -6,7 +6,18 @@ export type Sermon = {
   passages: Passage[];
   summary: string;
 };
-export type Announcement = { title: string; body: string; when: string; contact: string };
+export type NewsCategory = "church" | "youth" | "migrant" | "goel";
+export type Announcement = { category: NewsCategory; title: string; body: string; when: string; contact: string };
+
+export const NEWS_CATEGORIES: { value: NewsCategory; label: string; icon: string }[] = [
+  { value: "youth", label: "가복청년 공지", icon: "📣" },
+  { value: "church", label: "보성교회 소식", icon: "⛪" },
+  { value: "migrant", label: "이주민 사역부", icon: "🌏" },
+  { value: "goel", label: "고엘뱅크", icon: "🤝" },
+];
+
+export const isNewsCategory = (v: unknown): v is NewsCategory =>
+  NEWS_CATEGORIES.some((c) => c.value === v);
 
 export type Week = {
   id: string;
@@ -46,7 +57,10 @@ export function normalizeWeek(row: Record<string, unknown>): Week {
     ...w,
     sermon: { ...emptySermon, ...(w.sermon ?? {}), passages: w.sermon?.passages ?? [] },
     worship_order: w.worship_order ?? [],
-    announcements: w.announcements ?? [],
+    announcements: (w.announcements ?? []).map((a) => ({
+      ...a,
+      category: isNewsCategory(a.category) ? a.category : "youth",
+    })),
     prayer_requests: w.prayer_requests ?? [],
     notes: w.notes ?? "",
   };
