@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Sunrise from "@/components/Sunrise";
+import Hero from "@/components/Hero";
 import LoginForm from "./LoginForm";
 import LangSwitch from "@/components/LangSwitch";
 import { getT } from "@/lib/i18n-server";
@@ -13,7 +13,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <div className="min-h-screen md:grid md:grid-cols-[1.1fr_1fr]">
       {/* 태블릿·데스크톱: 왼쪽 그림 / 폰: 위쪽 띠 */}
       <aside className="relative isolate flex h-56 flex-col justify-end overflow-hidden px-6 pb-6 text-white md:sticky md:top-0 md:h-screen md:justify-center md:px-12 md:pb-0">
-        <Sunrise className="absolute inset-0 -z-10 h-full w-full" />
+        <div className="absolute inset-0 -z-10">
+          <Hero priority position="47% 55%" />
+          <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-b from-[#0b2621]/60 via-transparent to-transparent md:block" />
+        </div>
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/50 via-black/10 to-transparent md:hidden" />
         <div className="md:-mt-[18vh]">
           <p className="text-[11px] font-semibold tracking-[0.35em] text-[#f3d9a4]">{t.youthDept}</p>

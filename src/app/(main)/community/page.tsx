@@ -2,14 +2,12 @@ import { requireGrade } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n-server";
 import Link from "next/link";
-import { atLeast, gradeOf, type Family, type FamilyMessage, type FamilyPost, type OfficerNotice, type Prayer, type Profile } from "@/lib/types";
+import { atLeast, gradeOf, type Family, type FamilyMessage, type FamilyPost, type Prayer, type Profile } from "@/lib/types";
 import { canChatFamily, canEditMeetings, canViewFamily } from "@/lib/family";
 import FamilyPosts, { type PostView } from "./FamilyPosts";
 import FamilyChat from "./FamilyChat";
 import PrayerBoard, { type PrayerView } from "./PrayerBoard";
-import { formatDate } from "@/lib/format";
 import type { Dict } from "@/lib/i18n";
-import NoticeForm, { DeleteNotice } from "./NoticeForm";
 
 type Person = Pick<Profile, "id" | "name" | "nickname" | "phone" | "grade" | "role" | "family_id">;
 
@@ -47,28 +45,24 @@ function PersonRow({ p, t, contact }: { p: Person; t: Dict; contact: boolean }) 
 export default async function CommunityPage({ searchParams }: PageProps<"/community">) {
   const { profile, userId } = await requireGrade("youth");
   const sp = await searchParams;
-  const { t, lang } = await getT();
+  const { t } = await getT();
   const c = t.community;
   const admin = createAdminClient();
   const isOfficer = atLeast(profile, "officer");
   const who = { userId, profile };
 
-  const [{ data: fams }, { data: people }, notices] = await Promise.all([
+  const [{ data: fams }, { data: people }] = await Promise.all([
     admin.from("families").select("*").order("sort").order("name"),
     admin
       .from("profiles")
       .select("id, name, nickname, phone, grade, role, family_id")
       .or("approved.eq.true,role.eq.admin")
-      .order("name"),
-    isOfficer
-      ? admin.from("officer_notices").select("*").order("pinned", { ascending: false }).order("created_at", { ascending: false }).limit(50)
-      : Promise.resolve({ data: [] as OfficerNotice[] }),
+      .order("name")
   ]);
   const families = (fams ?? []) as Family[];
   const all = (people ?? []) as Person[];
   const byId = new Map(all.map((p) => [p.id, p]));
   const membersOf = (fid: string) => all.filter((p) => p.family_id === fid);
-  const officers = all.filter((p) => atLeast(p, "officer"));
 
   // 볼 수 있는 가족: 임원 이상은 모두, 나머지는 내 가족과 내가 맡은 가족만
   const visible = families.filter((f) => canViewFamily(who, f));
@@ -109,6 +103,8 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
   const meetings = ofKind("meeting").sort((a, b) => (b.meet_date ?? "").localeCompare(a.meet_date ?? ""));
   const moderate = !!sel && canEditMeetings(who, sel);
   const isLeaderOf = !!sel && sel.leader_id === userId;
+  // 가족 연락처: 같은 가족, 그 가족 리더, 관리자만 열람
+  const showContacts = !!sel && (sel.id === profile.family_id || isLeaderOf || atLeast(profile, "admin"));
   const members = sel ? membersOf(sel.id).filter((p) => p.id !== sel.leader_id) : [];
 
   return (
@@ -140,18 +136,17 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
         <div className="grid gap-5 md:grid-cols-2 md:items-start">
           <div className="space-y-5">
             <section className="card">
-              <p className="label">{sel.id === profile.family_id ? c.myFamily : isLeaderOf ? c.myFamilies : c.meetings}</p>
+              <p className="label">{showContacts ? c.familyContacts : c.meetings}</p>
               <h2 className="mt-2 font-serif text-xl font-bold">
                 {sel.name} <span className="text-sm font-normal text-muted">{c.members(membersOf(sel.id).length)}</span>
               </h2>
               <p className="mt-0.5 text-xs text-muted">🔒 {c.onlyFamily}</p>
               <ul className="mt-2 divide-y divide-line">
                 {sel.leader_id && byId.get(sel.leader_id) && (
-                  <PersonRow p={byId.get(sel.leader_id)!} t={t} contact={sel.leader_id !== userId} />
+                  <PersonRow p={byId.get(sel.leader_id)!} t={t} contact={showContacts && sel.leader_id !== userId} />
                 )}
                 {members.map((p) => (
-                  // 리더는 가족원에게 연락, 관리자는 모두
-                  <PersonRow key={p.id} p={p} t={t} contact={p.id !== userId && (isLeaderOf || atLeast(profile, "admin"))} />
+                  <PersonRow key={p.id} p={p} t={t} contact={showContacts && p.id !== userId} />
                 ))}
                 {!members.length && <li className="py-2 text-sm text-muted">{c.noMembers}</li>}
               </ul>
@@ -174,41 +169,6 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
         defaultRecipient={myLeader}
       />
 
-      {isOfficer && (
-        <div className="grid gap-5 md:grid-cols-2 md:items-start">
-          <section className="card">
-            <p className="label">{c.notices}</p>
-            <NoticeForm />
-            <ul className="mt-3 divide-y divide-line">
-              {(notices.data as OfficerNotice[]).map((n) => (
-                <li key={n.id} className="py-3">
-                  <div className="flex items-start gap-2">
-                    <h3 className="min-w-0 flex-1 font-semibold">
-                      {n.pinned && <span className="mr-1">📌</span>}
-                      {n.title}
-                    </h3>
-                    {(n.author_id === userId || atLeast(profile, "admin")) && <DeleteNotice id={n.id} />}
-                  </div>
-                  {n.body && <p className="mt-1 whitespace-pre-line text-[15px] leading-7 text-ink/85">{n.body}</p>}
-                  <p className="mt-1 text-xs text-muted">
-                    {(n.author_id && byId.get(n.author_id)?.name) || ""} · {formatDate(n.created_at.slice(0, 10), lang, false)}
-                  </p>
-                </li>
-              ))}
-              {!notices.data?.length && <li className="py-2 text-sm text-muted">{c.noNotices}</li>}
-            </ul>
-          </section>
-
-          <section className="card">
-            <p className="label">{c.officers}</p>
-            <ul className="mt-2 divide-y divide-line">
-              {officers.map((p) => (
-                <PersonRow key={p.id} p={p} t={t} contact={p.id !== userId} />
-              ))}
-            </ul>
-          </section>
-        </div>
-      )}
     </div>
   );
 }
