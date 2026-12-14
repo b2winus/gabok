@@ -14,7 +14,7 @@ export default async function WeeksPage() {
   return (
     <div>
       <h1 className="px-1 pt-2 font-serif text-2xl font-bold">지난 주보</h1>
-      <ul className="mt-4 space-y-2">
+      <ul className="mt-4 grid gap-2 md:grid-cols-2 md:gap-3">
         {(data ?? []).map((w) => (
           <li key={w.id}>
             <Link href={`/weeks/${w.id}`} className="card block p-4 hover:border-accent/40">

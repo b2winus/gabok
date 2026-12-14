@@ -14,13 +14,16 @@ export default function Header({ profile }: { profile: Profile }) {
   return (
     <>
       <header className="sticky top-0 z-10 border-b border-line bg-paper/90 backdrop-blur">
-        <div className="mx-auto flex max-w-2xl items-baseline gap-2 px-4 py-3">
-          <Link href="/" className="font-serif text-lg font-bold text-accent">가복청년</Link>
-          <span className="text-xs text-muted">보성교회</span>
-          <span className="ml-auto truncate text-xs text-muted">{profile.nickname || profile.name}</span>
+        <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 py-3 md:max-w-5xl md:px-8">
+          <Link href="/" className="flex items-baseline gap-2">
+            <span className="font-serif text-lg font-bold text-accent md:text-xl">가복청년</span>
+            <span className="text-xs text-muted">보성교회</span>
+          </Link>
+          <NavLinks items={items} variant="top" />
+          <span className="ml-auto truncate text-xs text-muted md:hidden lg:inline">{profile.nickname || profile.name}</span>
         </div>
       </header>
-      <NavLinks items={items} />
+      <NavLinks items={items} variant="bottom" />
     </>
   );
 }

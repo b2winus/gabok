@@ -35,7 +35,7 @@ export function MonthGrid({ from, to, month, today, events }: { from: string; to
             <Link
               key={d}
               href={`/calendar?view=day&date=${d}`}
-              className={`min-h-20 border-b border-r border-line p-1 text-left hover:bg-paper ${out ? "bg-paper/50 text-muted/60" : ""}`}
+              className={`min-h-20 md:min-h-28 border-b border-r border-line p-1 text-left hover:bg-paper ${out ? "bg-paper/50 text-muted/60" : ""}`}
             >
               <span
                 className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${
@@ -46,7 +46,7 @@ export function MonthGrid({ from, to, month, today, events }: { from: string; to
               </span>
               <div className="mt-0.5 space-y-0.5">
                 {evs.slice(0, 3).map((e) => (
-                  <div key={e.key} className={`overflow-hidden whitespace-nowrap rounded px-0.5 text-[10px] leading-4 tracking-tighter ${color[e.category]}`}>
+                  <div key={e.key} className={`overflow-hidden whitespace-nowrap rounded px-0.5 text-[10px] leading-4 tracking-tighter md:text-xs md:leading-5 md:tracking-normal ${color[e.category]}`}>
                     {e.title}
                   </div>
                 ))}

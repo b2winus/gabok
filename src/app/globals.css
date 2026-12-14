@@ -20,7 +20,7 @@
   --color-gold: var(--gold);
   --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR",
     "Malgun Gothic", sans-serif;
-  --font-serif: "Nanum Myeongjo", "AppleMyungjo", "Noto Serif KR", serif;
+  --font-serif: var(--font-myeongjo), "Nanum Myeongjo", "AppleMyungjo", "Noto Serif KR", serif;
 }
 
 body {
@@ -44,4 +44,24 @@ body {
 }
 .input {
   @apply w-full rounded-xl border border-line bg-white px-3 py-2.5 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft;
+}
+
+/* 시작 페이지 애니메이션 */
+@keyframes gabok-rise {
+  from { transform: translateY(40px); opacity: 0.6; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes gabok-twinkle {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.25; }
+}
+@keyframes gabok-fade-up {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.gabok-sun { animation: gabok-rise 2.4s ease-out both; }
+.gabok-stars circle { animation: gabok-twinkle 4s ease-in-out infinite; }
+.gabok-fade { animation: gabok-fade-up 0.9s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .gabok-sun, .gabok-stars circle, .gabok-fade { animation: none; }
 }

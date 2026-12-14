@@ -11,9 +11,9 @@ const messages: Record<string, string> = {
   "User already registered": "이미 가입된 이메일이에요. 로그인해 주세요.",
 };
 
-export default function LoginForm({ next }: { next: string }) {
+export default function LoginForm({ next, initialMode = "login" }: { next: string; initialMode?: "login" | "signup" }) {
   const router = useRouter();
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [profile, setProfile] = useState<ProfileForm>(emptyProfileForm);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -63,7 +63,7 @@ export default function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="card mt-8 space-y-3">
+    <form onSubmit={submit} className="card mt-4 space-y-3">
       <div className="grid grid-cols-2 rounded-xl bg-paper p-1 text-sm">
         {(["login", "signup"] as const).map((m) => (
           <button

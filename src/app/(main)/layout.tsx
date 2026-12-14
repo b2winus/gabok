@@ -6,7 +6,7 @@ export default async function MainLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <Header profile={profile} />
-      <main className="mx-auto max-w-2xl px-4 pb-28 pt-4">{children}</main>
+      <main className="mx-auto max-w-2xl px-4 pb-28 pt-4 md:max-w-5xl md:px-8 md:pb-16 md:pt-6">{children}</main>
     </>
   );
 }

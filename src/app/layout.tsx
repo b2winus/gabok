@@ -1,5 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import { Nanum_Myeongjo } from "next/font/google";
 import "./globals.css";
+
+const myeongjo = Nanum_Myeongjo({
+  weight: ["400", "700", "800"],
+  subsets: ["latin"],
+  preload: false,
+  display: "swap",
+  variable: "--font-myeongjo",
+});
 
 export const metadata: Metadata = {
   title: "가복청년",
@@ -21,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className="h-full antialiased">
+    <html lang="ko" className={`h-full antialiased ${myeongjo.variable}`}>
       <body className="min-h-full">{children}</body>
     </html>
   );
