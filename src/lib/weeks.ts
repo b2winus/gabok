@@ -13,7 +13,9 @@ export async function insertDraftWeek(
       service_type: week.service_type,
       praise: week.praise.included
         ? {
+            kind: week.praise.kind,
             date: /^\d{4}-\d{2}-\d{2}$/.test(week.praise.date) ? week.praise.date : "",
+            time: /^\d{2}:\d{2}$/.test(week.praise.time) ? week.praise.time : week.praise.kind === "praise" ? "13:20" : "",
             title: week.praise.title,
             preacher: week.praise.preacher,
             passages: week.praise.passages,
@@ -21,6 +23,7 @@ export async function insertDraftWeek(
             notes: week.praise.notes,
           }
         : null,
+      duties: week.duties,
       title: week.title,
       sermon: week.sermon,
       worship_order: week.worship_order,

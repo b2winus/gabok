@@ -46,9 +46,17 @@ export const SERVICE_TYPES: { value: ServiceType; label: string; time: string; i
 ];
 export const isServiceType = (v: unknown): v is ServiceType => v === "sunday" || v === "gathering";
 
-/** 청년찬양예배: 홀수달 넷째 주일 1시 20분 오후예배. 내용은 보통 주일예배 주보에 함께 실림 */
+/**
+ * 오후예배: 주일예배 주보에 보통 함께 실림.
+ * kind=praise 는 홀수달 넷째 주일 1시 20분 청년찬양예배(청년·장년 함께), afternoon 은 그 밖의 오후예배
+ * (DB 열 이름은 예전 그대로 praise)
+ */
+export type AfternoonKind = "afternoon" | "praise";
 export type PraiseService = {
+  kind: AfternoonKind;
   date: string;
+  /** HH:MM (모르면 빈 문자열) */
+  time: string;
   title: string;
   preacher: string;
   passages: Passage[];
@@ -62,11 +70,23 @@ export function isPraiseSunday(date: string) {
   return d.getUTCDay() === 0 && (d.getUTCMonth() + 1) % 2 === 1 && d.getUTCDate() >= 22 && d.getUTCDate() <= 28;
 }
 
+/** 봉사자: 대표기도, 안내위원, 헌금위원, 설거지봉사 등. when=this 이번 주, next 다음 주 */
+export type Duty = { role: string; names: string; when: "this" | "next" };
+export const DUTY_ROLES = ["대표기도", "안내위원", "헌금위원", "설거지봉사"];
+export function normalizeDuties(v: unknown): Duty[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .map((d) => (d && typeof d === "object" ? (d as Record<string, unknown>) : {}))
+    .map((d) => ({ role: String(d.role ?? "").trim(), names: String(d.names ?? "").trim(), when: d.when === "next" ? ("next" as const) : ("this" as const) }))
+    .filter((d) => d.role || d.names);
+}
+
 export type Week = {
   id: string;
   service_date: string | null;
   service_type: ServiceType;
   praise: PraiseService | null;
+  duties: Duty[];
   title: string;
   sermon: Sermon;
   worship_order: WorshipItem[];
@@ -120,7 +140,9 @@ export function normalizePraise(p: unknown): PraiseService | null {
   if (!p || typeof p !== "object") return null;
   const x = p as Partial<PraiseService>;
   const out: PraiseService = {
+    kind: x.kind === "afternoon" ? "afternoon" : "praise",
     date: x.date ?? "",
+    time: x.time ?? (x.kind === "afternoon" ? "" : PRAISE_TIME),
     title: x.title ?? "",
     preacher: x.preacher ?? "",
     passages: Array.isArray(x.passages) ? x.passages : [],
@@ -137,6 +159,7 @@ export function normalizeWeek(row: Record<string, unknown>): Week {
     ...w,
     service_type: isServiceType(w.service_type) ? w.service_type : "sunday",
     praise: normalizePraise(w.praise),
+    duties: normalizeDuties(w.duties),
     sermon: {
       ...emptySermon,
       ...(w.sermon ?? {}),

@@ -136,3 +136,6 @@ alter table public.weeks add column if not exists service_type text not null def
   check (service_type in ('sunday', 'gathering'));
 -- 주일예배 주보에 함께 실린 청년찬양예배(홀수달 넷째 주 1시 20분) 내용
 alter table public.weeks add column if not exists praise jsonb;
+
+-- v0.4: 오후예배 종류(praise.kind) + 봉사자 명단 (기존 설치에서는 이 부분만 실행)
+alter table public.weeks add column if not exists duties jsonb not null default '[]'::jsonb;

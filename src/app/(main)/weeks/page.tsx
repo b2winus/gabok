@@ -51,7 +51,7 @@ export default async function WeeksPage({ searchParams }: PageProps<"/weeks">) {
                 >
                   {w.service_type === "gathering" ? `🌱 ${t.service.short.gathering}` : `⛪ ${t.service.short.sunday}`}
                 </span>
-                {w.praise && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-700">🎶 {t.service.short.praise}</span>}
+                {w.praise && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-700">{w.praise.kind === "afternoon" ? `🕑 ${t.service.short.afternoon}` : `🎶 ${t.service.short.praise}`}</span>}
               </p>
               <p className="mt-0.5 font-semibold">{w.title || t.week.defaultTitle}</p>
               {w.sermon?.title && (

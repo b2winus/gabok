@@ -10,15 +10,28 @@ export const WeekSchema = z.object({
     .describe("sunday=11시 주일예배(본예배, 청년·장년 함께) 주보, gathering=1시 20분 가복청년 전체모임 자료"),
   praise: z
     .object({
-      included: z.boolean().describe("자료에 청년찬양예배(홀수달 넷째 주 1시 20분 오후예배) 내용이 있으면 true"),
-      date: z.string().describe("청년찬양예배 날짜 YYYY-MM-DD. 없으면 빈 문자열"),
-      title: z.string().describe("청년찬양예배 설교·주제 제목. 없으면 빈 문자열"),
+      included: z.boolean().describe("자료에 오후예배(청년찬양예배 포함) 내용이 있으면 true"),
+      kind: z
+        .enum(["afternoon", "praise"])
+        .describe("praise=청년찬양예배(홀수달 넷째 주일 1시 20분), afternoon=그 밖의 오후예배"),
+      date: z.string().describe("오후예배 날짜 YYYY-MM-DD. 없으면 빈 문자열"),
+      time: z.string().describe("오후예배 시각 HH:MM(24시간). 청년찬양예배는 13:20. 모르면 빈 문자열"),
+      title: z.string().describe("오후예배 설교·주제 제목. 없으면 빈 문자열"),
       preacher: z.string(),
       passages: z.array(z.object({ reference: z.string(), text: z.string() })),
       worship_order: z.array(z.object({ item: z.string(), detail: z.string(), person: z.string() })),
       notes: z.string(),
     })
-    .describe("청년찬양예배 순서·말씀. 내용이 없으면 included=false, 나머지는 비움"),
+    .describe("오후예배 순서·말씀. 내용이 없으면 included=false, 나머지는 비움"),
+  duties: z
+    .array(
+      z.object({
+        role: z.string().describe("봉사 이름. 대표기도, 안내위원, 헌금위원, 설거지봉사 등 자료에 쓰인 대로"),
+        names: z.string().describe("맡은 사람 이름들. 여러 명이면 쉼표로"),
+        when: z.enum(["this", "next"]).describe("this=이번 주일, next=다음 주일"),
+      }),
+    )
+    .describe("봉사자 명단 (대표기도, 안내위원, 헌금위원, 설거지봉사 등). 이번 주와 다음 주가 함께 있으면 모두"),
   title: z.string().describe("이 주의 제목. 예: '2027년 1월 3일 가복청년 예배'"),
   sermon: z.object({
     title: z.string(),
@@ -80,7 +93,8 @@ export const SYSTEM = `당신은 보성교회 가복청년(대학·청년부)의
 - 날짜에 연도가 없으면 오늘 날짜를 기준으로 가장 가까운 주일로 추정합니다.
 - 예배는 세 가지입니다. ① 11시 주일예배(본예배, 가복청년과 장년이 함께) ② 1시 20분 가복청년 전체모임 ③ 홀수달 넷째 주 1시 20분 청년찬양예배(오후예배, 청년과 장년이 함께).
 - 자료가 11시 주일예배 주보면 service_type은 sunday, 가복청년 전체모임 자료면 gathering입니다. 관리자 메모에 종류가 적혀 있으면 그대로 따릅니다.
-- 주일예배 주보 안에 청년찬양예배 순서·말씀·안내가 함께 실려 있으면 그 부분은 worship_order·sermon에 섞지 말고 praise에 따로 옮기고 praise.included를 true로 합니다.`;
+- 주일예배 주보에는 보통 오후예배 순서·말씀도 함께 실립니다. 오후예배 부분은 worship_order·sermon에 섞지 말고 praise에 따로 옮기고 praise.included를 true로 합니다. 청년찬양예배면 kind=praise(시각 13:20), 다른 오후예배면 kind=afternoon입니다.
+- 대표기도·안내위원·헌금위원·설거지봉사 등 봉사자 명단은 duties에 넣습니다. 이번 주 담당은 when=this, '다음 주일'·'다음 주' 담당은 when=next로 둡니다. 다음 주일 대표기도자도 빠뜨리지 않습니다.`;
 
 type FileInput = { bytes: Buffer; mime: string; name: string; hint?: string };
 
@@ -155,7 +169,14 @@ export function manualPrompt() {
   const example = {
     service_date: "2027-01-03",
     service_type: "sunday",
-    praise: { included: false, date: "", title: "", preacher: "", passages: [], worship_order: [], notes: "" },
+    praise: { included: true, kind: "afternoon", date: "2027-01-03", time: "14:00", title: "오후예배 설교 제목", preacher: "", passages: [], worship_order: [], notes: "" },
+    duties: [
+      { role: "대표기도", names: "홍길동", when: "this" },
+      { role: "대표기도", names: "김철수", when: "next" },
+      { role: "안내위원", names: "이영희, 박민수", when: "this" },
+      { role: "헌금위원", names: "최지은", when: "this" },
+      { role: "설거지봉사", names: "3가족", when: "this" },
+    ],
     title: "2027년 1월 3일 주일예배",
     sermon: {
       title: "설교 제목",
@@ -177,7 +198,8 @@ export function manualPrompt() {
 첨부한 주보 자료를 위 규칙대로 정리해서, 아래와 같은 모양의 JSON 하나만 코드블록으로 답해 주세요.
 값이 없으면 빈 문자열("")이나 빈 목록([])으로 두고, 키 이름은 바꾸지 마세요.
 category 는 youth(가복청년 공지), church(보성교회 소식), migrant(이주민 사역부), goel(고엘뱅크) 중 하나입니다.
-service_type 은 sunday(11시 주일예배) 또는 gathering(1시 20분 가복청년 전체모임)입니다. 청년찬양예배 내용이 있으면 praise에 넣고 included를 true로 합니다.
+service_type 은 sunday(11시 주일예배) 또는 gathering(1시 20분 가복청년 전체모임)입니다. 오후예배 내용이 있으면 praise에 넣고 included를 true로, 청년찬양예배면 kind를 praise로, 다른 오후예배면 afternoon으로 합니다. 없으면 included를 false로 두세요.
+대표기도·안내위원·헌금위원·설거지봉사 명단은 duties에 넣고, 다음 주일 담당은 when을 next로 합니다.
 
 ${JSON.stringify(example, null, 2)}`;
 }
@@ -207,13 +229,18 @@ export function parsePasted(text: string): ExtractedWeek {
     service_type: o.service_type === "gathering" ? "gathering" : "sunday",
     praise: {
       included: pr.included === true || pr.included === "true",
+      kind: pr.kind === "afternoon" ? "afternoon" : "praise",
       date: str(pr.date),
+      time: str(pr.time),
       title: str(pr.title),
       preacher: str(pr.preacher),
       passages: arr(pr.passages).map((p) => ({ reference: str(rec(p).reference), text: str(rec(p).text) })),
       worship_order: arr(pr.worship_order).map((w) => ({ item: str(rec(w).item), detail: str(rec(w).detail), person: str(rec(w).person) })),
       notes: str(pr.notes),
     },
+    duties: arr(o.duties)
+      .map((d) => ({ role: str(rec(d).role), names: str(rec(d).names), when: rec(d).when === "next" ? ("next" as const) : ("this" as const) }))
+      .filter((d) => d.role || d.names),
     title: str(o.title),
     sermon: {
       title: str(sermon.title),

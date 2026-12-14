@@ -16,7 +16,13 @@ const color: Record<CalEvent["category"], string> = {
 const titleOf = (e: CalEvent, t: Dict, short = false) =>
   e.service ? (short ? t.service.short[e.service] : t.service[e.service]) + (e.title && !short ? ` · ${e.title}` : "") : e.title;
 const noteOf = (e: CalEvent, t: Dict) =>
-  e.service === "sunday" ? t.service.sundayNote : e.service === "praise" ? t.service.praiseNote : t.service.gatheringNote;
+  e.service === "sunday"
+    ? t.service.sundayNote
+    : e.service === "praise"
+      ? t.service.praiseNote
+      : e.service === "afternoon"
+        ? e.time
+        : t.service.gatheringNote;
 const icon = (c: CalEvent["category"]) => (c === "worship" ? "✝" : NEWS_CATEGORIES.find((x) => x.value === c)?.icon);
 
 
@@ -147,7 +153,7 @@ function Worship({ e, t }: { e: CalEvent; t: Dict }) {
   const body = (
     <>
       <p className="label">
-        {e.service === "gathering" ? "🌱" : e.service === "praise" ? "🎶" : "⛪"} {noteOf(e, t)}
+        {e.service === "gathering" ? "🌱" : e.service === "praise" ? "🎶" : e.service === "afternoon" ? "🕑" : "⛪"} {noteOf(e, t)}
       </p>
       <p className="mt-1 font-semibold">{titleOf(e, t)}</p>
       {e.sermon && <p className="text-sm text-ink/70">{e.sermon}</p>}

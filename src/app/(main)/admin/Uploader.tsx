@@ -66,7 +66,7 @@ export default function Uploader() {
             </button>
           ))}
         </div>
-        <p className="mt-1.5 text-xs text-muted">주일예배 주보에 실린 청년찬양예배 내용은 따로 정리돼요.</p>
+        <p className="mt-1.5 text-xs text-muted">주일예배 주보에 실린 오후예배(청년찬양예배)와 봉사자·대표기도 명단은 따로 정리돼요.</p>
       </div>
       <div
         onClick={() => inputRef.current?.click()}
