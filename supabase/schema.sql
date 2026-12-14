@@ -96,3 +96,8 @@ create policy "weeks: admin write" on public.weeks
 insert into storage.buckets (id, name, public)
 values ('bulletins', 'bulletins', false)
 on conflict (id) do nothing;
+
+-- API 권한 (RLS 정책이 실제 접근을 제한함)
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.weeks to authenticated;
+grant execute on function public.is_admin(), public.is_approved() to authenticated;
