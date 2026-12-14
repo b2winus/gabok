@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Sunrise from "@/components/Sunrise";
+import Hero from "@/components/Hero";
 import LangSwitch from "@/components/LangSwitch";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n-server";
@@ -30,8 +30,12 @@ export default async function WelcomePage() {
   return (
     <div className="min-h-screen bg-paper">
       {/* 히어로 */}
-      <section className="relative isolate flex min-h-[92svh] flex-col overflow-hidden text-white md:min-h-[80vh]">
-        <Sunrise className="absolute inset-0 -z-10 h-full w-full" />
+      <section className="relative isolate flex min-h-[92svh] flex-col overflow-hidden text-white md:min-h-[100svh]">
+        <div className="absolute inset-0 -z-10">
+          <Hero priority position="47% 60%" />
+          {/* 위쪽 하늘에 글씨가 잘 보이도록 */}
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#0b2621]/75 via-[#0b2621]/35 to-transparent" />
+        </div>
         <div className="mx-auto w-full max-w-5xl px-6 pt-[max(1.5rem,env(safe-area-inset-top))] md:px-10">
           <div className="flex items-center justify-between gap-2 py-2 text-sm">
             <span className="font-serif font-bold tracking-wide">{t.appName}</span>
@@ -46,7 +50,7 @@ export default async function WelcomePage() {
             </div>
           </div>
         </div>
-        <div className="mx-auto w-full max-w-5xl flex-1 px-6 pt-[8vh] text-center md:px-10 md:pt-[10vh]">
+        <div className="mx-auto w-full max-w-5xl flex-1 px-6 pt-[8vh] text-center md:px-10 md:pt-[5vh]">
           <p className="gabok-fade flex items-center justify-center gap-3 text-[11px] font-semibold tracking-[0.3em] text-[#f3d9a4]">
             <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#f3d9a4]/70" />
             {t.youthDept}
@@ -62,11 +66,11 @@ export default async function WelcomePage() {
               </span>
             ))}
           </h1>
-          <p className="gabok-fade mt-5 font-serif text-sm tracking-[0.2em] text-[#f3d9a4]/90" style={{ animationDelay: "0.35s" }}>
+          <p className="gabok-fade mt-5 font-serif text-sm tracking-[0.2em] text-[#f3d9a4] drop-shadow-[0_1px_6px_rgba(0,0,0,0.55)]" style={{ animationDelay: "0.35s" }}>
             {w.reference}
           </p>
           <p
-            className="gabok-fade mx-auto mt-5 max-w-md text-[15px] leading-7 text-white/85 md:max-w-xl md:text-lg md:leading-8"
+            className="gabok-fade mx-auto mt-5 max-w-md text-[15px] leading-7 text-white/90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.5)] md:max-w-xl md:text-lg md:leading-8"
             style={{ animationDelay: "0.45s" }}
           >
             {w.intro[0]}
