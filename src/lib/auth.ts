@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { atLeast, type Grade, type Profile } from "@/lib/types";
@@ -10,12 +11,14 @@ function adminEmails(): string[] {
 }
 
 /** 로그인한 사용자와 프로필. ADMIN_EMAILS에 있는 사람은 자동으로 관리자·승인 처리. */
-export async function getSession(): Promise<{ userId: string; profile: Profile } | null> {
+// 한 요청 안에서 레이아웃·페이지가 여러 번 불러도 한 번만 조회 (cache)
+export const getSession = cache(async (): Promise<{ userId: string; profile: Profile } | null> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  // getClaims: 서명 키로 토큰을 바로 확인해서 인증 서버 왕복을 줄임
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const c = claimsData?.claims;
+  if (!c?.sub) return null;
+  const user = { id: c.sub, email: (c.email as string | undefined) ?? "", user_metadata: (c.user_metadata ?? {}) as Record<string, unknown> };
 
   const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
   let profile = data as Profile | null;
@@ -46,7 +49,7 @@ export async function getSession(): Promise<{ userId: string; profile: Profile }
     profile = upserted as Profile;
   }
   return { userId: user.id, profile };
-}
+});
 
 /** 승인된 회원만 통과. 아니면 로그인/승인대기 화면으로. */
 export async function requireMember() {

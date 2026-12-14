@@ -3,6 +3,7 @@ import { AnnouncementList } from "@/components/WeekView";
 import { NEWS_CATEGORIES } from "@/lib/types";
 import { addDays, eventsOn, weekday, type CalEvent } from "@/lib/calendar";
 import type { Dict } from "@/lib/i18n";
+import PendingMark from "@/components/PendingMark";
 
 
 const color: Record<CalEvent["category"], string> = {
@@ -48,8 +49,9 @@ export function MonthGrid({ from, to, month, today, events, t }: { from: string;
             <Link
               key={d}
               href={`/calendar?view=day&date=${d}`}
-              className={`min-h-20 md:min-h-28 border-b border-r border-line p-1 text-left hover:bg-paper ${out ? "bg-paper/50 text-muted/60" : ""}`}
+              className={`relative min-h-20 md:min-h-28 border-b border-r border-line p-1 text-left hover:bg-paper ${out ? "bg-paper/50 text-muted/60" : ""}`}
             >
+              <PendingMark />
               <span
                 className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${
                   d === today ? "bg-accent font-bold text-white" : weekday(d) === 0 ? "text-red-500" : ""
@@ -103,7 +105,8 @@ export function WeekList({ from, today, events, t }: { from: string; today: stri
       {Array.from({ length: 7 }, (_, i) => addDays(from, i)).map((d) => {
         const evs = eventsOn(events, d);
         return (
-          <Link key={d} href={`/calendar?view=day&date=${d}`} className={`card flex gap-3 p-3 hover:border-accent/40 ${d === today ? "border-accent/50" : ""}`}>
+          <Link key={d} href={`/calendar?view=day&date=${d}`} className={`card relative flex gap-3 p-3 hover:border-accent/40 ${d === today ? "border-accent/50" : ""}`}>
+            <PendingMark />
             <div className="w-12 shrink-0 text-center">
               <p className={`text-xs ${weekday(d) === 0 ? "text-red-500" : "text-muted"}`}>{WD[weekday(d)]}</p>
               <p className={`text-xl font-bold ${d === today ? "text-accent" : ""}`}>{Number(d.slice(8))}</p>
@@ -126,8 +129,20 @@ export function WeekList({ from, today, events, t }: { from: string; today: stri
   );
 }
 
-export function DayDetail({ day, events, t }: { day: string; events: CalEvent[]; t: Dict }) {
-  if (!events.length) return <p className="card text-center text-sm text-muted">{t.cal.noEventsDay}</p>;
+export function DayDetail({ day, events, t, canEdit = false }: { day: string; events: CalEvent[]; t: Dict; canEdit?: boolean }) {
+  const add = canEdit && (
+    <Link href={`/calendar/event?date=${day}`} className="btn-ghost relative w-full border-dashed">
+      + {t.cal.add}
+      <PendingMark />
+    </Link>
+  );
+  if (!events.length)
+    return (
+      <div className="space-y-3">
+        <p className="card text-center text-sm text-muted">{t.cal.noEventsDay}</p>
+        {add}
+      </div>
+    );
   return (
     <div className="space-y-3">
       {events.map((e) =>
@@ -135,15 +150,23 @@ export function DayDetail({ day, events, t }: { day: string; events: CalEvent[];
           <Worship key={e.key} e={e} t={t} />
         ) : (
           <section key={e.key} className="card">
-            <p className="label">
+            <p className="label flex items-center gap-1">
+              <span className="flex-1">
               {icon(e.category)} {t.cats[e.category as keyof Dict["cats"]]}
               {e.time && ` · ${e.time}`}
               {e.date !== e.end && ` · ${Number(e.date.slice(5, 7))}/${Number(e.date.slice(8))}~${Number(e.end.slice(5, 7))}/${Number(e.end.slice(8))}`}
+              </span>
+              {canEdit && e.eventId && (
+                <Link href={`/calendar/event?id=${e.eventId}`} className="normal-case text-accent underline underline-offset-2">
+                  {t.cal.edit}
+                </Link>
+              )}
             </p>
             <AnnouncementList items={[e.announcement!]} open linkDates={false} t={t} />
           </section>
         ),
       )}
+      {add}
       <p className="text-center text-xs text-muted">{day}</p>
     </div>
   );

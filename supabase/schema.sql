@@ -207,3 +207,21 @@ create table if not exists public.prayers (
 );
 create index if not exists prayers_created_idx on public.prayers (created_at desc);
 alter table public.prayers enable row level security;
+
+-- v0.6: 캘린더에서 바로 올리는 일정 (임원급 이상 작성, 서버가 확인한 뒤 service role 로만 읽고 씀)
+create table if not exists public.events (
+  id uuid primary key default gen_random_uuid(),
+  category text not null default 'youth' check (category in ('youth', 'church', 'migrant', 'goel')),
+  title text not null check (char_length(title) between 1 and 200),
+  body text not null default '',
+  start_date date not null,
+  end_date date,
+  time text not null default '',
+  place text not null default '',
+  address text not null default '',
+  author_id uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz
+);
+create index if not exists events_start_idx on public.events (start_date);
+alter table public.events enable row level security;

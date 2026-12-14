@@ -1,4 +1,4 @@
-import { isPraiseSunday, PRAISE_TIME, SERVICE_TYPES, type Announcement, type NewsCategory, type Week } from "@/lib/types";
+import { isPraiseSunday, PRAISE_TIME, SERVICE_TYPES, type Announcement, type CalendarEvent, type NewsCategory, type Week } from "@/lib/types";
 
 /** YYYY-MM-DD 날짜 계산 (시간대 문제를 피하려고 UTC 자정 기준) */
 export const toDate = (s: string) => new Date(s + "T00:00:00Z");
@@ -31,7 +31,27 @@ export type CalEvent = {
   service?: "sunday" | "gathering" | "praise" | "afternoon";
   announcement?: Announcement;
   sermon?: string;
+  /** 캘린더에서 직접 올린 일정이면 그 id */
+  eventId?: string;
 };
+
+/** 직접 올린 일정 → 캘린더 일정 (공지와 같은 모양으로 보여 줌) */
+export function eventsFromTable(rows: CalendarEvent[]): CalEvent[] {
+  return rows.map((r) => {
+    const end = r.end_date && r.end_date >= r.start_date ? r.end_date : r.start_date;
+    return {
+      key: `event|${r.id}`, date: r.start_date, end, time: r.time, title: r.title, category: r.category, weekId: "", eventId: r.id,
+      announcement: {
+        category: r.category, title: r.title, summary: "", body: r.body, when: "", start_date: r.start_date,
+        end_date: end === r.start_date ? "" : end, time: r.time, place: r.place, address: r.address, contact: "", tags: [],
+      },
+    };
+  });
+}
+
+/** 정렬 (날짜 → 시각, 시각 없는 일정은 뒤로) */
+export const sortEvents = (evs: CalEvent[]) =>
+  evs.sort((a, b) => (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99")));
 
 /**
  * 캘린더 일정: 범위 안의 모든 주일에 정기 예배(11시 주일예배, 1시 20분 전체모임 —

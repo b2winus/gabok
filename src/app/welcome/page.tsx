@@ -32,7 +32,7 @@ export default async function WelcomePage() {
       {/* 히어로 */}
       <section className="relative isolate flex min-h-[92svh] flex-col overflow-hidden text-white md:min-h-[100svh]">
         <div className="absolute inset-0 -z-10">
-          <Hero priority position="47% 60%" />
+          <Hero priority position="47% 60%" tall="(max-width: 767px), (orientation: portrait)" tallPosition="50% 55%" />
           {/* 위쪽 하늘에 글씨가 잘 보이도록 */}
           <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#0b2621]/75 via-[#0b2621]/35 to-transparent" />
         </div>
