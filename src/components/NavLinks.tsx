@@ -3,7 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+/** icon: public/icons/nav/<icon>.png */
 type Item = { href: string; label: string; icon: string; external?: boolean };
+
+function Icon({ name, size, dim }: { name: string; size: number; dim: boolean }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/icons/nav/${name}.png`}
+      alt=""
+      aria-hidden
+      width={size}
+      height={size}
+      className={`shrink-0 transition ${dim ? "opacity-80" : "scale-110 drop-shadow-sm"}`}
+    />
+  );
+}
 
 // 바깥 웹앱은 새 창으로
 function L({
@@ -57,10 +72,8 @@ export default function NavLinks({
                     : "text-ink/70 hover:bg-white"
                 }`}
               >
-                <span
-                  className={`hidden text-base leading-none xl:inline ${active(it.href) ? "" : "opacity-60 grayscale"}`}
-                >
-                  {it.icon}
+                <span className="hidden xl:inline-flex">
+                  <Icon name={it.icon} size={20} dim={!active(it.href)} />
                 </span>
                 {it.label}
               </L>
@@ -83,11 +96,7 @@ export default function NavLinks({
                 active(it.href) ? "font-semibold text-accent" : "text-muted"
               }`}
             >
-              <span
-                className={`text-lg leading-none ${active(it.href) ? "" : "opacity-60 grayscale"}`}
-              >
-                {it.icon}
-              </span>
+              <Icon name={it.icon} size={26} dim={!active(it.href)} />
               {it.label}
             </L>
           </li>
