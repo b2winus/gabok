@@ -10,14 +10,14 @@ export default async function Header({ profile }: { profile: Profile }) {
   const { t } = await getT();
   const n = t.nav;
   const items = [
-    { href: "/", label: n.home, icon: "✝" },
-    { href: "/news", label: n.news, icon: "📣" },
+    { href: "/", label: n.home, icon: "home" },
+    { href: "/news", label: n.news, icon: "news" },
     // 새가족은 이번 주·소식·주보만
-    ...(atLeast(profile, "youth") ? [{ href: "/calendar", label: n.calendar, icon: "📅" }] : []),
-    { href: "/weeks", label: n.weeks, icon: "🗂" },
-    ...(atLeast(profile, "youth") ? [{ href: "/community", label: n.community, icon: "👪" }] : []),
-    { href: WALKED_BEFORE, label: n.walked, icon: "👣", external: true },
-    ...(atLeast(profile, "admin") ? [{ href: "/admin", label: n.admin, icon: "⚙" }] : []),
+    ...(atLeast(profile, "youth") ? [{ href: "/calendar", label: n.calendar, icon: "calendar" }] : []),
+    { href: "/weeks", label: n.weeks, icon: "weeks" },
+    ...(atLeast(profile, "youth") ? [{ href: "/community", label: n.community, icon: "community" }] : []),
+    { href: WALKED_BEFORE, label: n.walked, icon: "walked", external: true },
+    ...(atLeast(profile, "admin") ? [{ href: "/admin", label: n.admin, icon: "admin" }] : []),
   ];
   return (
     <>
