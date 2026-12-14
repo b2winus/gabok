@@ -6,12 +6,17 @@ import type { Dict } from "@/lib/i18n";
 
 
 const color: Record<CalEvent["category"], string> = {
-  worship: "bg-accent text-white",
+  worship: "bg-white text-accent ring-1 ring-inset ring-accent/40",
   youth: "bg-accent-soft text-accent",
   church: "bg-amber-100 text-amber-800",
   migrant: "bg-sky-100 text-sky-800",
   goel: "bg-rose-100 text-rose-800",
 };
+/** 정기 예배는 언어별 이름으로 */
+const titleOf = (e: CalEvent, t: Dict, short = false) =>
+  e.service ? (short ? t.service.short[e.service] : t.service[e.service]) + (e.title && !short ? ` · ${e.title}` : "") : e.title;
+const noteOf = (e: CalEvent, t: Dict) =>
+  e.service === "sunday" ? t.service.sundayNote : e.service === "praise" ? t.service.praiseNote : t.service.gatheringNote;
 const icon = (c: CalEvent["category"]) => (c === "worship" ? "✝" : NEWS_CATEGORIES.find((x) => x.value === c)?.icon);
 
 
@@ -30,7 +35,8 @@ export function MonthGrid({ from, to, month, today, events, t }: { from: string;
       </div>
       <div className="grid grid-cols-7">
         {days.map((d) => {
-          const evs = eventsOn(events, d);
+          // 칸이 좁으니 공지를 먼저, 정기 예배는 뒤에
+          const evs = eventsOn(events, d).sort((a, b) => Number(a.category === "worship") - Number(b.category === "worship"));
           const out = d.slice(0, 7) !== month;
           return (
             <Link
@@ -48,7 +54,7 @@ export function MonthGrid({ from, to, month, today, events, t }: { from: string;
               <div className="mt-0.5 space-y-0.5">
                 {evs.slice(0, 3).map((e) => (
                   <div key={e.key} className={`overflow-hidden whitespace-nowrap rounded px-0.5 text-[10px] leading-4 tracking-tighter md:text-xs md:leading-5 md:tracking-normal ${color[e.category]}`}>
-                    {e.title}
+                    {titleOf(e, t, true)}
                   </div>
                 ))}
                 {evs.length > 3 && <div className="px-1 text-[10px] text-muted">+{evs.length - 3}</div>}
@@ -102,7 +108,7 @@ export function WeekList({ from, today, events, t }: { from: string; today: stri
                   <span className={`mr-1.5 rounded px-1.5 py-0.5 text-[11px] ${color[e.category]}`}>
                     {icon(e.category)} {e.time || (e.date !== e.end ? t.cal.period : t.cal.allDay)}
                   </span>
-                  {e.title}
+                  {titleOf(e, t)}
                 </p>
               ))}
               {!evs.length && <p className="text-sm text-muted/70">{t.cal.noEvents}</p>}
@@ -120,11 +126,7 @@ export function DayDetail({ day, events, t }: { day: string; events: CalEvent[];
     <div className="space-y-3">
       {events.map((e) =>
         e.category === "worship" ? (
-          <Link key={e.key} href={`/weeks/${e.weekId}`} className="card block bg-accent-soft/50 hover:border-accent/40">
-            <p className="label">{t.cal.worship}</p>
-            <p className="mt-1 font-semibold">{e.title}</p>
-            {e.sermon && <p className="text-sm text-ink/70">{e.sermon}</p>}
-          </Link>
+          <Worship key={e.key} e={e} t={t} />
         ) : (
           <section key={e.key} className="card">
             <p className="label">
@@ -138,5 +140,23 @@ export function DayDetail({ day, events, t }: { day: string; events: CalEvent[];
       )}
       <p className="text-center text-xs text-muted">{day}</p>
     </div>
+  );
+}
+
+function Worship({ e, t }: { e: CalEvent; t: Dict }) {
+  const body = (
+    <>
+      <p className="label">
+        {e.service === "gathering" ? "🌱" : e.service === "praise" ? "🎶" : "⛪"} {noteOf(e, t)}
+      </p>
+      <p className="mt-1 font-semibold">{titleOf(e, t)}</p>
+      {e.sermon && <p className="text-sm text-ink/70">{e.sermon}</p>}
+      <p className="mt-1 text-xs text-accent">{e.weekId ? `${t.service.bulletin} ›` : <span className="text-muted">{t.service.noBulletin}</span>}</p>
+    </>
+  );
+  return e.weekId ? (
+    <Link href={`/weeks/${e.weekId}`} className="card block bg-accent-soft/50 hover:border-accent/40">{body}</Link>
+  ) : (
+    <section className="card bg-accent-soft/30">{body}</section>
   );
 }

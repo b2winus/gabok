@@ -13,7 +13,7 @@ export default async function AdminPage() {
   const [{ data: weeks }, { count: pending }] = await Promise.all([
     admin
       .from("weeks")
-      .select("id, service_date, title, status, created_at")
+      .select("id, service_date, service_type, praise, title, status, created_at")
       .order("created_at", { ascending: false })
       .limit(100),
     admin.from("profiles").select("id", { count: "exact", head: true }).eq("approved", false).neq("role", "admin"),
@@ -58,7 +58,10 @@ export default async function AdminPage() {
             <li key={w.id}>
               <Link href={`/admin/weeks/${w.id}`} className="card flex items-center justify-between p-4 hover:border-accent/40">
                 <div>
-                  <p className="text-xs text-muted">{formatDate(w.service_date) || "날짜 미정"}</p>
+                  <p className="text-xs text-muted">
+                    {formatDate(w.service_date) || "날짜 미정"} · {w.service_type === "gathering" ? "🌱 전체모임" : "⛪ 주일예배"}
+                    {w.praise ? " · 🎶 찬양예배" : ""}
+                  </p>
                   <p className="font-semibold">{w.title || "(제목 없음)"}</p>
                 </div>
                 <span

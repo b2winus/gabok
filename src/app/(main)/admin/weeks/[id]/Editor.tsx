@@ -4,7 +4,16 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import WeekView from "@/components/WeekView";
 import { DICTS } from "@/lib/i18n";
-import { NEWS_CATEGORIES, type Announcement, type Passage, type Week, type WorshipItem } from "@/lib/types";
+import {
+  NEWS_CATEGORIES,
+  SERVICE_TYPES,
+  isPraiseSunday,
+  type Announcement,
+  type Passage,
+  type PraiseService,
+  type Week,
+  type WorshipItem,
+} from "@/lib/types";
 import { deleteWeek, saveWeek, sourceFileUrl } from "../../actions";
 import SermonFill from "./SermonFill";
 import TagInput from "./TagInput";
@@ -67,6 +76,8 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
         w.id,
         {
           service_date: rest.service_date,
+          service_type: rest.service_type,
+          praise: rest.praise,
           title: rest.title,
           sermon: { ...rest.sermon, questions: rest.sermon.questions.filter((q) => q.trim()) },
           worship_order: rest.worship_order,
@@ -128,7 +139,27 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
             <p className="label">기본</p>
             <input type="date" className="input" value={w.service_date ?? ""} onChange={(e) => set("service_date", e.target.value || null)} />
             <input className="input" placeholder="제목" value={w.title} onChange={(e) => set("title", e.target.value)} />
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {SERVICE_TYPES.map((s) => (
+                <button
+                  key={s.value}
+                  type="button"
+                  onClick={() => set("service_type", s.value)}
+                  className={`rounded-full border px-3.5 py-1.5 text-sm ${w.service_type === s.value ? "border-accent bg-accent text-white" : "border-line bg-white"}`}
+                >
+                  {s.icon} {s.label} <span className="text-xs opacity-70">{s.value === "sunday" ? "11시" : "1시 20분"}</span>
+                </button>
+              ))}
+            </div>
           </section>
+
+          {w.service_type === "sunday" && (
+            <PraiseEditor
+              value={w.praise}
+              suggestDate={w.service_date}
+              onChange={(v) => set("praise", v)}
+            />
+          )}
 
           <section className="card space-y-2">
             <p className="label">말씀</p>
@@ -281,5 +312,80 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
         {msg && <p className="w-full text-sm text-accent">{msg}</p>}
       </div>
     </div>
+  );
+}
+
+const emptyPraise: PraiseService = { date: "", title: "", preacher: "", passages: [], worship_order: [], notes: "" };
+
+/** 주일예배 주보에 함께 실린 청년찬양예배 (홀수달 넷째 주 1시 20분) */
+function PraiseEditor({
+  value,
+  suggestDate,
+  onChange,
+}: {
+  value: PraiseService | null;
+  suggestDate: string | null;
+  onChange: (v: PraiseService | null) => void;
+}) {
+  if (!value) {
+    const hint = suggestDate && isPraiseSunday(suggestDate);
+    return (
+      <section className="card flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="label">청년찬양예배</p>
+          <p className="mt-1 text-sm text-muted">
+            {hint ? "이번 주는 홀수달 넷째 주일이에요. " : ""}주보에 청년찬양예배 내용이 있으면 따로 넣어요.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn-ghost py-1.5"
+          onClick={() => onChange({ ...emptyPraise, date: suggestDate ?? "" })}
+        >
+          + 청년찬양예배 넣기
+        </button>
+      </section>
+    );
+  }
+  const set = (patch: Partial<PraiseService>) => onChange({ ...value, ...patch });
+  return (
+    <section className="card space-y-2 border-gold/40">
+      <div className="flex items-center justify-between">
+        <p className="label">청년찬양예배 · 1시 20분</p>
+        <button type="button" className="text-xs text-muted underline" onClick={() => onChange(null)}>
+          빼기
+        </button>
+      </div>
+      <input type="date" className="input" value={value.date} onChange={(e) => set({ date: e.target.value })} />
+      <input className="input" placeholder="설교 제목 / 주제" value={value.title} onChange={(e) => set({ title: e.target.value })} />
+      <input className="input" placeholder="설교자" value={value.preacher} onChange={(e) => set({ preacher: e.target.value })} />
+      <List<Passage>
+        items={value.passages}
+        onChange={(passages) => set({ passages })}
+        blank={{ reference: "", text: "" }}
+        addLabel="본문 추가"
+        render={(x, setP) => (
+          <>
+            <input className="input" placeholder="예: 시편 23:1-6" value={x.reference} onChange={(e) => setP({ ...x, reference: e.target.value })} />
+            <textarea className="input min-h-20" placeholder="본문 내용 (선택)" value={x.text} onChange={(e) => setP({ ...x, text: e.target.value })} />
+          </>
+        )}
+      />
+      <p className="pt-1 text-xs font-semibold text-muted">순서</p>
+      <List<WorshipItem>
+        items={value.worship_order}
+        onChange={(v) => set({ worship_order: v })}
+        blank={{ item: "", detail: "", person: "" }}
+        addLabel="순서 추가"
+        render={(x, setIt) => (
+          <div className="grid grid-cols-[5.5rem_1fr_5rem] gap-1.5">
+            <input className="input px-2" placeholder="순서" value={x.item} onChange={(e) => setIt({ ...x, item: e.target.value })} />
+            <input className="input px-2" placeholder="내용" value={x.detail} onChange={(e) => setIt({ ...x, detail: e.target.value })} />
+            <input className="input px-2" placeholder="담당" value={x.person} onChange={(e) => setIt({ ...x, person: e.target.value })} />
+          </div>
+        )}
+      />
+      <textarea className="input min-h-16" placeholder="안내 (선택)" value={value.notes} onChange={(e) => set({ notes: e.target.value })} />
+    </section>
   );
 }

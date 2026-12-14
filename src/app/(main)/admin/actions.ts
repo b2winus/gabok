@@ -10,7 +10,7 @@ import { insertDraftWeek } from "@/lib/weeks";
 
 type WeekInput = Pick<
   Week,
-  "service_date" | "title" | "sermon" | "worship_order" | "announcements" | "prayer_requests" | "notes"
+  "service_date" | "service_type" | "praise" | "title" | "sermon" | "worship_order" | "announcements" | "prayer_requests" | "notes"
 >;
 
 export async function saveWeek(id: string, input: WeekInput, publish?: boolean) {

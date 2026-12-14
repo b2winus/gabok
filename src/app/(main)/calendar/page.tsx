@@ -42,7 +42,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
     .gte("service_date", addDays(from, -180))
     .lte("service_date", addDays(to, 7))
     .order("service_date", { ascending: false });
-  const events = eventsFromWeeks((data ?? []).map(normalizeWeek)).filter((e) => e.end >= from && e.date <= to);
+  const events = eventsFromWeeks((data ?? []).map(normalizeWeek), from, to);
 
   const prev = view === "month" ? addMonths(date, -1) : addDays(date, view === "week" ? -7 : -1);
   const next = view === "month" ? addMonths(date, 1) : addDays(date, view === "week" ? 7 : 1);

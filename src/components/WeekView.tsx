@@ -12,11 +12,20 @@ export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang:
     sermon.passages.length > 0 ||
     sermon.summary;
   const questions = sermon.questions ?? [];
-  const twoCol = hasSermon || questions.length > 0;
+  const twoCol = hasSermon || questions.length > 0 || !!week.praise;
+  const gathering = week.service_type === "gathering";
   return (
     <div className="space-y-4">
       <div className="px-1 pt-2">
         <p className="label">{formatDate(week.service_date, lang) || t.week.noDate}</p>
+        <p
+          className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+            gathering ? "bg-gold/15 text-[#8a6224]" : "bg-accent-soft text-accent"
+          }`}
+        >
+          {gathering ? "🌱" : "⛪"} {gathering ? t.service.gathering : t.service.sunday}
+          <span className="font-normal opacity-75">· {gathering ? t.service.gatheringNote : t.service.sundayNote}</span>
+        </p>
         <h1 className="mt-1 font-serif text-2xl font-bold leading-snug">
           {week.title || t.week.defaultTitle}
         </h1>
@@ -78,6 +87,7 @@ export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang:
               </ol>
             </section>
           )}
+          {week.praise && <PraiseCard praise={week.praise} t={t} lang={lang} />}
         </div>
         <div className="space-y-4 md:space-y-5">
           {week.worship_order.length > 0 && (
@@ -236,5 +246,40 @@ export function AnnouncementList({
         </li>
       ))}
     </ul>
+  );
+}
+
+/** 주일예배 주보에 함께 실린 청년찬양예배 */
+function PraiseCard({ praise, t, lang }: { praise: NonNullable<Week["praise"]>; t: Dict; lang: Lang }) {
+  return (
+    <section className="card relative overflow-hidden border-gold/40 bg-gradient-to-b from-[#fbf3e3] to-white">
+      <span aria-hidden className="absolute -right-6 -top-6 text-7xl opacity-10">
+        ♪
+      </span>
+      <p className="label">🎶 {t.service.praise}</p>
+      <p className="mt-1 text-xs text-muted">
+        {[formatDate(praise.date || null, lang), t.service.praiseNote].filter(Boolean).join(" · ")}
+      </p>
+      {praise.title && <h2 className="mt-2 font-serif text-xl font-bold">{praise.title}</h2>}
+      {praise.preacher && <p className="mt-1 text-sm text-muted">{praise.preacher}</p>}
+      {praise.passages.map((p, i) => (
+        <div key={i} className="mt-3">
+          <p className="inline-block rounded-full bg-[#8a6224] px-3 py-1 text-sm font-semibold text-white">{p.reference}</p>
+          {p.text && <p className="mt-2 whitespace-pre-line font-serif text-[15px] leading-7 text-ink/90">{p.text}</p>}
+        </div>
+      ))}
+      {praise.worship_order.length > 0 && (
+        <ol className="mt-3 divide-y divide-line">
+          {praise.worship_order.map((w, i) => (
+            <li key={i} className="flex items-start gap-3 py-2">
+              <span className="w-20 shrink-0 text-sm font-semibold text-[#8a6224]">{w.item}</span>
+              <span className="flex-1 text-[15px]">{w.detail}</span>
+              {w.person && <span className="shrink-0 text-sm text-muted">{w.person}</span>}
+            </li>
+          ))}
+        </ol>
+      )}
+      {praise.notes && <p className="mt-3 whitespace-pre-line text-sm leading-6 text-ink/80">{praise.notes}</p>}
+    </section>
   );
 }

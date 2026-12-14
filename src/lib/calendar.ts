@@ -1,4 +1,4 @@
-import type { Announcement, NewsCategory, Week } from "@/lib/types";
+import { isPraiseSunday, PRAISE_TIME, SERVICE_TYPES, type Announcement, type NewsCategory, type Week } from "@/lib/types";
 
 /** YYYY-MM-DD 날짜 계산 (시간대 문제를 피하려고 UTC 자정 기준) */
 export const toDate = (s: string) => new Date(s + "T00:00:00Z");
@@ -25,30 +25,59 @@ export type CalEvent = {
   time: string;
   title: string;
   category: NewsCategory | "worship";
+  /** 연결된 주보 (없으면 "") */
   weekId: string;
+  /** 정기 예배: 제목은 화면에서 언어별로 */
+  service?: "sunday" | "gathering" | "praise";
   announcement?: Announcement;
   sermon?: string;
 };
 
-/** 게시된 주보들에서 캘린더 일정 뽑기 (같은 공지가 여러 주에 반복되면 하나로) */
-export function eventsFromWeeks(weeks: Week[]): CalEvent[] {
+/**
+ * 캘린더 일정: 범위 안의 모든 주일에 정기 예배(11시 주일예배, 1시 20분 전체모임 —
+ * 홀수달 넷째 주일은 청년찬양예배)를 넣고, 게시된 주보들의 공지 일정을 더함
+ * (같은 공지가 여러 주에 반복되면 하나로)
+ */
+export function eventsFromWeeks(weeks: Week[], from: string, to: string): CalEvent[] {
   const seen = new Map<string, CalEvent>();
+  // 날짜+종류별 주보 (최신 주보가 먼저 옴)
+  const byDate = new Map<string, Week>();
   for (const w of weeks) {
-    if (w.service_date) {
-      const key = `worship|${w.service_date}`;
-      if (!seen.has(key)) {
-        const ref = w.sermon.passages[0]?.reference;
-        seen.set(key, {
-          key,
-          date: w.service_date,
-          end: w.service_date,
-          time: "",
-          title: "가복청년 예배",
-          category: "worship",
-          weekId: w.id,
-          sermon: [w.sermon.title, ref].filter(Boolean).join(" · "),
-        });
-      }
+    if (w.service_date && !byDate.has(`${w.service_date}|${w.service_type}`)) byDate.set(`${w.service_date}|${w.service_type}`, w);
+  }
+  const sermonOf = (w?: Week) => (w ? [w.sermon.title, w.sermon.passages[0]?.reference].filter(Boolean).join(" · ") : "");
+  for (let d = addDays(from, (7 - weekday(from)) % 7); d <= to; d = addDays(d, 7)) {
+    const sunday = byDate.get(`${d}|sunday`);
+    const gathering = byDate.get(`${d}|gathering`);
+    seen.set(`sunday|${d}`, {
+      key: `sunday|${d}`, date: d, end: d, time: SERVICE_TYPES[0].time, title: "", category: "worship",
+      service: "sunday", weekId: sunday?.id ?? "", sermon: sermonOf(sunday),
+    });
+    // 청년찬양예배 내용은 보통 주일예배 주보에 함께 실림
+    const praise = sunday?.praise && sunday.praise.date === d ? sunday.praise : null;
+    if (praise || isPraiseSunday(d)) {
+      seen.set(`praise|${d}`, {
+        key: `praise|${d}`, date: d, end: d, time: PRAISE_TIME, title: praise?.title ?? "", category: "worship",
+        service: "praise", weekId: sunday?.id ?? "",
+        sermon: praise ? [praise.preacher, praise.passages[0]?.reference].filter(Boolean).join(" · ") : "",
+      });
+    } else {
+      seen.set(`gathering|${d}`, {
+        key: `gathering|${d}`, date: d, end: d, time: SERVICE_TYPES[1].time, title: "", category: "worship",
+        service: "gathering", weekId: gathering?.id ?? "", sermon: sermonOf(gathering),
+      });
+    }
+  }
+  for (const w of weeks) {
+    // 주일이 아닌 날로 올라온 주보도 보이게
+    if (w.service_date && weekday(w.service_date) !== 0 && !seen.has(`${w.service_type}|${w.service_date}`)) {
+      const key = `${w.service_type}|${w.service_date}`;
+      seen.set(key, { key, date: w.service_date, end: w.service_date, time: "", title: w.title, category: "worship", service: w.service_type, weekId: w.id, sermon: sermonOf(w) });
+    }
+    // 청년찬양예배가 다른 날짜로 잡힌 경우
+    if (w.praise && isDate(w.praise.date) && !seen.has(`praise|${w.praise.date}`) && weekday(w.praise.date) !== 0) {
+      const key = `praise|${w.praise.date}`;
+      seen.set(key, { key, date: w.praise.date, end: w.praise.date, time: PRAISE_TIME, title: w.praise.title, category: "worship", service: "praise", weekId: w.id, sermon: w.praise.preacher });
     }
     for (const a of w.announcements) {
       if (!isDate(a.start_date)) continue;
@@ -58,7 +87,9 @@ export function eventsFromWeeks(weeks: Week[]): CalEvent[] {
       seen.set(key, { key, date: a.start_date, end, time: a.time, title: a.title, category: a.category, weekId: w.id, announcement: a });
     }
   }
-  return [...seen.values()].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  return [...seen.values()]
+    .filter((e) => e.end >= from && e.date <= to)
+    .sort((a, b) => (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99")));
 }
 
 /** 그날에 걸쳐 있는 일정 */

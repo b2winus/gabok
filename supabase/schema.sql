@@ -129,3 +129,10 @@ create table if not exists public.officer_notices (
 -- 가족·임원 공지·연락처는 서버가 등급을 확인한 뒤 service role 로만 읽고 씀
 alter table public.families enable row level security;
 alter table public.officer_notices enable row level security;
+
+-- ── v0.3: 예배 종류 · 청년찬양예배 ──────────────────────────────
+-- sunday = 11시 주일예배(본예배), gathering = 1시 20분 가복청년 전체모임
+alter table public.weeks add column if not exists service_type text not null default 'sunday'
+  check (service_type in ('sunday', 'gathering'));
+-- 주일예배 주보에 함께 실린 청년찬양예배(홀수달 넷째 주 1시 20분) 내용
+alter table public.weeks add column if not exists praise jsonb;

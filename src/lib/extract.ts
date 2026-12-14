@@ -5,6 +5,20 @@ import mammoth from "mammoth";
 
 export const WeekSchema = z.object({
   service_date: z.string().describe("예배 날짜 YYYY-MM-DD. 모르면 빈 문자열"),
+  service_type: z
+    .enum(["sunday", "gathering"])
+    .describe("sunday=11시 주일예배(본예배, 청년·장년 함께) 주보, gathering=1시 20분 가복청년 전체모임 자료"),
+  praise: z
+    .object({
+      included: z.boolean().describe("자료에 청년찬양예배(홀수달 넷째 주 1시 20분 오후예배) 내용이 있으면 true"),
+      date: z.string().describe("청년찬양예배 날짜 YYYY-MM-DD. 없으면 빈 문자열"),
+      title: z.string().describe("청년찬양예배 설교·주제 제목. 없으면 빈 문자열"),
+      preacher: z.string(),
+      passages: z.array(z.object({ reference: z.string(), text: z.string() })),
+      worship_order: z.array(z.object({ item: z.string(), detail: z.string(), person: z.string() })),
+      notes: z.string(),
+    })
+    .describe("청년찬양예배 순서·말씀. 내용이 없으면 included=false, 나머지는 비움"),
   title: z.string().describe("이 주의 제목. 예: '2027년 1월 3일 가복청년 예배'"),
   sermon: z.object({
     title: z.string(),
@@ -63,7 +77,10 @@ export const SYSTEM = `당신은 보성교회 가복청년(대학·청년부)의
 - 장소가 있으면 place에 적습니다. 교회 안 장소(본당, 교육관, 친교실, 청년부실 등)면 address는 '서울 용산구 장문로 68-12 보성교회'로 씁니다. 다른 곳은 자료에 주소가 있을 때만 address를 채우고 주소를 지어내지 않습니다.
 - 광고·소식은 category로 나눕니다: 청년부(가복청년) 공지는 youth, 교회 전체 소식은 church, 이주민 사역부 소식은 migrant, 고엘뱅크 소식·업데이트는 goel.
 - 가복청년과 관계없는 다른 부서 예배 순서가 섞여 있으면 청년부 내용 위주로 정리하고 나머지는 notes에 짧게 남깁니다.
-- 날짜에 연도가 없으면 오늘 날짜를 기준으로 가장 가까운 주일로 추정합니다.`;
+- 날짜에 연도가 없으면 오늘 날짜를 기준으로 가장 가까운 주일로 추정합니다.
+- 예배는 세 가지입니다. ① 11시 주일예배(본예배, 가복청년과 장년이 함께) ② 1시 20분 가복청년 전체모임 ③ 홀수달 넷째 주 1시 20분 청년찬양예배(오후예배, 청년과 장년이 함께).
+- 자료가 11시 주일예배 주보면 service_type은 sunday, 가복청년 전체모임 자료면 gathering입니다. 관리자 메모에 종류가 적혀 있으면 그대로 따릅니다.
+- 주일예배 주보 안에 청년찬양예배 순서·말씀·안내가 함께 실려 있으면 그 부분은 worship_order·sermon에 섞지 말고 praise에 따로 옮기고 praise.included를 true로 합니다.`;
 
 type FileInput = { bytes: Buffer; mime: string; name: string; hint?: string };
 
@@ -137,7 +154,9 @@ export const aiEnabled = () => !!process.env.ANTHROPIC_API_KEY;
 export function manualPrompt() {
   const example = {
     service_date: "2027-01-03",
-    title: "2027년 1월 3일 가복청년 예배",
+    service_type: "sunday",
+    praise: { included: false, date: "", title: "", preacher: "", passages: [], worship_order: [], notes: "" },
+    title: "2027년 1월 3일 주일예배",
     sermon: {
       title: "설교 제목",
       preacher: "설교자",
@@ -158,6 +177,7 @@ export function manualPrompt() {
 첨부한 주보 자료를 위 규칙대로 정리해서, 아래와 같은 모양의 JSON 하나만 코드블록으로 답해 주세요.
 값이 없으면 빈 문자열("")이나 빈 목록([])으로 두고, 키 이름은 바꾸지 마세요.
 category 는 youth(가복청년 공지), church(보성교회 소식), migrant(이주민 사역부), goel(고엘뱅크) 중 하나입니다.
+service_type 은 sunday(11시 주일예배) 또는 gathering(1시 20분 가복청년 전체모임)입니다. 청년찬양예배 내용이 있으면 praise에 넣고 included를 true로 합니다.
 
 ${JSON.stringify(example, null, 2)}`;
 }
@@ -181,8 +201,19 @@ export function parsePasted(text: string): ExtractedWeek {
   const str = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v));
   const arr = (v: unknown) => (Array.isArray(v) ? v : []);
   const rec = (v: unknown) => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
+  const pr = rec(o.praise);
   return {
     service_date: str(o.service_date),
+    service_type: o.service_type === "gathering" ? "gathering" : "sunday",
+    praise: {
+      included: pr.included === true || pr.included === "true",
+      date: str(pr.date),
+      title: str(pr.title),
+      preacher: str(pr.preacher),
+      passages: arr(pr.passages).map((p) => ({ reference: str(rec(p).reference), text: str(rec(p).text) })),
+      worship_order: arr(pr.worship_order).map((w) => ({ item: str(rec(w).item), detail: str(rec(w).detail), person: str(rec(w).person) })),
+      notes: str(pr.notes),
+    },
     title: str(o.title),
     sermon: {
       title: str(sermon.title),

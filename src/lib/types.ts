@@ -38,9 +38,35 @@ export const NEWS_CATEGORIES: { value: NewsCategory; label: string; icon: string
 export const isNewsCategory = (v: unknown): v is NewsCategory =>
   NEWS_CATEGORIES.some((c) => c.value === v);
 
+/** 예배 종류. 주보 하나는 둘 중 하나: 11시 주일예배(본예배) 또는 1시 20분 가복청년 전체모임 */
+export type ServiceType = "sunday" | "gathering";
+export const SERVICE_TYPES: { value: ServiceType; label: string; time: string; icon: string }[] = [
+  { value: "sunday", label: "주일예배", time: "11:00", icon: "⛪" },
+  { value: "gathering", label: "가복청년 전체모임", time: "13:20", icon: "🌱" },
+];
+export const isServiceType = (v: unknown): v is ServiceType => v === "sunday" || v === "gathering";
+
+/** 청년찬양예배: 홀수달 넷째 주일 1시 20분 오후예배. 내용은 보통 주일예배 주보에 함께 실림 */
+export type PraiseService = {
+  date: string;
+  title: string;
+  preacher: string;
+  passages: Passage[];
+  worship_order: WorshipItem[];
+  notes: string;
+};
+export const PRAISE_TIME = "13:20";
+/** 홀수달(1·3·5·7·9·11월) 넷째 주일인지 */
+export function isPraiseSunday(date: string) {
+  const d = new Date(date + "T00:00:00Z");
+  return d.getUTCDay() === 0 && (d.getUTCMonth() + 1) % 2 === 1 && d.getUTCDate() >= 22 && d.getUTCDate() <= 28;
+}
+
 export type Week = {
   id: string;
   service_date: string | null;
+  service_type: ServiceType;
+  praise: PraiseService | null;
   title: string;
   sermon: Sermon;
   worship_order: WorshipItem[];
@@ -89,10 +115,28 @@ export type OfficerNotice = { id: string; title: string; body: string; author_id
 
 export const emptySermon: Sermon = { title: "", preacher: "", passages: [], summary: "", questions: [] };
 
+/** 청년찬양예배 내용이 비어 있으면 null */
+export function normalizePraise(p: unknown): PraiseService | null {
+  if (!p || typeof p !== "object") return null;
+  const x = p as Partial<PraiseService>;
+  const out: PraiseService = {
+    date: x.date ?? "",
+    title: x.title ?? "",
+    preacher: x.preacher ?? "",
+    passages: Array.isArray(x.passages) ? x.passages : [],
+    worship_order: Array.isArray(x.worship_order) ? x.worship_order : [],
+    notes: x.notes ?? "",
+  };
+  const empty = !out.date && !out.title && !out.preacher && !out.passages.length && !out.worship_order.length && !out.notes;
+  return empty ? null : out;
+}
+
 export function normalizeWeek(row: Record<string, unknown>): Week {
   const w = row as unknown as Week;
   return {
     ...w,
+    service_type: isServiceType(w.service_type) ? w.service_type : "sunday",
+    praise: normalizePraise(w.praise),
     sermon: {
       ...emptySermon,
       ...(w.sermon ?? {}),
