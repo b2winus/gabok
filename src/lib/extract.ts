@@ -93,7 +93,7 @@ export const SYSTEM = `당신은 보성교회 가복청년(대학·청년부)의
 - 날짜에 연도가 없으면 오늘 날짜를 기준으로 가장 가까운 주일로 추정합니다.
 - 예배는 세 가지입니다. ① 11시 주일예배(본예배, 가복청년과 장년이 함께) ② 1시 20분 가복청년 전체모임 ③ 홀수달 넷째 주 1시 20분 청년찬양예배(오후예배, 청년과 장년이 함께).
 - 자료가 11시 주일예배 주보면 service_type은 sunday, 가복청년 전체모임 자료면 gathering입니다. 관리자 메모에 종류가 적혀 있으면 그대로 따릅니다.
-- 주일예배 주보에는 보통 오후예배 순서·말씀도 함께 실립니다. 오후예배 부분은 worship_order·sermon에 섞지 말고 praise에 따로 옮기고 praise.included를 true로 합니다. 청년찬양예배면 kind=praise(시각 13:20), 다른 오후예배면 kind=afternoon입니다.
+- 주일예배 주보에는 보통 오후예배 순서·말씀도 함께 실립니다. '오후예배', '청년찬양예배', '찬양예배', 오후 시각(예: 오후 2시, 1시 20분)이 붙은 예배 순서·설교·본문이 보이면 반드시 praise로 옮깁니다. 오후예배 부분은 worship_order·sermon에 섞지 말고 praise에 따로 옮기고 praise.included를 true로 합니다. 청년찬양예배면 kind=praise(시각 13:20), 다른 오후예배면 kind=afternoon입니다.
 - 대표기도·안내위원·헌금위원·설거지봉사 등 봉사자 명단은 duties에 넣습니다. 이번 주 담당은 when=this, '다음 주일'·'다음 주' 담당은 when=next로 둡니다. 다음 주일 대표기도자도 빠뜨리지 않습니다.`;
 
 type FileInput = { bytes: Buffer; mime: string; name: string; hint?: string };
@@ -228,7 +228,13 @@ export function parsePasted(text: string): ExtractedWeek {
     service_date: str(o.service_date),
     service_type: o.service_type === "gathering" ? "gathering" : "sunday",
     praise: {
-      included: pr.included === true || pr.included === "true",
+      // included 를 빠뜨리거나 false 로 둬도 내용이 있으면 오후예배로 살림
+      included:
+        pr.included === true ||
+        pr.included === "true" ||
+        [pr.title, pr.preacher, pr.notes].some((v) => typeof v === "string" && v.trim() !== "") ||
+        arr(pr.passages).length > 0 ||
+        arr(pr.worship_order).length > 0,
       kind: pr.kind === "afternoon" ? "afternoon" : "praise",
       date: str(pr.date),
       time: str(pr.time),

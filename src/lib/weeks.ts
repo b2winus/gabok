@@ -11,7 +11,11 @@ export async function insertDraftWeek(
     .insert({
       service_date: /^\d{4}-\d{2}-\d{2}$/.test(week.service_date) ? week.service_date : null,
       service_type: week.service_type,
-      praise: week.praise.included
+      praise:
+        week.praise.included ||
+        !!(week.praise.title || week.praise.preacher || week.praise.notes) ||
+        week.praise.passages.length > 0 ||
+        week.praise.worship_order.length > 0
         ? {
             kind: week.praise.kind,
             date: /^\d{4}-\d{2}-\d{2}$/.test(week.praise.date) ? week.praise.date : "",
