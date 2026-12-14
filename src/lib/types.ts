@@ -116,21 +116,50 @@ export type Profile = {
   created_at: string;
 };
 
-/** 회원 등급: 관리자 > 임원 > 리더 > 청년 > 새가족 */
-export type Grade = "admin" | "officer" | "leader" | "youth" | "newcomer";
+/** 회원 등급: 관리자 > 교역자 = 부장 = 임원 > 리더 > 청년 > 새가족 */
+/** 교역자·부장·임원은 같은 급 */
+export type Grade = "admin" | "pastor" | "director" | "officer" | "leader" | "youth" | "newcomer";
 export const GRADES: { value: Grade; label: string }[] = [
   { value: "admin", label: "관리자" },
+  { value: "pastor", label: "교역자" },
+  { value: "director", label: "부장" },
   { value: "officer", label: "임원" },
   { value: "leader", label: "리더" },
   { value: "youth", label: "청년" },
   { value: "newcomer", label: "새가족" },
 ];
-const RANK: Record<Grade, number> = { newcomer: 0, youth: 1, leader: 2, officer: 3, admin: 4 };
+const RANK: Record<Grade, number> = { newcomer: 0, youth: 1, leader: 2, officer: 3, director: 3, pastor: 3, admin: 4 };
 /** 이 회원의 등급 (예전 데이터는 role로 보정) */
 export const gradeOf = (p: Pick<Profile, "role" | "grade">): Grade => (p.role === "admin" ? "admin" : (p.grade ?? "newcomer"));
 export const atLeast = (p: Pick<Profile, "role" | "grade">, g: Grade) => RANK[gradeOf(p)] >= RANK[g];
 
 export type Family = { id: string; name: string; leader_id: string | null; sort: number };
+export type FamilyPostKind = "meeting" | "notice";
+export type FamilyPost = {
+  id: string;
+  family_id: string;
+  kind: FamilyPostKind;
+  title: string;
+  body: string;
+  passage: string;
+  meet_date: string | null;
+  place: string;
+  author_id: string | null;
+  created_at: string;
+  updated_at: string | null;
+};
+export type PrayerScope = "person" | "family" | "all";
+export type Prayer = {
+  id: string;
+  author_id: string;
+  scope: PrayerScope;
+  family_id: string | null;
+  recipient_id: string | null;
+  body: string;
+  created_at: string;
+  updated_at: string | null;
+};
+export type FamilyMessage = { id: string; family_id: string; author_id: string | null; body: string; created_at: string };
 export type OfficerNotice = { id: string; title: string; body: string; author_id: string | null; pinned: boolean; created_at: string };
 
 export const emptySermon: Sermon = { title: "", preacher: "", passages: [], summary: "", questions: [] };
