@@ -3,12 +3,14 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { uploadFiles } from "@/lib/upload-client";
+import { SERVICE_TYPES, type ServiceType } from "@/lib/types";
 
 export default function Uploader() {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [hint, setHint] = useState("");
+  const [serviceType, setServiceType] = useState<ServiceType | "">("");
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -29,7 +31,7 @@ export default function Uploader() {
       const res = await fetch("/api/extract", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ files: uploaded, hint }),
+        body: JSON.stringify({ files: uploaded, hint, serviceType: serviceType || undefined }),
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error);
@@ -48,6 +50,23 @@ export default function Uploader() {
         <p className="mt-1 text-sm text-muted">
           주보, 광고, 설교 슬라이드(PDF)를 함께 올리면 AI가 예배 순서·말씀·광고로 정리해요. 확인하고 고친 뒤 게시하면 돼요.
         </p>
+      </div>
+      <div>
+        <p className="mb-1.5 text-xs text-muted">어떤 예배 자료인가요?</p>
+        <div className="flex flex-wrap gap-1.5">
+          {[{ value: "" as const, label: "AI가 알아서", time: "" }, ...SERVICE_TYPES].map((o) => (
+            <button
+              key={o.value}
+              type="button"
+              onClick={() => setServiceType(o.value)}
+              className={`rounded-full border px-3.5 py-1.5 text-sm ${serviceType === o.value ? "border-accent bg-accent text-white" : "border-line bg-white"}`}
+            >
+              {o.label}
+              {o.time && <span className="ml-1 text-xs opacity-70">{o.time === "11:00" ? "11시" : "1시 20분"}</span>}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1.5 text-xs text-muted">주일예배 주보에 실린 청년찬양예배 내용은 따로 정리돼요.</p>
       </div>
       <div
         onClick={() => inputRef.current?.click()}
