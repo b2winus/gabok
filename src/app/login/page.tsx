@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       {/* 태블릿·데스크톱: 왼쪽 그림 / 폰: 위쪽 띠 */}
       <aside className="relative isolate flex h-56 flex-col justify-end overflow-hidden px-6 pb-6 text-white md:sticky md:top-0 md:h-screen md:justify-center md:px-12 md:pb-0">
         <div className="absolute inset-0 -z-10">
-          <Hero priority position="47% 55%" />
+          <Hero priority position="47% 55%" tall="(min-width: 768px)" tallPosition="50% 70%" />
           <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-b from-[#0b2621]/60 via-transparent to-transparent md:block" />
         </div>
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/50 via-black/10 to-transparent md:hidden" />
