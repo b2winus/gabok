@@ -153,6 +153,51 @@ function Tree({ x, s }: { x: number; s: number }) {
   );
 }
 
+// 길 위의 여행자: 망토, 짐, 지팡이를 든 옆모습 실루엣 (발끝이 원점, 키 약 100)
+function TravelerShape({ color }: { color: string }) {
+  return (
+    <g fill={color} stroke={color} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14.5 -103 L25 1" strokeWidth="1.6" fill="none" />
+      <path d="M-1 -28 L-6 -13 L-13.5 -1.5" strokeWidth="4.6" fill="none" />
+      <path d="M4 -28 L9.5 -13.5 L11.5 -1" strokeWidth="4.6" fill="none" />
+      <path d="M-16.5 -0.2 L-11 -3.2 L-9.6 -1 Z" strokeWidth="1.6" />
+      <path d="M10 0 L16.5 0.2 L16 -1.6 L11.5 -3 Z" strokeWidth="1.4" />
+      <path stroke="none" d="M-7.5 -62 C-9.5 -50 -11 -38 -12.5 -24 C-9 -22 -6 -23.6 -3 -21.6 C1 -23 6 -21 12.5 -23 C11.5 -36 10.5 -48 9.6 -62Z" />
+      <path stroke="none" d="M-3 -82 C-10 -78 -14 -66 -16 -54 C-18 -42 -21 -32 -26 -23 C-22 -24.5 -19 -24 -17 -22 C-15.5 -24 -13 -25 -10.5 -24 C-10 -40 -7 -58 -2 -72Z" />
+      <path stroke="none" d="M-5 -80 C0 -83 7 -82 10.5 -78 C12 -72 11.5 -66 10.5 -60 L-8 -60 C-8.5 -68 -7.5 -75 -5 -80Z" />
+      <path
+        stroke="none"
+        transform="translate(3 -80) scale(0.8) translate(-3 80)"
+        d="M0.5 -97.5 C6 -99.5 11.5 -96 12 -90 C12.4 -87.6 13.4 -86.4 13.6 -85.4 C13.8 -84.8 13.2 -84.4 12.4 -84.4 C12.4 -82.6 11.6 -80.8 9.6 -79.6 L4 -78.4 C0 -77.6 -4.4 -78.6 -6.4 -81 C-7.6 -87 -5.4 -95 0.5 -97.5Z"
+      />
+      <path stroke="none" d="M-1 -92 C-6 -90 -8 -84 -8.5 -77 C-6 -78 -3 -79 0 -80Z" />
+      <path d="M5 -76 L11 -66 L16.4 -65" strokeWidth="3.6" fill="none" />
+      <ellipse cx="-8.5" cy="-72" rx="6.4" ry="7.6" transform="rotate(-12 -8.5 -72)" stroke="none" />
+    </g>
+  );
+}
+
+function Traveler() {
+  const t = 0.47;
+  const { x, y } = roadAt(t);
+  const s = 0.46;
+  return (
+    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
+      {/* 해를 등진 긴 그림자 */}
+      <path d="M-5 0 C-4 14 2 40 8 66 L22 66 C12 40 6 14 5 0Z" fill="#0b2621" opacity="0.28" filter="url(#sr-soft)" />
+      <g transform={`scale(${-s} ${s}) rotate(4)`}>
+        {/* 역광 테두리 */}
+        <g opacity="0.75">
+          <g transform="translate(0.6 -0.6)">
+            <TravelerShape color="#ffe1a3" />
+          </g>
+        </g>
+        <TravelerShape color="#13312a" />
+      </g>
+    </g>
+  );
+}
+
 const STARS: [number, number, number][] = [
   [84, 58, 1.1],
   [212, 122, 0.7],
@@ -361,6 +406,8 @@ export default function Sunrise({ className = "" }: { className?: string }) {
         <rect width={W} height={H} fill="#fff" />
         <path d={roadPath()} fill="#000" />
       </mask>
+
+      <Traveler />
 
       {TREES.map(([x, s]) => (
         <Tree key={x} x={x} s={s} />

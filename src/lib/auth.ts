@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
-import type { Profile } from "@/lib/types";
+import { atLeast, type Grade, type Profile } from "@/lib/types";
 
 function adminEmails(): string[] {
   return (process.env.ADMIN_EMAILS ?? "")
@@ -39,7 +39,7 @@ export async function getSession(): Promise<{ userId: string; profile: Profile }
               gender: meta.gender || null,
               baptism: meta.baptism || null,
             }),
-        ...(shouldBeAdmin ? { role: "admin", approved: true } : {}),
+        ...(shouldBeAdmin ? { role: "admin", grade: "admin", approved: true } : {}),
       })
       .select("*")
       .single();
@@ -56,8 +56,15 @@ export async function requireMember() {
   return s;
 }
 
+/** 이 등급 이상만 통과 */
+export async function requireGrade(g: Grade) {
+  const s = await requireMember();
+  if (!atLeast(s.profile, g)) redirect("/");
+  return s;
+}
+
 export async function requireAdmin() {
   const s = await requireMember();
-  if (s.profile.role !== "admin") redirect("/");
+  if (!atLeast(s.profile, "admin")) redirect("/");
   return s;
 }

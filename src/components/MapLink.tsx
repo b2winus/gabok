@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "./I18nProvider";
 
-type App = { id: string; name: string; os?: "ios" | "android" };
+type App = { id: "naver" | "kakao" | "tmap" | "google" | "apple"; os?: "ios" | "android" };
 
 const APPS: App[] = [
-  { id: "naver", name: "네이버 지도" },
-  { id: "kakao", name: "카카오맵" },
-  { id: "tmap", name: "티맵" },
-  { id: "google", name: "구글 지도" },
-  { id: "apple", name: "Apple 지도", os: "ios" },
+  { id: "naver" },
+  { id: "kakao" },
+  { id: "tmap" },
+  { id: "google" },
+  { id: "apple", os: "ios" },
 ];
 
 const KEY = "gabok.mapApp";
@@ -78,6 +79,7 @@ export function openMap(appId: string, query: string) {
 
 /** 📍 장소 버튼 → 지도 앱 고르기 */
 export default function MapLink({ place, address, className }: { place: string; address?: string; className?: string }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [remember, setRemember] = useState(false);
   const [apps, setApps] = useState<App[]>(APPS);
@@ -114,17 +116,17 @@ export default function MapLink({ place, address, className }: { place: string; 
           >
             <p className="font-semibold">📍 {place}</p>
             {address && address !== place && <p className="text-sm text-muted">{address}</p>}
-            <p className="mt-3 text-xs text-muted">어떤 지도 앱으로 열까요?</p>
+            <p className="mt-3 text-xs text-muted">{t.map.ask}</p>
             <div className="mt-2 grid grid-cols-2 gap-2">
               {apps.map((a) => (
                 <button key={a.id} type="button" className="btn-ghost" onClick={() => choose(a.id)}>
-                  {a.name}
+                  {t.map.apps[a.id]}
                 </button>
               ))}
             </div>
             <label className="mt-3 flex items-center gap-2 text-sm text-muted">
               <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-              다음부터 이 앱으로 바로 열기
+              {t.map.remember}
             </label>
             <button
               type="button"
@@ -134,7 +136,7 @@ export default function MapLink({ place, address, className }: { place: string; 
                 setOpen(false);
               }}
             >
-              주소 복사하기
+              {t.map.copy}
             </button>
           </div>
         </div>
@@ -146,6 +148,7 @@ export default function MapLink({ place, address, className }: { place: string; 
 /** 내 정보 화면에서 기억한 지도 앱 지우기 */
 export function ResetMapApp() {
   const [done, setDone] = useState(false);
+  const { t } = useI18n();
   return (
     <button
       type="button"
@@ -155,7 +158,7 @@ export function ResetMapApp() {
         setDone(true);
       }}
     >
-      {done ? "지도 앱 선택을 초기화했어요" : "지도 앱 다시 고르기"}
+      {done ? t.map.resetDone : t.map.reset}
     </button>
   );
 }

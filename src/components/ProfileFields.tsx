@@ -1,6 +1,8 @@
 "use client";
 
 import { BAPTISMS, GENDERS, formatPhone, type Baptism, type Gender } from "@/lib/types";
+import type { Dict } from "@/lib/i18n";
+import { useI18n } from "./I18nProvider";
 
 export type ProfileForm = {
   name: string;
@@ -21,12 +23,13 @@ export const emptyProfileForm: ProfileForm = {
 };
 
 /** 빠진 항목이 있으면 안내 문구, 다 채웠으면 null */
-export function checkProfileForm(f: ProfileForm): string | null {
-  if (!f.name.trim()) return "이름을 적어 주세요.";
-  if (f.phone.replace(/\D/g, "").length < 10) return "연락처(휴대폰 번호)를 확인해 주세요.";
-  if (!f.birthdate) return "생년월일을 골라 주세요.";
-  if (!f.gender) return "성별을 골라 주세요.";
-  if (!f.baptism) return "세례 여부를 골라 주세요.";
+export function checkProfileForm(f: ProfileForm, t: Dict): string | null {
+  const n = t.profile.need;
+  if (!f.name.trim()) return n.name;
+  if (f.phone.replace(/\D/g, "").length < 10) return n.phone;
+  if (!f.birthdate) return n.birthdate;
+  if (!f.gender) return n.gender;
+  if (!f.baptism) return n.baptism;
   return null;
 }
 
@@ -64,24 +67,26 @@ export default function ProfileFields({
   value: ProfileForm;
   onChange: (v: ProfileForm) => void;
 }) {
+  const { t } = useI18n();
+  const p = t.profile;
   const set = <K extends keyof ProfileForm>(k: K, v: ProfileForm[K]) => onChange({ ...f, [k]: v });
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2">
-        <input className="input" placeholder="이름" value={f.name} onChange={(e) => set("name", e.target.value)} />
-        <input className="input" placeholder="별명 (선택)" value={f.nickname} onChange={(e) => set("nickname", e.target.value)} />
+        <input className="input" placeholder={p.name} value={f.name} onChange={(e) => set("name", e.target.value)} />
+        <input className="input" placeholder={p.nickname} value={f.nickname} onChange={(e) => set("nickname", e.target.value)} />
       </div>
       <input
         className="input"
         type="tel"
         inputMode="numeric"
-        placeholder="연락처 010-0000-0000"
+        placeholder={p.phone}
         autoComplete="tel"
         value={f.phone}
         onChange={(e) => set("phone", formatPhone(e.target.value))}
       />
       <label className="block">
-        <span className="mb-1 block text-xs text-muted">생년월일</span>
+        <span className="mb-1 block text-xs text-muted">{p.birthdate}</span>
         <input
           className="input"
           type="date"
@@ -92,12 +97,12 @@ export default function ProfileFields({
         />
       </label>
       <div>
-        <span className="mb-1.5 block text-xs text-muted">성별</span>
-        <Choice options={GENDERS} value={f.gender} onChange={(v) => set("gender", v)} />
+        <span className="mb-1.5 block text-xs text-muted">{p.gender}</span>
+        <Choice options={GENDERS.map((g) => ({ ...g, label: t.genders[g.value] }))} value={f.gender} onChange={(v) => set("gender", v)} />
       </div>
       <div>
-        <span className="mb-1.5 block text-xs text-muted">세례 여부</span>
-        <Choice options={BAPTISMS} value={f.baptism} onChange={(v) => set("baptism", v)} />
+        <span className="mb-1.5 block text-xs text-muted">{p.baptism}</span>
+        <Choice options={BAPTISMS.map((b) => ({ ...b, label: t.baptisms[b.value] }))} value={f.baptism} onChange={(v) => set("baptism", v)} />
       </div>
     </div>
   );

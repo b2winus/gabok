@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
-import type { Week } from "@/lib/types";
+import type { Grade, Week } from "@/lib/types";
 import { parsePasted } from "@/lib/extract";
 import { insertDraftWeek } from "@/lib/weeks";
 
@@ -59,10 +59,45 @@ export async function sourceFileUrl(path: string) {
   return data?.signedUrl ?? null;
 }
 
-export async function setMember(id: string, change: { approved?: boolean; role?: "member" | "admin" }) {
+export async function setMember(
+  id: string,
+  change: { approved?: boolean; grade?: Grade; family_id?: string | null },
+) {
   const s = await requireAdmin();
-  if (id === s.userId && change.role === "member") return { error: "자기 관리자 권한은 뺄 수 없어요." };
-  const { error } = await createAdminClient().from("profiles").update(change).eq("id", id);
+  if (id === s.userId && change.grade && change.grade !== "admin") return { error: "자기 관리자 권한은 뺄 수 없어요." };
+  // 관리자 등급은 role 과 함께 맞춰 둠 (DB 권한 확인에 role 을 씀)
+  const update: Record<string, unknown> = { ...change };
+  if (change.grade) update.role = change.grade === "admin" ? "admin" : "member";
+  const { error } = await createAdminClient().from("profiles").update(update).eq("id", id);
+  if (error) return { error: error.message };
+  revalidatePath("/admin/members");
+  return { ok: true };
+}
+
+export async function saveFamily(input: { id?: string; name: string; leader_id: string | null }) {
+  await requireAdmin();
+  const name = input.name.trim();
+  if (!name) return { error: "가족 이름을 적어 주세요." };
+  const admin = createAdminClient();
+  const row = { name, leader_id: input.leader_id || null };
+  let id = input.id;
+  if (id) {
+    const { error } = await admin.from("families").update(row).eq("id", id);
+    if (error) return { error: error.message };
+  } else {
+    const { data, error } = await admin.from("families").insert(row).select("id").single();
+    if (error) return { error: error.message };
+    id = data.id as string;
+  }
+  // 리더는 자기 가족에 속하게
+  if (input.leader_id) await admin.from("profiles").update({ family_id: id }).eq("id", input.leader_id);
+  revalidatePath("/admin/members");
+  return { ok: true };
+}
+
+export async function deleteFamily(id: string) {
+  await requireAdmin();
+  const { error } = await createAdminClient().from("families").delete().eq("id", id);
   if (error) return { error: error.message };
   revalidatePath("/admin/members");
   return { ok: true };

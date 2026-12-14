@@ -64,9 +64,28 @@ export type Profile = {
   gender: Gender | null;
   baptism: Baptism | null;
   role: "member" | "admin";
+  grade: Grade;
+  family_id: string | null;
   approved: boolean;
   created_at: string;
 };
+
+/** 회원 등급: 관리자 > 임원 > 리더 > 청년 > 새가족 */
+export type Grade = "admin" | "officer" | "leader" | "youth" | "newcomer";
+export const GRADES: { value: Grade; label: string }[] = [
+  { value: "admin", label: "관리자" },
+  { value: "officer", label: "임원" },
+  { value: "leader", label: "리더" },
+  { value: "youth", label: "청년" },
+  { value: "newcomer", label: "새가족" },
+];
+const RANK: Record<Grade, number> = { newcomer: 0, youth: 1, leader: 2, officer: 3, admin: 4 };
+/** 이 회원의 등급 (예전 데이터는 role로 보정) */
+export const gradeOf = (p: Pick<Profile, "role" | "grade">): Grade => (p.role === "admin" ? "admin" : (p.grade ?? "newcomer"));
+export const atLeast = (p: Pick<Profile, "role" | "grade">, g: Grade) => RANK[gradeOf(p)] >= RANK[g];
+
+export type Family = { id: string; name: string; leader_id: string | null; sort: number };
+export type OfficerNotice = { id: string; title: string; body: string; author_id: string | null; pinned: boolean; created_at: string };
 
 export const emptySermon: Sermon = { title: "", preacher: "", passages: [], summary: "", questions: [] };
 

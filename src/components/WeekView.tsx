@@ -2,8 +2,9 @@ import Link from "next/link";
 import MapLink from "@/components/MapLink";
 import { NEWS_CATEGORIES, type Announcement, type Week } from "@/lib/types";
 import { formatDate } from "@/lib/format";
+import { DICTS, type Dict, type Lang } from "@/lib/i18n";
 
-export default function WeekView({ week }: { week: Week }) {
+export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang: Lang }) {
   const { sermon } = week;
   const hasSermon =
     sermon.title ||
@@ -15,9 +16,9 @@ export default function WeekView({ week }: { week: Week }) {
   return (
     <div className="space-y-4">
       <div className="px-1 pt-2">
-        <p className="label">{formatDate(week.service_date) || "날짜 미정"}</p>
+        <p className="label">{formatDate(week.service_date, lang) || t.week.noDate}</p>
         <h1 className="mt-1 font-serif text-2xl font-bold leading-snug">
-          {week.title || "가복청년 예배"}
+          {week.title || t.week.defaultTitle}
         </h1>
       </div>
 
@@ -31,7 +32,7 @@ export default function WeekView({ week }: { week: Week }) {
         <div className="space-y-4 md:sticky md:top-20 md:space-y-5">
           {hasSermon && (
             <section className="card border-accent/20 bg-gradient-to-b from-accent-soft/60 to-white">
-              <p className="label">오늘의 말씀</p>
+              <p className="label">{t.week.word}</p>
               {sermon.title && (
                 <h2 className="mt-2 font-serif text-xl font-bold">
                   {sermon.title}
@@ -62,7 +63,7 @@ export default function WeekView({ week }: { week: Week }) {
 
           {questions.length > 0 && (
             <section className="card">
-              <p className="label">소그룹 나눔</p>
+              <p className="label">{t.week.sharing}</p>
               <ol className="mt-3 space-y-3">
                 {questions.map((q, i) => (
                   <li key={i} className="flex gap-3">
@@ -81,7 +82,7 @@ export default function WeekView({ week }: { week: Week }) {
         <div className="space-y-4 md:space-y-5">
           {week.worship_order.length > 0 && (
             <section className="card">
-              <p className="label">예배 순서</p>
+              <p className="label">{t.week.order}</p>
               <ol className="mt-3 divide-y divide-line">
                 {week.worship_order.map((w, i) => (
                   <li key={i} className="flex items-start gap-3 py-2.5">
@@ -108,16 +109,16 @@ export default function WeekView({ week }: { week: Week }) {
             return (
               <section key={c.value} id={c.value} className="card scroll-mt-20">
                 <p className="label">
-                  {c.icon} {c.label}
+                  {c.icon} {t.cats[c.value]}
                 </p>
-                <AnnouncementList items={items} />
+                <AnnouncementList items={items} t={t} />
               </section>
             );
           })}
 
           {week.prayer_requests.length > 0 && (
             <section className="card">
-              <p className="label">함께 기도해요</p>
+              <p className="label">{t.week.prayer}</p>
               <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-7">
                 {week.prayer_requests.map((p, i) => (
                   <li key={i}>{p}</li>
@@ -128,7 +129,7 @@ export default function WeekView({ week }: { week: Week }) {
 
           {week.notes && (
             <section className="card">
-              <p className="label">그 밖에</p>
+              <p className="label">{t.week.notes}</p>
               <p className="mt-2 text-[15px] leading-7 whitespace-pre-line">
                 {week.notes}
               </p>
@@ -144,7 +145,9 @@ export function AnnouncementList({
   items,
   open = false,
   linkDates = true,
+  t = DICTS.ko,
 }: {
+  t?: Dict;
   items: Announcement[];
   open?: boolean;
   linkDates?: boolean;
@@ -196,7 +199,7 @@ export function AnnouncementList({
                   href={`/calendar?view=day&date=${a.start_date}`}
                   className="mt-1.5 inline-block text-sm text-accent underline"
                 >
-                  🗓 캘린더에서 보기
+                  {t.week.seeCalendar}
                 </Link>
               )}
             </div>

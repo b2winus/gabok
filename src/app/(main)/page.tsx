@@ -4,10 +4,12 @@ import { createClient } from "@/lib/supabase/server";
 import { normalizeWeek } from "@/lib/types";
 import { requireMember } from "@/lib/auth";
 import Greeting from "@/components/Greeting";
+import { getT } from "@/lib/i18n-server";
 
 export default async function Home() {
   const { profile } = await requireMember();
   const name = profile.nickname || profile.name;
+  const { t, lang } = await getT();
   const supabase = await createClient();
   const { data } = await supabase
     .from("weeks")
@@ -21,11 +23,11 @@ export default async function Home() {
   if (!data) {
     return (
       <>
-        <Greeting name={name} />
+        <Greeting name={name} t={t} />
         <div className="card text-center">
-          <p className="font-serif text-lg">아직 올라온 주보가 없어요.</p>
+          <p className="font-serif text-lg">{t.week.empty}</p>
           <p className="mt-1 text-sm text-muted">
-            곧 이번 주 예배와 소식이 올라올 거예요.
+            {t.week.emptySub}
           </p>
         </div>
       </>
@@ -33,11 +35,11 @@ export default async function Home() {
   }
   return (
     <>
-      <Greeting name={name} />
-      <WeekView week={normalizeWeek(data)} />
+      <Greeting name={name} t={t} />
+      <WeekView week={normalizeWeek(data)} t={t} lang={lang} />
       <div className="mt-6 text-center">
         <Link href="/weeks" className="btn-ghost">
-          지난 주보 보기
+          {t.week.past}
         </Link>
       </div>
     </>

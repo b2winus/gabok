@@ -2,8 +2,8 @@ import Link from "next/link";
 import { AnnouncementList } from "@/components/WeekView";
 import { NEWS_CATEGORIES } from "@/lib/types";
 import { addDays, eventsOn, weekday, type CalEvent } from "@/lib/calendar";
+import type { Dict } from "@/lib/i18n";
 
-const WD = ["일", "월", "화", "수", "목", "금", "토"];
 
 const color: Record<CalEvent["category"], string> = {
   worship: "bg-accent text-white",
@@ -15,7 +15,8 @@ const color: Record<CalEvent["category"], string> = {
 const icon = (c: CalEvent["category"]) => (c === "worship" ? "✝" : NEWS_CATEGORIES.find((x) => x.value === c)?.icon);
 
 
-export function MonthGrid({ from, to, month, today, events }: { from: string; to: string; month: string; today: string; events: CalEvent[] }) {
+export function MonthGrid({ from, to, month, today, events, t }: { from: string; to: string; month: string; today: string; events: CalEvent[]; t: Dict }) {
+  const WD = t.cal.weekdays;
   const days: string[] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
   const agenda = events.filter((e) => e.category !== "worship" && (e.date.slice(0, 7) === month || e.end.slice(0, 7) === month));
@@ -59,7 +60,7 @@ export function MonthGrid({ from, to, month, today, events }: { from: string; to
     </div>
     {agenda.length > 0 && (
       <section className="card">
-        <p className="label">이달의 일정</p>
+        <p className="label">{t.cal.agenda}</p>
         <ul className="mt-2 divide-y divide-line">
           {agenda.map((e) => (
             <li key={e.key}>
@@ -83,7 +84,8 @@ export function MonthGrid({ from, to, month, today, events }: { from: string; to
   );
 }
 
-export function WeekList({ from, today, events }: { from: string; today: string; events: CalEvent[] }) {
+export function WeekList({ from, today, events, t }: { from: string; today: string; events: CalEvent[]; t: Dict }) {
+  const WD = t.cal.weekdays;
   return (
     <div className="space-y-2">
       {Array.from({ length: 7 }, (_, i) => addDays(from, i)).map((d) => {
@@ -98,12 +100,12 @@ export function WeekList({ from, today, events }: { from: string; today: string;
               {evs.map((e) => (
                 <p key={e.key} className="truncate text-sm">
                   <span className={`mr-1.5 rounded px-1.5 py-0.5 text-[11px] ${color[e.category]}`}>
-                    {icon(e.category)} {e.time || (e.date !== e.end ? "기간" : "종일")}
+                    {icon(e.category)} {e.time || (e.date !== e.end ? t.cal.period : t.cal.allDay)}
                   </span>
                   {e.title}
                 </p>
               ))}
-              {!evs.length && <p className="text-sm text-muted/70">일정 없음</p>}
+              {!evs.length && <p className="text-sm text-muted/70">{t.cal.noEvents}</p>}
             </div>
           </Link>
         );
@@ -112,25 +114,25 @@ export function WeekList({ from, today, events }: { from: string; today: string;
   );
 }
 
-export function DayDetail({ day, events }: { day: string; events: CalEvent[] }) {
-  if (!events.length) return <p className="card text-center text-sm text-muted">이 날은 일정이 없어요.</p>;
+export function DayDetail({ day, events, t }: { day: string; events: CalEvent[]; t: Dict }) {
+  if (!events.length) return <p className="card text-center text-sm text-muted">{t.cal.noEventsDay}</p>;
   return (
     <div className="space-y-3">
       {events.map((e) =>
         e.category === "worship" ? (
           <Link key={e.key} href={`/weeks/${e.weekId}`} className="card block bg-accent-soft/50 hover:border-accent/40">
-            <p className="label">✝ 예배</p>
+            <p className="label">{t.cal.worship}</p>
             <p className="mt-1 font-semibold">{e.title}</p>
             {e.sermon && <p className="text-sm text-ink/70">{e.sermon}</p>}
           </Link>
         ) : (
           <section key={e.key} className="card">
             <p className="label">
-              {icon(e.category)} {NEWS_CATEGORIES.find((c) => c.value === e.category)?.label}
+              {icon(e.category)} {t.cats[e.category as keyof Dict["cats"]]}
               {e.time && ` · ${e.time}`}
               {e.date !== e.end && ` · ${Number(e.date.slice(5, 7))}/${Number(e.date.slice(8))}~${Number(e.end.slice(5, 7))}/${Number(e.end.slice(8))}`}
             </p>
-            <AnnouncementList items={[e.announcement!]} open linkDates={false} />
+            <AnnouncementList items={[e.announcement!]} open linkDates={false} t={t} />
           </section>
         ),
       )}

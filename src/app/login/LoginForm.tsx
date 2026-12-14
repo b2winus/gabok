@@ -3,16 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useI18n } from "@/components/I18nProvider";
 import ProfileFields, { checkProfileForm, emptyProfileForm, type ProfileForm } from "@/components/ProfileFields";
 
-const messages: Record<string, string> = {
-  "Invalid login credentials": "이메일 또는 비밀번호가 맞지 않아요.",
-  "Email not confirmed": "메일함에서 인증 링크를 먼저 눌러 주세요.",
-  "User already registered": "이미 가입된 이메일이에요. 로그인해 주세요.",
-};
 
 export default function LoginForm({ next, initialMode = "login" }: { next: string; initialMode?: "login" | "signup" }) {
   const router = useRouter();
+  const { t } = useI18n();
+  const a = t.auth;
+  const messages = a.errors;
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [profile, setProfile] = useState<ProfileForm>(emptyProfileForm);
   const [email, setEmail] = useState("");
@@ -35,7 +34,7 @@ export default function LoginForm({ next, initialMode = "login" }: { next: strin
         router.refresh();
       }
     } else {
-      const problem = checkProfileForm(profile);
+      const problem = checkProfileForm(profile, t);
       if (problem) {
         setError(problem);
         setBusy(false);
@@ -57,7 +56,7 @@ export default function LoginForm({ next, initialMode = "login" }: { next: strin
       else if (data.session) {
         router.replace("/");
         router.refresh();
-      } else setInfo("메일함에서 인증 링크를 눌러 가입을 마쳐 주세요.");
+      } else setInfo(a.checkMail);
     }
     setBusy(false);
   }
@@ -72,14 +71,14 @@ export default function LoginForm({ next, initialMode = "login" }: { next: strin
             onClick={() => setMode(m)}
             className={`rounded-lg py-2 font-medium ${mode === m ? "bg-white shadow-sm" : "text-muted"}`}
           >
-            {m === "login" ? "로그인" : "회원가입"}
+            {m === "login" ? a.login : a.signup}
           </button>
         ))}
       </div>
       <input
         className="input"
         type="email"
-        placeholder="이메일"
+        placeholder={a.email}
         autoComplete="email"
         required
         value={email}
@@ -88,7 +87,7 @@ export default function LoginForm({ next, initialMode = "login" }: { next: strin
       <input
         className="input"
         type="password"
-        placeholder="비밀번호 (6자 이상)"
+        placeholder={a.password}
         autoComplete={mode === "login" ? "current-password" : "new-password"}
         minLength={6}
         required
@@ -103,10 +102,10 @@ export default function LoginForm({ next, initialMode = "login" }: { next: strin
       {error && <p className="text-sm text-red-600">{error}</p>}
       {info && <p className="text-sm text-accent">{info}</p>}
       <button className="btn w-full" disabled={busy}>
-        {busy ? "잠시만요…" : mode === "login" ? "로그인" : "가입하기"}
+        {busy ? a.wait : mode === "login" ? a.submitLogin : a.submitSignup}
       </button>
       {mode === "signup" && (
-        <p className="text-center text-xs text-muted">가입 후 임원 승인이 있어야 볼 수 있어요.</p>
+        <p className="text-center text-xs text-muted">{a.needApproval}</p>
       )}
     </form>
   );

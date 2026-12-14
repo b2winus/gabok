@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Sunrise from "./Sunrise";
+import type { Dict } from "@/lib/i18n";
 
-export default function Greeting({ name }: { name: string }) {
+export default function Greeting({ name, t }: { name: string; t: Dict }) {
   return (
     <Link
       href="/welcome"
@@ -9,11 +10,20 @@ export default function Greeting({ name }: { name: string }) {
     >
       <Sunrise className="absolute inset-0 -z-20 h-full w-full" />
       <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0b2621]/85 via-[#0b2621]/45 to-transparent" />
-      <p className="text-xs text-white/75">{name ? `${name}님, 환영해요` : "환영해요"}</p>
+      <p className="text-xs text-white/75">{t.greeting.hello(name)}</p>
       <p className="mt-1 font-serif text-xl font-bold tracking-tight md:text-2xl">
-        <span className="text-[#f6d89a]">가</span>라, <span className="text-[#f6d89a]">복</span>이 되라
+        {t.welcome.heroLines.map((line, i) => (
+          <span key={i}>
+            {i > 0 && " "}
+            {line.map(([text, on], j) => (
+              <span key={j} className={on ? "text-[#f6d89a]" : undefined}>
+                {text}
+              </span>
+            ))}
+          </span>
+        ))}
       </p>
-      <p className="mt-1 text-xs text-[#f3d9a4]/85 group-hover:underline">창세기 12:1–3 · 가복 이야기 →</p>
+      <p className="mt-1 text-xs text-[#f3d9a4]/85 group-hover:underline">{t.greeting.story}</p>
     </Link>
   );
 }
