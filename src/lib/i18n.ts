@@ -134,6 +134,8 @@ const ko = {
     noEvents: "일정 없음",
     noEventsDay: "이 날은 일정이 없어요.",
     worship: "✝ 예배",
+    add: "일정 추가",
+    edit: "고치기",
   },
   map: {
     ask: "어떤 지도 앱으로 열까요?",
@@ -336,6 +338,8 @@ const en: Dict = {
     noEvents: "No events",
     noEventsDay: "No events on this day.",
     worship: "✝ Worship",
+    add: "Add event",
+    edit: "Edit",
   },
   map: {
     ask: "Which map app should we open?",
@@ -536,6 +540,8 @@ const zh: Dict = {
     noEvents: "无日程",
     noEventsDay: "这一天没有日程。",
     worship: "✝ 敬拜",
+    add: "添加日程",
+    edit: "编辑",
   },
   map: {
     ask: "用哪个地图应用打开？",

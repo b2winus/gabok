@@ -28,6 +28,20 @@ export type Announcement = {
   tags: string[];
 };
 
+/** 캘린더에서 직접 올린 일정 (events 표) */
+export type CalendarEvent = {
+  id: string;
+  category: NewsCategory;
+  title: string;
+  body: string;
+  start_date: string;
+  end_date: string | null;
+  time: string;
+  place: string;
+  address: string;
+  author_id: string | null;
+};
+
 export const NEWS_CATEGORIES: { value: NewsCategory; label: string; icon: string }[] = [
   { value: "youth", label: "가복청년 공지", icon: "📣" },
   { value: "church", label: "보성교회 소식", icon: "⛪" },
