@@ -8,7 +8,9 @@ import {
   NEWS_CATEGORIES,
   SERVICE_TYPES,
   isPraiseSunday,
+  DUTY_ROLES,
   type Announcement,
+  type Duty,
   type Passage,
   type PraiseService,
   type Week,
@@ -78,6 +80,7 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
           service_date: rest.service_date,
           service_type: rest.service_type,
           praise: rest.praise,
+          duties: rest.duties.filter((d) => d.role.trim() || d.names.trim()),
           title: rest.title,
           sermon: { ...rest.sermon, questions: rest.sermon.questions.filter((q) => q.trim()) },
           worship_order: rest.worship_order,
@@ -153,14 +156,6 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
             </div>
           </section>
 
-          {w.service_type === "sunday" && (
-            <PraiseEditor
-              value={w.praise}
-              suggestDate={w.service_date}
-              onChange={(v) => set("praise", v)}
-            />
-          )}
-
           <section className="card space-y-2">
             <p className="label">말씀</p>
             <SermonFill
@@ -220,6 +215,16 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
               )}
             />
           </section>
+
+          {w.service_type === "sunday" && (
+            <PraiseEditor
+              value={w.praise}
+              suggestDate={w.service_date}
+              onChange={(v) => set("praise", v)}
+            />
+          )}
+
+          <DutiesEditor value={w.duties} onChange={(v) => set("duties", v)} />
 
           <section className="card space-y-2">
             <p className="label">광고 · 소식</p>
@@ -315,9 +320,9 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
   );
 }
 
-const emptyPraise: PraiseService = { date: "", title: "", preacher: "", passages: [], worship_order: [], notes: "" };
+const emptyPraise: PraiseService = { kind: "afternoon", date: "", time: "", title: "", preacher: "", passages: [], worship_order: [], notes: "" };
 
-/** 주일예배 주보에 함께 실린 청년찬양예배 (홀수달 넷째 주 1시 20분) */
+/** 오후예배 (일반 오후예배 또는 홀수달 넷째 주일 청년찬양예배) */
 function PraiseEditor({
   value,
   suggestDate,
@@ -328,21 +333,23 @@ function PraiseEditor({
   onChange: (v: PraiseService | null) => void;
 }) {
   if (!value) {
-    const hint = suggestDate && isPraiseSunday(suggestDate);
+    const praise = !!suggestDate && isPraiseSunday(suggestDate);
     return (
       <section className="card flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="label">청년찬양예배</p>
+          <p className="label">오후예배</p>
           <p className="mt-1 text-sm text-muted">
-            {hint ? "이번 주는 홀수달 넷째 주일이에요. " : ""}주보에 청년찬양예배 내용이 있으면 따로 넣어요.
+            {praise ? "이번 주는 홀수달 넷째 주일, 청년찬양예배 날이에요. " : ""}주보에 실린 오후예배 순서·말씀을 따로 넣어요.
           </p>
         </div>
         <button
           type="button"
           className="btn-ghost py-1.5"
-          onClick={() => onChange({ ...emptyPraise, date: suggestDate ?? "" })}
+          onClick={() =>
+            onChange({ ...emptyPraise, kind: praise ? "praise" : "afternoon", time: praise ? "13:20" : "", date: suggestDate ?? "" })
+          }
         >
-          + 청년찬양예배 넣기
+          + 오후예배 넣기
         </button>
       </section>
     );
@@ -351,12 +358,32 @@ function PraiseEditor({
   return (
     <section className="card space-y-2 border-gold/40">
       <div className="flex items-center justify-between">
-        <p className="label">청년찬양예배 · 1시 20분</p>
+        <p className="label">오후예배</p>
         <button type="button" className="text-xs text-muted underline" onClick={() => onChange(null)}>
           빼기
         </button>
       </div>
-      <input type="date" className="input" value={value.date} onChange={(e) => set({ date: e.target.value })} />
+      <div className="flex flex-wrap gap-1.5">
+        {(
+          [
+            ["afternoon", "오후예배"],
+            ["praise", "🎶 청년찬양예배"],
+          ] as const
+        ).map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => set({ kind: k, time: k === "praise" && !value.time ? "13:20" : value.time })}
+            className={`rounded-full border px-3 py-1 text-sm ${value.kind === k ? "border-accent bg-accent text-white" : "border-line bg-white"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-[1fr_7rem] gap-1.5">
+        <input type="date" className="input" value={value.date} onChange={(e) => set({ date: e.target.value })} />
+        <input type="time" className="input" value={value.time} onChange={(e) => set({ time: e.target.value })} />
+      </div>
       <input className="input" placeholder="설교 제목 / 주제" value={value.title} onChange={(e) => set({ title: e.target.value })} />
       <input className="input" placeholder="설교자" value={value.preacher} onChange={(e) => set({ preacher: e.target.value })} />
       <List<Passage>
@@ -386,6 +413,49 @@ function PraiseEditor({
         )}
       />
       <textarea className="input min-h-16" placeholder="안내 (선택)" value={value.notes} onChange={(e) => set({ notes: e.target.value })} />
+    </section>
+  );
+}
+
+/** 봉사자: 대표기도·안내위원·헌금위원·설거지봉사 (이번 주 / 다음 주) */
+function DutiesEditor({ value, onChange }: { value: Duty[]; onChange: (v: Duty[]) => void }) {
+  const addDefaults = () =>
+    onChange([
+      ...value,
+      ...DUTY_ROLES.map((role) => ({ role, names: "", when: "this" as const })),
+      { role: "대표기도", names: "", when: "next" as const },
+    ]);
+  return (
+    <section className="card space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <p className="label">봉사자 · 대표기도</p>
+        {!value.length && (
+          <button type="button" className="text-xs text-accent underline" onClick={addDefaults}>
+            기본 칸 채우기
+          </button>
+        )}
+      </div>
+      <List<Duty>
+        items={value}
+        onChange={onChange}
+        blank={{ role: "", names: "", when: "this" }}
+        addLabel="봉사 추가"
+        render={(d, setD) => (
+          <div className="grid grid-cols-[4.5rem_6rem_1fr] gap-1.5">
+            <select className="input px-1.5" value={d.when} onChange={(e) => setD({ ...d, when: e.target.value === "next" ? "next" : "this" })}>
+              <option value="this">이번 주</option>
+              <option value="next">다음 주</option>
+            </select>
+            <input className="input px-2" list="duty-roles" placeholder="봉사" value={d.role} onChange={(e) => setD({ ...d, role: e.target.value })} />
+            <input className="input px-2" placeholder="이름 (쉼표로 여러 명)" value={d.names} onChange={(e) => setD({ ...d, names: e.target.value })} />
+          </div>
+        )}
+      />
+      <datalist id="duty-roles">
+        {DUTY_ROLES.map((r) => (
+          <option key={r} value={r} />
+        ))}
+      </datalist>
     </section>
   );
 }

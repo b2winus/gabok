@@ -90,6 +90,7 @@ export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang:
           {week.praise && <PraiseCard praise={week.praise} t={t} lang={lang} />}
         </div>
         <div className="space-y-4 md:space-y-5">
+          {week.duties.length > 0 && <DutiesCard duties={week.duties} t={t} />}
           {week.worship_order.length > 0 && (
             <section className="card">
               <p className="label">{t.week.order}</p>
@@ -249,16 +250,16 @@ export function AnnouncementList({
   );
 }
 
-/** 주일예배 주보에 함께 실린 청년찬양예배 */
+/** 주일예배 주보에 함께 실린 오후예배 (청년찬양예배 포함) */
 function PraiseCard({ praise, t, lang }: { praise: NonNullable<Week["praise"]>; t: Dict; lang: Lang }) {
   return (
     <section className="card relative overflow-hidden border-gold/40 bg-gradient-to-b from-[#fbf3e3] to-white">
       <span aria-hidden className="absolute -right-6 -top-6 text-7xl opacity-10">
         ♪
       </span>
-      <p className="label">🎶 {t.service.praise}</p>
+      <p className="label">{praise.kind === "praise" ? `🎶 ${t.service.praise}` : `🕑 ${t.service.afternoon}`}</p>
       <p className="mt-1 text-xs text-muted">
-        {[formatDate(praise.date || null, lang), t.service.praiseNote].filter(Boolean).join(" · ")}
+        {[formatDate(praise.date || null, lang), praise.kind === "praise" ? t.service.praiseNote : praise.time].filter(Boolean).join(" · ")}
       </p>
       {praise.title && <h2 className="mt-2 font-serif text-xl font-bold">{praise.title}</h2>}
       {praise.preacher && <p className="mt-1 text-sm text-muted">{praise.preacher}</p>}
@@ -280,6 +281,37 @@ function PraiseCard({ praise, t, lang }: { praise: NonNullable<Week["praise"]>; 
         </ol>
       )}
       {praise.notes && <p className="mt-3 whitespace-pre-line text-sm leading-6 text-ink/80">{praise.notes}</p>}
+    </section>
+  );
+}
+
+/** 봉사자 · 대표기도 (이번 주 / 다음 주) */
+function DutiesCard({ duties, t }: { duties: Week["duties"]; t: Dict }) {
+  const groups = (["this", "next"] as const)
+    .map((when) => ({ when, items: duties.filter((d) => d.when === when) }))
+    .filter((g) => g.items.length);
+  return (
+    <section className="card">
+      <p className="label">🙌 {t.service.duties}</p>
+      <div className={`mt-2 grid gap-4 ${groups.length > 1 ? "sm:grid-cols-2" : ""}`}>
+        {groups.map((g) => (
+          <div key={g.when}>
+            {groups.length > 1 || g.when === "next" ? (
+              <p className={`mb-1 text-xs font-semibold ${g.when === "next" ? "text-gold" : "text-accent"}`}>
+                {g.when === "next" ? t.service.nextWeek : t.service.thisWeek}
+              </p>
+            ) : null}
+            <dl className="divide-y divide-line">
+              {g.items.map((d, i) => (
+                <div key={i} className="flex gap-3 py-2">
+                  <dt className="w-20 shrink-0 text-sm font-semibold text-ink/70">{d.role}</dt>
+                  <dd className="min-w-0 flex-1 text-[15px]">{d.names}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

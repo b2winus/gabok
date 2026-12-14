@@ -136,3 +136,74 @@ alter table public.weeks add column if not exists service_type text not null def
   check (service_type in ('sunday', 'gathering'));
 -- 주일예배 주보에 함께 실린 청년찬양예배(홀수달 넷째 주 1시 20분) 내용
 alter table public.weeks add column if not exists praise jsonb;
+
+-- v0.4: 오후예배 종류(praise.kind) + 봉사자 명단 (기존 설치에서는 이 부분만 실행)
+alter table public.weeks add column if not exists duties jsonb not null default '[]'::jsonb;
+
+-- v0.4: 가족모임 · 가족 공지 (그 가족만 봄, 리더·임원·관리자가 씀)
+create table if not exists public.family_posts (
+  id uuid primary key default gen_random_uuid(),
+  family_id uuid not null references public.families(id) on delete cascade,
+  kind text not null check (kind in ('meeting', 'notice')),
+  title text not null default '',
+  body text not null default '',
+  passage text not null default '',
+  meet_date date,
+  place text not null default '',
+  author_id uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz
+);
+create index if not exists family_posts_family_idx on public.family_posts (family_id, kind, created_at desc);
+-- 서버가 등급·가족을 확인한 뒤 service role 로만 읽고 씀
+alter table public.family_posts enable row level security;
+
+-- v0.4: 등급에 교역자(pastor)·부장(director) 추가 (임원과 같은 급)
+alter table public.profiles drop constraint if exists profiles_grade_check;
+alter table public.profiles add constraint profiles_grade_check
+  check (grade in ('admin', 'pastor', 'director', 'officer', 'leader', 'youth', 'newcomer'));
+
+-- v0.4: 가족 그룹 채팅 (가족원 · 그 가족 리더 · 관리자만)
+create table if not exists public.family_messages (
+  id uuid primary key default gen_random_uuid(),
+  family_id uuid not null references public.families(id) on delete cascade,
+  author_id uuid references public.profiles(id) on delete set null,
+  body text not null check (char_length(body) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
+create index if not exists family_messages_family_idx on public.family_messages (family_id, created_at desc);
+alter table public.family_messages enable row level security;
+
+create or replace function public.in_family_chat(fid uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and (p.approved or p.role = 'admin')
+      and (p.family_id = fid or p.role = 'admin' or p.grade = 'admin'
+           or exists (select 1 from public.families f where f.id = fid and f.leader_id = p.id))
+  );
+$$;
+
+-- 실시간 수신을 위해 읽기만 허용 (쓰기는 서버가 확인 후 service role 로)
+drop policy if exists "family_messages: chat members read" on public.family_messages;
+create policy "family_messages: chat members read" on public.family_messages
+  for select to authenticated using (public.in_family_chat(family_id));
+grant select on public.family_messages to authenticated;
+
+do $$ begin
+  alter publication supabase_realtime add table public.family_messages;
+exception when duplicate_object then null; end $$;
+
+-- v0.4: 기도제목 (공개 범위: person 한 사람 / family 우리 가족 / all 가복청년 전체)
+create table if not exists public.prayers (
+  id uuid primary key default gen_random_uuid(),
+  author_id uuid not null references public.profiles(id) on delete cascade,
+  scope text not null check (scope in ('person', 'family', 'all')),
+  family_id uuid references public.families(id) on delete cascade,
+  recipient_id uuid references public.profiles(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 3000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz
+);
+create index if not exists prayers_created_idx on public.prayers (created_at desc);
+alter table public.prayers enable row level security;

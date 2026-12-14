@@ -28,7 +28,7 @@ export type CalEvent = {
   /** 연결된 주보 (없으면 "") */
   weekId: string;
   /** 정기 예배: 제목은 화면에서 언어별로 */
-  service?: "sunday" | "gathering" | "praise";
+  service?: "sunday" | "gathering" | "praise" | "afternoon";
   announcement?: Announcement;
   sermon?: string;
 };
@@ -53,8 +53,16 @@ export function eventsFromWeeks(weeks: Week[], from: string, to: string): CalEve
       key: `sunday|${d}`, date: d, end: d, time: SERVICE_TYPES[0].time, title: "", category: "worship",
       service: "sunday", weekId: sunday?.id ?? "", sermon: sermonOf(sunday),
     });
-    // 청년찬양예배 내용은 보통 주일예배 주보에 함께 실림
-    const praise = sunday?.praise && sunday.praise.date === d ? sunday.praise : null;
+    // 오후예배(청년찬양예배 포함) 내용은 보통 주일예배 주보에 함께 실림
+    const pm = sunday?.praise && (sunday.praise.date === d || !sunday.praise.date) ? sunday.praise : null;
+    if (pm?.kind === "afternoon") {
+      seen.set(`afternoon|${d}`, {
+        key: `afternoon|${d}`, date: d, end: d, time: pm.time, title: pm.title, category: "worship",
+        service: "afternoon", weekId: sunday?.id ?? "",
+        sermon: [pm.preacher, pm.passages[0]?.reference].filter(Boolean).join(" · "),
+      });
+    }
+    const praise = pm?.kind === "praise" ? pm : null;
     if (praise || isPraiseSunday(d)) {
       seen.set(`praise|${d}`, {
         key: `praise|${d}`, date: d, end: d, time: PRAISE_TIME, title: praise?.title ?? "", category: "worship",
@@ -76,8 +84,8 @@ export function eventsFromWeeks(weeks: Week[], from: string, to: string): CalEve
     }
     // 청년찬양예배가 다른 날짜로 잡힌 경우
     if (w.praise && isDate(w.praise.date) && !seen.has(`praise|${w.praise.date}`) && weekday(w.praise.date) !== 0) {
-      const key = `praise|${w.praise.date}`;
-      seen.set(key, { key, date: w.praise.date, end: w.praise.date, time: PRAISE_TIME, title: w.praise.title, category: "worship", service: "praise", weekId: w.id, sermon: w.praise.preacher });
+      const key = `${w.praise.kind}|${w.praise.date}`;
+      seen.set(key, { key, date: w.praise.date, end: w.praise.date, time: w.praise.time || (w.praise.kind === "praise" ? PRAISE_TIME : ""), title: w.praise.title, category: "worship", service: w.praise.kind, weekId: w.id, sermon: w.praise.preacher });
     }
     for (const a of w.announcements) {
       if (!isDate(a.start_date)) continue;
