@@ -96,3 +96,36 @@ create policy "weeks: admin write" on public.weeks
 insert into storage.buckets (id, name, public)
 values ('bulletins', 'bulletins', false)
 on conflict (id) do nothing;
+
+-- API 권한 (RLS 정책이 실제 접근을 제한함)
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.weeks to authenticated;
+grant execute on function public.is_admin(), public.is_approved() to authenticated;
+
+-- ── v0.2: 회원 등급 · 가족 · 임원 공지 ─────────────────────────
+-- 등급: admin 관리자 > officer 임원 > leader 리더 > youth 청년 > newcomer 새가족
+create table if not exists public.families (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  leader_id uuid references public.profiles(id) on delete set null,
+  sort int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table public.profiles add column if not exists grade text not null default 'newcomer'
+  check (grade in ('admin', 'officer', 'leader', 'youth', 'newcomer'));
+alter table public.profiles add column if not exists family_id uuid references public.families(id) on delete set null;
+update public.profiles set grade = 'admin' where role = 'admin' and grade <> 'admin';
+
+create table if not exists public.officer_notices (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  body text not null default '',
+  author_id uuid references public.profiles(id) on delete set null,
+  pinned boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+-- 가족·임원 공지·연락처는 서버가 등급을 확인한 뒤 service role 로만 읽고 씀
+alter table public.families enable row level security;
+alter table public.officer_notices enable row level security;

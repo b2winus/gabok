@@ -1,5 +1,16 @@
 import type { Metadata, Viewport } from "next";
+import { Nanum_Myeongjo } from "next/font/google";
 import "./globals.css";
+import { getLang } from "@/lib/i18n-server";
+import { I18nProvider } from "@/components/I18nProvider";
+
+const myeongjo = Nanum_Myeongjo({
+  weight: ["400", "700", "800"],
+  subsets: ["latin"],
+  preload: false,
+  display: "swap",
+  variable: "--font-myeongjo",
+});
 
 export const metadata: Metadata = {
   title: "가복청년",
@@ -19,10 +30,13 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const lang = await getLang();
   return (
-    <html lang="ko" className="h-full antialiased">
-      <body className="min-h-full">{children}</body>
+    <html lang={lang} className={`h-full antialiased ${myeongjo.variable}`}>
+      <body className="min-h-full">
+        <I18nProvider lang={lang}>{children}</I18nProvider>
+      </body>
     </html>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AnnouncementList } from "@/components/WeekView";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/format";
+import { getT } from "@/lib/i18n-server";
 import { NEWS_CATEGORIES, isNewsCategory, normalizeWeek, type Announcement } from "@/lib/types";
 
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim() : "");
@@ -9,6 +10,7 @@ const one = (v: string | string[] | undefined) => (typeof v === "string" ? v.tri
 /** 소식: 분류별 모아보기 + 검색(글자·태그) */
 export default async function NewsPage({ searchParams }: PageProps<"/news">) {
   const sp = await searchParams;
+  const { t, lang } = await getT();
   const q = one(sp.q);
   const tag = one(sp.tag).replace(/^#/, "");
   const searching = !!(q || tag);
@@ -50,15 +52,15 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
   return (
     <div className="space-y-4">
       <form action="/news" className="flex gap-2 pt-2">
-        <input name="q" defaultValue={q} placeholder="소식·장소 검색 (예: 수련회, 교육관)" className="input" />
+        <input name="q" defaultValue={q} placeholder={t.news.placeholder} className="input" />
         {cat && <input type="hidden" name="c" value={cat} />}
-        <button className="btn shrink-0">검색</button>
+        <button className="btn shrink-0">{t.news.search}</button>
       </form>
 
       <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4">
         {searching && (
           <Link href={href({ q, tag })} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm ${!cat ? "border-accent bg-accent text-white" : "border-line bg-white"}`}>
-            전체
+            {t.news.all}
           </Link>
         )}
         {NEWS_CATEGORIES.map((c) => (
@@ -69,7 +71,7 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
               c.value === cat ? "border-accent bg-accent text-white" : "border-line bg-white"
             }`}
           >
-            {c.icon} {c.label}
+            {c.icon} {t.cats[c.value]}
           </Link>
         ))}
       </div>
@@ -92,24 +94,24 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
         <p className="px-1 text-sm text-muted">
           {tag && <b className="text-accent">#{tag} </b>}
           {q && <b className="text-ink">“{q}” </b>}
-          검색 결과 {total}개 ·{" "}
+          {t.news.results(total)} ·{" "}
           <Link href={href({ c: cat })} className="underline">
-            지우기
+            {t.news.clear}
           </Link>
         </p>
       ) : (
-        <h1 className="px-1 font-serif text-2xl font-bold">{NEWS_CATEGORIES.find((c) => c.value === cat)?.label}</h1>
+        <h1 className="px-1 font-serif text-2xl font-bold">{cat ? t.cats[cat] : ""}</h1>
       )}
 
       {groups.map(({ w, items }) => (
         <section key={w.id} className="card">
           <Link href={`/weeks/${w.id}${cat ? `#${cat}` : ""}`} className="label hover:underline">
-            {formatDate(w.service_date) || w.title}
+            {formatDate(w.service_date, lang) || w.title}
           </Link>
-          <AnnouncementList items={items} />
+          <AnnouncementList items={items} t={t} />
         </section>
       ))}
-      {!groups.length && <p className="card text-center text-sm text-muted">{searching ? "찾는 소식이 없어요." : "최근 소식이 없어요."}</p>}
+      {!groups.length && <p className="card text-center text-sm text-muted">{searching ? t.news.notFound : t.news.noRecent}</p>}
     </div>
   );
 }

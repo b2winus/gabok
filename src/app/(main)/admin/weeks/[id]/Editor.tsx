@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import WeekView from "@/components/WeekView";
+import { DICTS } from "@/lib/i18n";
 import { NEWS_CATEGORIES, type Announcement, type Passage, type Week, type WorshipItem } from "@/lib/types";
 import { deleteWeek, saveWeek, sourceFileUrl } from "../../actions";
 import SermonFill from "./SermonFill";
@@ -120,7 +121,7 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
       )}
 
       {tab === "preview" ? (
-        <WeekView week={w} />
+        <WeekView week={w} t={DICTS.ko} lang="ko" />
       ) : (
         <div className="space-y-4">
           <section className="card space-y-2">

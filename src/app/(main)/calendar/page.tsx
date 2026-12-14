@@ -3,14 +3,20 @@ import { createClient } from "@/lib/supabase/server";
 import { normalizeWeek } from "@/lib/types";
 import { addDays, addMonths, eventsFromWeeks, eventsOn, isDate, startOfWeek, todayKST } from "@/lib/calendar";
 import { DayDetail, MonthGrid, WeekList } from "@/components/Calendar";
+import { getT } from "@/lib/i18n-server";
+import { requireGrade } from "@/lib/auth";
+import { LOCALE, type Lang } from "@/lib/i18n";
 
 type View = "month" | "week" | "day";
 
-const label = (d: string, opts: Intl.DateTimeFormatOptions) =>
-  new Date(d + "T00:00:00Z").toLocaleDateString("ko-KR", { timeZone: "UTC", ...opts });
+const fmt = (lang: Lang) => (d: string, opts: Intl.DateTimeFormatOptions) =>
+  new Date(d + "T00:00:00Z").toLocaleDateString(LOCALE[lang], { timeZone: "UTC", ...opts });
 
 export default async function CalendarPage({ searchParams }: PageProps<"/calendar">) {
+  await requireGrade("youth");
   const sp = await searchParams;
+  const { t, lang } = await getT();
+  const label = fmt(lang);
   const view: View = sp.view === "week" || sp.view === "day" ? sp.view : "month";
   const today = todayKST();
   const date = isDate(sp.date) ? sp.date : today;
@@ -54,11 +60,11 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
         <div className="grid grid-cols-3 rounded-xl bg-white p-1 text-sm">
           {(["month", "week", "day"] as const).map((v) => (
             <Link key={v} href={href(v, date)} className={`rounded-lg px-3 py-1.5 text-center ${view === v ? "bg-accent text-white" : "text-muted"}`}>
-              {v === "month" ? "월" : v === "week" ? "주" : "일"}
+              {t.cal.views[v]}
             </Link>
           ))}
         </div>
-        <Link href={href(view, today)} className="btn-ghost py-1.5">오늘</Link>
+        <Link href={href(view, today)} className="btn-ghost py-1.5">{t.cal.today}</Link>
       </div>
 
       <div className="flex items-center justify-between px-1">
@@ -67,9 +73,9 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
         <Link href={href(view, next)} className="rounded-lg px-3 py-1 text-xl text-muted hover:bg-white">›</Link>
       </div>
 
-      {view === "month" && <MonthGrid from={from} to={to} month={date.slice(0, 7)} today={today} events={events} />}
-      {view === "week" && <WeekList from={from} today={today} events={events} />}
-      {view === "day" && <DayDetail day={date} events={eventsOn(events, date)} />}
+      {view === "month" && <MonthGrid from={from} to={to} month={date.slice(0, 7)} today={today} events={events} t={t} />}
+      {view === "week" && <WeekList from={from} today={today} events={events} t={t} />}
+      {view === "day" && <DayDetail day={date} events={eventsOn(events, date)} t={t} />}
     </div>
   );
 }

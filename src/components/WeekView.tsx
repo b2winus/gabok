@@ -2,102 +2,141 @@ import Link from "next/link";
 import MapLink from "@/components/MapLink";
 import { NEWS_CATEGORIES, type Announcement, type Week } from "@/lib/types";
 import { formatDate } from "@/lib/format";
+import { DICTS, type Dict, type Lang } from "@/lib/i18n";
 
-export default function WeekView({ week }: { week: Week }) {
+export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang: Lang }) {
   const { sermon } = week;
-  const hasSermon = sermon.title || sermon.preacher || sermon.passages.length > 0 || sermon.summary;
+  const hasSermon =
+    sermon.title ||
+    sermon.preacher ||
+    sermon.passages.length > 0 ||
+    sermon.summary;
   const questions = sermon.questions ?? [];
+  const twoCol = hasSermon || questions.length > 0;
   return (
     <div className="space-y-4">
       <div className="px-1 pt-2">
-        <p className="label">{formatDate(week.service_date) || "날짜 미정"}</p>
-        <h1 className="mt-1 font-serif text-2xl font-bold leading-snug">{week.title || "가복청년 예배"}</h1>
+        <p className="label">{formatDate(week.service_date, lang) || t.week.noDate}</p>
+        <h1 className="mt-1 font-serif text-2xl font-bold leading-snug">
+          {week.title || t.week.defaultTitle}
+        </h1>
       </div>
 
-      {hasSermon && (
-        <section className="card border-accent/20 bg-gradient-to-b from-accent-soft/60 to-white">
-          <p className="label">오늘의 말씀</p>
-          {sermon.title && <h2 className="mt-2 font-serif text-xl font-bold">{sermon.title}</h2>}
-          {sermon.preacher && <p className="mt-1 text-sm text-muted">{sermon.preacher}</p>}
-          {sermon.passages.map((p, i) => (
-            <div key={i} className="mt-4">
-              <p className="inline-block rounded-full bg-accent px-3 py-1 text-sm font-semibold text-white">
-                {p.reference}
-              </p>
-              {p.text && (
-                <p className="mt-3 whitespace-pre-line font-serif text-[16px] leading-8 text-ink/90">{p.text}</p>
+      <div
+        className={
+          twoCol
+            ? "space-y-4 md:grid md:grid-cols-2 md:items-start md:gap-5 md:space-y-0"
+            : "space-y-4"
+        }
+      >
+        <div className="space-y-4 md:sticky md:top-20 md:space-y-5">
+          {hasSermon && (
+            <section className="card border-accent/20 bg-gradient-to-b from-accent-soft/60 to-white">
+              <p className="label">{t.week.word}</p>
+              {sermon.title && (
+                <h2 className="mt-2 font-serif text-xl font-bold">
+                  {sermon.title}
+                </h2>
               )}
-            </div>
-          ))}
-          {sermon.summary && (
-            <div className="mt-4 border-t border-line pt-4 text-[15px] leading-7 whitespace-pre-line">
-              {sermon.summary}
-            </div>
+              {sermon.preacher && (
+                <p className="mt-1 text-sm text-muted">{sermon.preacher}</p>
+              )}
+              {sermon.passages.map((p, i) => (
+                <div key={i} className="mt-4">
+                  <p className="inline-block rounded-full bg-accent px-3 py-1 text-sm font-semibold text-white">
+                    {p.reference}
+                  </p>
+                  {p.text && (
+                    <p className="mt-3 whitespace-pre-line font-serif text-[16px] leading-8 text-ink/90">
+                      {p.text}
+                    </p>
+                  )}
+                </div>
+              ))}
+              {sermon.summary && (
+                <div className="mt-4 border-t border-line pt-4 text-[15px] leading-7 whitespace-pre-line">
+                  {sermon.summary}
+                </div>
+              )}
+            </section>
           )}
-        </section>
-      )}
 
-      {questions.length > 0 && (
-        <section className="card">
-          <p className="label">소그룹 나눔</p>
-          <ol className="mt-3 space-y-3">
-            {questions.map((q, i) => (
-              <li key={i} className="flex gap-3">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
-                  {i + 1}
-                </span>
-                <span className="text-[15px] leading-7 whitespace-pre-line">{q}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+          {questions.length > 0 && (
+            <section className="card">
+              <p className="label">{t.week.sharing}</p>
+              <ol className="mt-3 space-y-3">
+                {questions.map((q, i) => (
+                  <li key={i} className="flex gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
+                      {i + 1}
+                    </span>
+                    <span className="text-[15px] leading-7 whitespace-pre-line">
+                      {q}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </div>
+        <div className="space-y-4 md:space-y-5">
+          {week.worship_order.length > 0 && (
+            <section className="card">
+              <p className="label">{t.week.order}</p>
+              <ol className="mt-3 divide-y divide-line">
+                {week.worship_order.map((w, i) => (
+                  <li key={i} className="flex items-start gap-3 py-2.5">
+                    <span className="w-20 shrink-0 text-sm font-semibold text-accent">
+                      {w.item}
+                    </span>
+                    <span className="flex-1 text-[15px]">{w.detail}</span>
+                    {w.person && (
+                      <span className="shrink-0 text-sm text-muted">
+                        {w.person}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
-      {week.worship_order.length > 0 && (
-        <section className="card">
-          <p className="label">예배 순서</p>
-          <ol className="mt-3 divide-y divide-line">
-            {week.worship_order.map((w, i) => (
-              <li key={i} className="flex items-start gap-3 py-2.5">
-                <span className="w-20 shrink-0 text-sm font-semibold text-accent">{w.item}</span>
-                <span className="flex-1 text-[15px]">{w.detail}</span>
-                {w.person && <span className="shrink-0 text-sm text-muted">{w.person}</span>}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+          {NEWS_CATEGORIES.map((c) => {
+            const items = week.announcements.filter(
+              (a) => a.category === c.value,
+            );
+            if (!items.length) return null;
+            return (
+              <section key={c.value} id={c.value} className="card scroll-mt-20">
+                <p className="label">
+                  {c.icon} {t.cats[c.value]}
+                </p>
+                <AnnouncementList items={items} t={t} />
+              </section>
+            );
+          })}
 
-      {NEWS_CATEGORIES.map((c) => {
-        const items = week.announcements.filter((a) => a.category === c.value);
-        if (!items.length) return null;
-        return (
-          <section key={c.value} id={c.value} className="card scroll-mt-20">
-            <p className="label">
-              {c.icon} {c.label}
-            </p>
-            <AnnouncementList items={items} />
-          </section>
-        );
-      })}
+          {week.prayer_requests.length > 0 && (
+            <section className="card">
+              <p className="label">{t.week.prayer}</p>
+              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-7">
+                {week.prayer_requests.map((p, i) => (
+                  <li key={i}>{p}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-      {week.prayer_requests.length > 0 && (
-        <section className="card">
-          <p className="label">함께 기도해요</p>
-          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-7">
-            {week.prayer_requests.map((p, i) => (
-              <li key={i}>{p}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {week.notes && (
-        <section className="card">
-          <p className="label">그 밖에</p>
-          <p className="mt-2 text-[15px] leading-7 whitespace-pre-line">{week.notes}</p>
-        </section>
-      )}
+          {week.notes && (
+            <section className="card">
+              <p className="label">{t.week.notes}</p>
+              <p className="mt-2 text-[15px] leading-7 whitespace-pre-line">
+                {week.notes}
+              </p>
+            </section>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -106,7 +145,9 @@ export function AnnouncementList({
   items,
   open = false,
   linkDates = true,
+  t = DICTS.ko,
 }: {
+  t?: Dict;
   items: Announcement[];
   open?: boolean;
   linkDates?: boolean;
@@ -127,15 +168,24 @@ export function AnnouncementList({
                   </p>
                 )}
               </div>
-              <span className="mt-1 shrink-0 text-xs text-muted transition group-open:rotate-180">▾</span>
+              <span className="mt-1 shrink-0 text-xs text-muted transition group-open:rotate-180">
+                ▾
+              </span>
             </summary>
             <div className="mt-2 border-l-2 border-gold/60 pl-3">
-              {a.body && <p className="text-[15px] leading-7 whitespace-pre-line text-ink/85">{a.body}</p>}
+              {a.body && (
+                <p className="text-[15px] leading-7 whitespace-pre-line text-ink/85">
+                  {a.body}
+                </p>
+              )}
               {(a.when || a.contact) && (
                 <p className="mt-1.5 flex flex-wrap gap-x-3 text-sm text-muted">
                   {a.when &&
                     (linkDates && a.start_date ? (
-                      <Link href={`/calendar?view=day&date=${a.start_date}`} className="text-accent underline underline-offset-2">
+                      <Link
+                        href={`/calendar?view=day&date=${a.start_date}`}
+                        className="text-accent underline underline-offset-2"
+                      >
                         🗓 {a.when}
                       </Link>
                     ) : (
@@ -145,24 +195,33 @@ export function AnnouncementList({
                 </p>
               )}
               {linkDates && a.start_date && !a.when && (
-                <Link href={`/calendar?view=day&date=${a.start_date}`} className="mt-1.5 inline-block text-sm text-accent underline">
-                  🗓 캘린더에서 보기
+                <Link
+                  href={`/calendar?view=day&date=${a.start_date}`}
+                  className="mt-1.5 inline-block text-sm text-accent underline"
+                >
+                  {t.week.seeCalendar}
                 </Link>
               )}
             </div>
           </details>
-          {(a.tags?.length > 0 || (linkDates && a.start_date) || a.place || a.address) && (
+          {(a.tags?.length > 0 ||
+            (linkDates && a.start_date) ||
+            a.place ||
+            a.address) && (
             <div className="-mt-1 mb-3 flex flex-wrap gap-1">
               {linkDates && a.start_date && (
                 <Link
                   href={`/calendar?view=day&date=${a.start_date}`}
                   className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent hover:bg-accent hover:text-white"
                 >
-                  🗓 {Number(a.start_date.slice(5, 7))}/{Number(a.start_date.slice(8))}
+                  🗓 {Number(a.start_date.slice(5, 7))}/
+                  {Number(a.start_date.slice(8))}
                   {a.time && ` ${a.time}`}
                 </Link>
               )}
-              {(a.place || a.address) && <MapLink place={a.place} address={a.address} />}
+              {(a.place || a.address) && (
+                <MapLink place={a.place} address={a.address} />
+              )}
               {a.tags.map((t) => (
                 <Link
                   key={t}
