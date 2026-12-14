@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BibleRef from "@/components/BibleRef";
 import MapLink from "@/components/MapLink";
 import { NEWS_CATEGORIES, type Announcement, type Week } from "@/lib/types";
 import { formatDate } from "@/lib/format";
@@ -52,9 +53,7 @@ export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang:
               )}
               {sermon.passages.map((p, i) => (
                 <div key={i} className="mt-4">
-                  <p className="inline-block rounded-full bg-accent px-3 py-1 text-sm font-semibold text-white">
-                    {p.reference}
-                  </p>
+                  <BibleRef reference={p.reference} className="inline-block rounded-full bg-accent px-3 py-1 text-sm font-semibold text-white" />
                   {p.text && (
                     <p className="mt-3 whitespace-pre-line font-serif text-[16px] leading-8 text-ink/90">
                       {p.text}
@@ -265,7 +264,7 @@ function PraiseCard({ praise, t, lang }: { praise: NonNullable<Week["praise"]>; 
       {praise.preacher && <p className="mt-1 text-sm text-muted">{praise.preacher}</p>}
       {praise.passages.map((p, i) => (
         <div key={i} className="mt-3">
-          <p className="inline-block rounded-full bg-[#8a6224] px-3 py-1 text-sm font-semibold text-white">{p.reference}</p>
+          <BibleRef reference={p.reference} className="inline-block rounded-full bg-[#8a6224] px-3 py-1 text-sm font-semibold text-white" />
           {p.text && <p className="mt-2 whitespace-pre-line font-serif text-[15px] leading-7 text-ink/90">{p.text}</p>}
         </div>
       ))}
