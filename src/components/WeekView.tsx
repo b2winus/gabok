@@ -184,8 +184,8 @@ export function AnnouncementList({
             </summary>
             <div className="mt-2 border-l-2 border-gold/60 pl-3">
               {a.body && (
-                <p className="text-[15px] leading-7 whitespace-pre-line text-ink/85">
-                  {a.body}
+                <p className="text-[15px] leading-7 whitespace-pre-line break-words text-ink/85">
+                  <Linkified text={a.body} />
                 </p>
               )}
               {(a.when || a.contact) && (
@@ -312,5 +312,23 @@ function DutiesCard({ duties, t }: { duties: Week["duties"]; t: Dict }) {
         ))}
       </div>
     </section>
+  );
+}
+
+/** 글 속 주소를 누를 수 있게 (유튜브는 ▶ 영상 보기) */
+function Linkified({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s<>"']+)/g);
+  return (
+    <>
+      {parts.map((p, i) =>
+        i % 2 ? (
+          <a key={i} href={p} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">
+            {/youtu\.?be/.test(p) ? "▶ 영상 보기" : p}
+          </a>
+        ) : (
+          p
+        ),
+      )}
+    </>
   );
 }
