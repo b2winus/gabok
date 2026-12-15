@@ -67,6 +67,15 @@ body {
 .gabok-sun { animation: gabok-rise 2.4s ease-out both; }
 .gabok-stars circle { animation: gabok-twinkle 4s ease-in-out infinite; }
 .gabok-fade { animation: gabok-fade-up 0.9s ease-out both; }
+/* 하단 탭 아이콘을 누르면 통 튀어 오름 */
+@keyframes gabok-pop {
+  0% { transform: scale(1) translateY(0); }
+  30% { transform: scale(0.8) translateY(2px); }
+  60% { transform: scale(1.18) translateY(-4px) rotate(-6deg); }
+  80% { transform: scale(0.96) translateY(0) rotate(2deg); }
+  100% { transform: scale(1) translateY(0) rotate(0); }
+}
+.gabok-pop { display: inline-block; animation: gabok-pop 0.45s ease-out; }
 @media (prefers-reduced-motion: reduce) {
-  .gabok-sun, .gabok-stars circle, .gabok-fade { animation: none; }
+  .gabok-sun, .gabok-stars circle, .gabok-fade, .gabok-pop { animation: none; }
 }
