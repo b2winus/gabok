@@ -58,7 +58,7 @@ export default function NavLinks({
   variant: "top" | "bottom";
 }) {
   const path = usePathname();
-  // 누른 탭: 페이지가 뜨기 전에 바로 아이콘이 통 튀도록 (n을 바꿔 매번 다시 재생)
+  // 누른 탭: 페이지가 뜨기 전에 바로 아이콘이 움직이도록 (globals.css의 gabok-pop-<아이콘>) (n을 바꿔 매번 다시 재생)
   const [tap, setTap] = useState<{ href: string; n: number } | null>(null);
   const active = (href: string) =>
     // 지난 주보(/weeks)는 첫 화면에서 들어가므로 홈 탭으로 표시
@@ -113,7 +113,7 @@ export default function NavLinks({
               />
               <span
                 key={tap?.href === it.href ? tap.n : 0}
-                className={tap?.href === it.href ? "gabok-pop" : undefined}
+                className={tap?.href === it.href ? `gabok-pop gabok-pop-${it.icon}` : undefined}
               >
                 <Icon name={it.icon} size={26} dim={!active(it.href)} />
               </span>
