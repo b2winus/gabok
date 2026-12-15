@@ -259,3 +259,19 @@ values ('post-images', 'post-images', false, 5242880, array['image/jpeg', 'image
 on conflict (id) do nothing;
 alter table public.events add column if not exists images text[] not null default '{}';
 update storage.buckets set public = false where id = 'post-images';
+
+-- v0.11: 배움터 (성경 개관·배경·신앙 기초 등 교육 글. 임원 이상이 쓰고 회원이 읽고 댓글)
+create table if not exists public.lessons (
+  id uuid primary key default gen_random_uuid(),
+  category text not null default 'bible' check (category in ('bible', 'background', 'faith', 'video', 'etc')),
+  title text not null check (char_length(title) between 1 and 200),
+  summary text not null default '',
+  body text not null default '',
+  refs text not null default '',
+  images text[] not null default '{}',
+  author_id uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz
+);
+create index if not exists lessons_created_idx on public.lessons (category, created_at desc);
+alter table public.lessons enable row level security;

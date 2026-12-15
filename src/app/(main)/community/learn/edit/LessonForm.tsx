@@ -1,0 +1,156 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { LESSON_CATEGORIES, LESSON_ICONS } from "@/lib/learn";
+import { useI18n } from "@/components/I18nProvider";
+import { uploadImages } from "@/lib/upload-client";
+import { deleteLesson, saveLesson, type LessonInput } from "../actions";
+
+/** 배움터 글 쓰기·고치기 (관리 화면이라 한국어만) */
+export default function LessonForm({ initial, id }: { initial: LessonInput; id?: string }) {
+  const router = useRouter();
+  const { t } = useI18n();
+  const [v, setV] = useState(initial);
+  const [error, setError] = useState("");
+  const [uploading, setUploading] = useState("");
+  const [pending, start] = useTransition();
+  const set = (patch: Partial<LessonInput>) => setV((p) => ({ ...p, ...patch }));
+
+  const addPhotos = async (files: FileList | null) => {
+    const list = [...(files ?? [])].filter((f) => f.type.startsWith("image/")).slice(0, 10 - v.images.length);
+    if (!list.length) return;
+    setError("");
+    try {
+      const urls = await uploadImages(list, (i) => setUploading(`사진 올리는 중… (${i + 1}/${list.length})`));
+      setV((p) => ({ ...p, images: [...p.images, ...urls].slice(0, 10) }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "사진을 올리지 못했어요.");
+    } finally {
+      setUploading("");
+    }
+  };
+
+  return (
+    <form
+      className="card space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setError("");
+        start(async () => {
+          const r = await saveLesson(v, id);
+          if (r.error) return setError(r.error);
+          router.push(r.id ? `/community/learn/${r.id}` : "/community/learn");
+        });
+      }}
+    >
+      <div>
+        <p className="label">주제</p>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {LESSON_CATEGORIES.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => set({ category: c })}
+              className={`rounded-full px-3 py-1.5 text-sm ${v.category === c ? "bg-accent text-white" : "bg-paper text-ink/70"}`}
+            >
+              {LESSON_ICONS[c]} {t.learn.cats[c]}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <label className="block">
+        <span className="label">제목</span>
+        <input className="input mt-1" required maxLength={200} value={v.title} onChange={(e) => set({ title: e.target.value })} placeholder="예: 한눈에 보는 창세기" />
+      </label>
+
+      <label className="block">
+        <span className="label">한 줄 소개 (선택)</span>
+        <input className="input mt-1" maxLength={300} value={v.summary} onChange={(e) => set({ summary: e.target.value })} placeholder="목록에서 제목 아래 보이는 한 줄" />
+      </label>
+
+      <label className="block">
+        <span className="label">관련 본문 (선택, 세미콜론으로 구분)</span>
+        <input className="input mt-1" maxLength={500} value={v.refs} onChange={(e) => set({ refs: e.target.value })} placeholder="예: 창 12:1-3; 히 11:8-10" />
+        <span className="mt-1 block text-xs text-muted">누르면 바로 성경 본문이 열려요.</span>
+      </label>
+
+      <label className="block">
+        <span className="label">내용</span>
+        <textarea
+          className="input mt-1 min-h-64"
+          maxLength={20000}
+          value={v.body}
+          onChange={(e) => set({ body: e.target.value })}
+          placeholder={"배경 설명, 요약, 나눔 질문 등\n유튜브·구글 드라이브 링크를 넣으면 그 자리에 바로 보여요."}
+        />
+      </label>
+
+      <div>
+        <p className="label">사진·그림 (선택, 10장까지)</p>
+        <div className="mt-1.5 grid grid-cols-3 gap-2 md:grid-cols-5">
+          {v.images.map((src, i) => (
+            <div key={`${i}-${src}`} className="relative overflow-hidden rounded-xl bg-paper">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt="" className="aspect-square w-full object-cover" />
+              <button
+                type="button"
+                aria-label="사진 빼기"
+                onClick={() => set({ images: v.images.filter((x) => x !== src) })}
+                className="absolute right-1 top-1 rounded-full bg-black/60 px-2 text-sm text-white"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          {v.images.length < 10 && (
+            <label className={`flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-line text-sm text-muted hover:bg-paper ${uploading ? "pointer-events-none opacity-60" : ""}`}>
+              <span className="text-2xl">📷</span>
+              <span>{uploading ? "올리는 중…" : "사진 추가"}</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                className="sr-only"
+                onChange={(e) => {
+                  addPhotos(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          )}
+        </div>
+        {uploading && <p className="mt-1 text-xs text-accent">{uploading}</p>}
+      </div>
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
+
+      <div className="flex items-center gap-2">
+        <button className="btn flex-1" disabled={pending || !!uploading}>
+          {pending ? "저장하는 중…" : id ? "고친 내용 저장" : "배움터에 올리기"}
+        </button>
+        <button type="button" className="btn-ghost" onClick={() => router.back()}>
+          취소
+        </button>
+      </div>
+      {id && (
+        <button
+          type="button"
+          disabled={pending}
+          className="w-full text-center text-sm text-red-600/80 underline underline-offset-4"
+          onClick={() => {
+            if (!confirm("이 글을 지울까요? 댓글도 함께 지워져요.")) return;
+            start(async () => {
+              const r = await deleteLesson(id);
+              if (r.error) return setError(r.error);
+              router.push(`/community/learn?c=${v.category}`);
+            });
+          }}
+        >
+          지우기
+        </button>
+      )}
+    </form>
+  );
+}

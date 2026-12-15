@@ -9,6 +9,8 @@ import FamilyChat from "./FamilyChat";
 import PrayerBoard, { type PrayerView } from "./PrayerBoard";
 import { nanumDict, type Dict } from "@/lib/i18n";
 import { I18nProvider } from "@/components/I18nProvider";
+import LessonList, { LESSON_ROW } from "./learn/LessonList";
+import type { Lesson } from "@/lib/learn";
 
 type Person = Pick<Profile, "id" | "name" | "nickname" | "phone" | "grade" | "role" | "family_id">;
 
@@ -86,7 +88,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
     ...(prayerFamilies.length ? [`and(scope.eq.family,family_id.in.(${prayerFamilies.map((f) => f.id).join(",")}))`] : []),
   ].join(",");
 
-  const [postsRes, chatRes, prayersRes] = await Promise.all([
+  const [postsRes, chatRes, prayersRes, lessonsRes] = await Promise.all([
     sel
       ? admin.from("family_posts").select("*").eq("family_id", sel.id).order("created_at", { ascending: false }).limit(200)
       : Promise.resolve({ data: [] }),
@@ -94,7 +96,10 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
       ? admin.from("family_messages").select("*").eq("family_id", sel!.id).order("created_at", { ascending: false }).limit(100)
       : Promise.resolve({ data: [] }),
     admin.from("prayers").select("*").or(prayerOr).order("created_at", { ascending: false }).limit(100),
+    // 배움터 최근 글 (표가 아직 없으면 비어 있음)
+    admin.from("lessons").select(LESSON_ROW).order("created_at", { ascending: false }).limit(3),
   ]);
+  const lessons = (lessonsRes.data ?? []) as Pick<Lesson, "id" | "category" | "title" | "summary" | "images" | "created_at">[];
   const posts: PostView[] = ((postsRes.data ?? []) as FamilyPost[]).map((p) => ({ ...p, author: nameOf(p.author_id) }));
   const chat = ((chatRes.data ?? []) as FamilyMessage[]).reverse();
   const prayers: PrayerView[] = ((prayersRes.data ?? []) as Prayer[]).map((p) => ({ ...p, author: nameOf(p.author_id), recipient: nameOf(p.recipient_id) }));
@@ -116,6 +121,32 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
     <I18nProvider lang={lang} nanum={nanum}>
     <div className="space-y-5">
       <h1 className="px-1 pt-2 font-serif text-2xl font-bold">{c.title}</h1>
+
+      {/* 배움터: 성경·신앙 교육 글 */}
+      <section className="card relative overflow-hidden">
+        <span aria-hidden className="pointer-events-none absolute -right-4 -top-6 text-7xl opacity-10">📖</span>
+        <div className="flex items-end justify-between gap-2">
+          <div>
+            <p className="label">{t.learn.sub}</p>
+            <h2 className="mt-1 font-serif text-xl font-bold">{t.learn.title}</h2>
+          </div>
+          {isOfficer && (
+            <Link href="/community/learn/edit" className="shrink-0 text-sm text-accent">
+              {t.learn.write}
+            </Link>
+          )}
+        </div>
+        {lessons.length ? (
+          <div className="mt-1">
+            <LessonList rows={lessons} t={t} lang={lang} />
+          </div>
+        ) : (
+          <p className="mt-3 text-sm text-muted">{t.learn.empty}</p>
+        )}
+        <Link href="/community/learn" className="btn-ghost mt-2 w-full">
+          {t.learn.more} →
+        </Link>
+      </section>
 
       {visible.length > 1 && (
         <div className="flex flex-wrap items-center gap-1.5 px-1">
