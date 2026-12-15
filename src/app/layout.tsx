@@ -32,6 +32,8 @@ export const viewport: Viewport = {
   themeColor: "#1f5a4e",
   width: "device-width",
   initialScale: 1,
+  // 홈 화면 웹앱(아이폰)에서 화면 둥근 모서리·홈 막대 높이(safe-area)를 알 수 있게
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

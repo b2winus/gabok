@@ -33,6 +33,9 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   word-break: keep-all;
+  /* 가로로 돌렸을 때 노치·둥근 모서리에 내용이 가리지 않게 */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 .card {
