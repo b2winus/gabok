@@ -23,7 +23,15 @@ async function PastWeeks({ exclude, t, lang }: { exclude: string[]; t: Dict; lan
     .limit(6);
   if (exclude.length) q = q.not("id", "in", `(${exclude.join(",")})`);
   const { data } = await q;
-  if (!data?.length) return null;
+  // 지난 주보가 아직 없어도 전체 목록으로 가는 길은 늘 보이게
+  if (!data?.length)
+    return (
+      <div className="mt-8 text-center">
+        <Link href="/weeks" className="btn-ghost">
+          {t.week.past}
+        </Link>
+      </div>
+    );
   return (
     <section className="mt-8">
       <div className="mb-2 flex items-baseline justify-between px-1">
