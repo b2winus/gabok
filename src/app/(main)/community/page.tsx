@@ -99,7 +99,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
     // 배움터 최근 글 (표가 아직 없으면 비어 있음)
     admin.from("lessons").select(LESSON_ROW).order("created_at", { ascending: false }).limit(3),
   ]);
-  const lessons = (lessonsRes.data ?? []) as Pick<Lesson, "id" | "category" | "title" | "summary" | "images" | "created_at">[];
+  const lessons = (lessonsRes.data ?? []) as Pick<Lesson, "id" | "category" | "title" | "summary" | "images" | "files" | "created_at">[];
   const posts: PostView[] = ((postsRes.data ?? []) as FamilyPost[]).map((p) => ({ ...p, author: nameOf(p.author_id) }));
   const chat = ((chatRes.data ?? []) as FamilyMessage[]).reverse();
   const prayers: PrayerView[] = ((prayersRes.data ?? []) as Prayer[]).map((p) => ({ ...p, author: nameOf(p.author_id), recipient: nameOf(p.recipient_id) }));

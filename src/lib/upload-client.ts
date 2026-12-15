@@ -66,3 +66,27 @@ export async function uploadImages(files: File[], onProgress?: (i: number) => vo
   }
   return urls;
 }
+
+/** 배움터 PDF 올리기 → 앱 주소·이름·크기 목록 */
+export async function uploadPdfs(
+  files: File[],
+  onProgress?: (i: number) => void,
+): Promise<{ url: string; name: string; size: number }[]> {
+  const supabase = createClient();
+  const out: { url: string; name: string; size: number }[] = [];
+  for (const [i, f] of files.entries()) {
+    onProgress?.(i);
+    const name = /\.pdf$/i.test(f.name) ? f.name : `${f.name || "자료"}.pdf`;
+    const res = await fetch("/api/file-upload-url", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name, size: f.size }),
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error);
+    const { error } = await supabase.storage.from("lesson-files").uploadToSignedUrl(j.path, j.token, f, { contentType: "application/pdf" });
+    if (error) throw new Error(error.message.includes("size") ? "50MB보다 큰 파일은 올릴 수 없어요." : error.message);
+    out.push({ url: j.url, name, size: f.size });
+  }
+  return out;
+}

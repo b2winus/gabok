@@ -3,8 +3,8 @@ import { LESSON_ICONS, type Lesson } from "@/lib/learn";
 import type { Dict, Lang } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 
-type Row = Pick<Lesson, "id" | "category" | "title" | "summary" | "images" | "created_at">;
-export const LESSON_ROW = "id, category, title, summary, images, created_at";
+type Row = Pick<Lesson, "id" | "category" | "title" | "summary" | "images" | "files" | "created_at">;
+export const LESSON_ROW = "id, category, title, summary, images, files, created_at";
 
 /** 배움터 글 목록 (배움터 화면과 공동체 화면에서 같이 씀) */
 export default function LessonList({ rows, t, lang, counts = {} }: { rows: Row[]; t: Dict; lang: Lang; counts?: Record<string, number> }) {
@@ -20,6 +20,7 @@ export default function LessonList({ rows, t, lang, counts = {} }: { rows: Row[]
               </p>
               <p className="font-semibold leading-snug">
                 {l.title}
+                {l.files?.length > 0 && <span className="ml-1 text-xs font-normal text-muted">📄</span>}
                 {l.images?.length > 0 && <span className="ml-1 text-xs font-normal text-muted">📷</span>}
                 {counts[l.id] > 0 && <span className="ml-1 text-xs font-normal text-muted">💬 {counts[l.id]}</span>}
               </p>

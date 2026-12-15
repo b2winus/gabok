@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { atLeast } from "@/lib/types";
-import { isLessonCategory, lessonTarget, splitRefs } from "@/lib/learn";
+import { cleanFiles, isLessonCategory, lessonTarget, splitRefs, type LessonFile } from "@/lib/learn";
 
 export type LessonInput = {
   category: string;
@@ -13,6 +13,7 @@ export type LessonInput = {
   body: string;
   refs: string;
   images: string[];
+  files: LessonFile[];
 };
 
 /** 배움터 글은 임원·부장·교역자·관리자만 */
@@ -34,12 +35,13 @@ export async function saveLesson(input: LessonInput, id?: string): Promise<{ err
     body: input.body.trim().slice(0, 20000),
     refs: splitRefs(input.refs).join("; ").slice(0, 500),
     images: (input.images ?? []).filter((u) => typeof u === "string" && /^\/api\/img\/\d{4}-\d{2}\/[0-9a-f-]{36}\.(jpg|png|webp|gif)$/.test(u)).slice(0, 10),
+    files: cleanFiles(input.files),
   };
   const admin = createAdminClient();
   const res = id
     ? await admin.from("lessons").update({ ...row, updated_at: new Date().toISOString() }).eq("id", id).select("id").maybeSingle()
     : await admin.from("lessons").insert({ ...row, author_id: s.userId }).select("id").maybeSingle();
-  if (res.error) return { error: res.error.message.includes("lessons") ? "배움터 표가 아직 없어요. 관리자에게 알려 주세요." : res.error.message };
+  if (res.error) return { error: res.error.message.includes("files") ? "PDF 첨부 칸이 아직 없어요. 관리자에게 알려 주세요." : res.error.message.includes("lessons") ? "배움터 표가 아직 없어요. 관리자에게 알려 주세요." : res.error.message };
   revalidatePath("/community");
   return { id: res.data?.id ?? id };
 }

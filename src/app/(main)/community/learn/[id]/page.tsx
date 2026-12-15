@@ -10,6 +10,7 @@ import RichText from "@/components/Embeds";
 import ImageGallery from "@/components/ImageGallery";
 import BibleRef from "@/components/BibleRef";
 import Comments from "@/components/Comments";
+import PdfFiles from "@/components/PdfFiles";
 import { formatDate } from "@/lib/format";
 
 export default async function LessonPage({ params }: PageProps<"/community/learn/[id]">) {
@@ -48,6 +49,11 @@ export default async function LessonPage({ params }: PageProps<"/community/learn
             {refs.map((r) => (
               <BibleRef key={r} reference={r} className="rounded-full bg-accent-soft px-2.5 py-1 text-sm font-medium text-accent" />
             ))}
+          </div>
+        )}
+        {l.files?.length > 0 && (
+          <div className="mt-5">
+            <PdfFiles files={l.files} />
           </div>
         )}
         {l.images?.length > 0 && (

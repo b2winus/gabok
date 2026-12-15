@@ -33,6 +33,7 @@ export default async function LessonEditPage({ searchParams }: PageProps<"/commu
           body: l?.body ?? "",
           refs: l?.refs ?? "",
           images: l?.images ?? [],
+          files: l?.files ?? [],
         }}
       />
     </div>
