@@ -1,14 +1,15 @@
-// 화면 언어: 한국어 · English · 中文
+// 화면 언어: 한국어 · English · 中文 · বাংলা
 // 주보·광고 같은 올린 내용은 원문 그대로 보여주고, 메뉴와 안내 문구만 바뀌어요.
 
 export const LANGS = [
   { value: "ko", label: "한국어", short: "한" },
   { value: "en", label: "English", short: "EN" },
   { value: "zh", label: "中文", short: "中" },
+  { value: "bn", label: "বাংলা", short: "বা" },
 ] as const;
 export type Lang = (typeof LANGS)[number]["value"];
-export const isLang = (v: unknown): v is Lang => v === "ko" || v === "en" || v === "zh";
-export const LOCALE: Record<Lang, string> = { ko: "ko-KR", en: "en-US", zh: "zh-CN" };
+export const isLang = (v: unknown): v is Lang => v === "ko" || v === "en" || v === "zh" || v === "bn";
+export const LOCALE: Record<Lang, string> = { ko: "ko-KR", en: "en-US", zh: "zh-CN", bn: "bn-BD" };
 
 type Seg = [text: string, highlight?: boolean];
 
@@ -20,6 +21,14 @@ const ko = {
   tagline: "이번 주 예배와 말씀, 소식",
   nav: { home: "이번 주", news: "소식", calendar: "캘린더", weeks: "주보", community: "공동체", walked: "지나가신 자리", admin: "관리", me: "내 정보" },
   lang: { title: "언어" },
+  bible: {
+    close: "닫기",
+    loading: "본문을 불러오는 중…",
+    notFound: "이 번역본에서 구절을 찾지 못했어요.",
+    failed: "본문을 불러오지 못했어요. 잠시 후 다시 해 주세요.",
+    loginNeeded: "이 번역본은 로그인한 회원만 볼 수 있어요.",
+    openSite: "대한성서공회에서 보기",
+  },
   // 시작 페이지
   welcome: {
     login: "로그인",
@@ -230,6 +239,14 @@ const en: Dict = {
   tagline: "This week's worship, Word and news",
   nav: { home: "This week", news: "News", calendar: "Calendar", weeks: "Bulletins", community: "Community", walked: "Walked Before", admin: "Admin", me: "Me" },
   lang: { title: "Language" },
+  bible: {
+    close: "Close",
+    loading: "Loading passage…",
+    notFound: "This passage wasn't found in this version.",
+    failed: "Couldn't load the passage. Please try again shortly.",
+    loginNeeded: "This version is for logged-in members only.",
+    openSite: "View on Korean Bible Society",
+  },
   welcome: {
     login: "Log in",
     enter: "Enter",
@@ -435,6 +452,14 @@ const zh: Dict = {
   tagline: "本周的敬拜、话语与消息",
   nav: { home: "本周", news: "消息", calendar: "日历", weeks: "周报", community: "团契", walked: "祂走过之处", admin: "管理", me: "我的" },
   lang: { title: "语言" },
+  bible: {
+    close: "关闭",
+    loading: "正在载入经文…",
+    notFound: "此译本中找不到这段经文。",
+    failed: "无法载入经文，请稍后再试。",
+    loginNeeded: "此译本仅限登录的会员查看。",
+    openSite: "在韩国圣经公会查看",
+  },
   welcome: {
     login: "登录",
     enter: "进入",
@@ -632,7 +657,220 @@ const zh: Dict = {
   },
 };
 
-export const DICTS: Record<Lang, Dict> = { ko, en, zh };
+const bn: Dict = {
+  appName: "গাবোক ইয়ুথ",
+  church: "বোসং চার্চ",
+  churchAddress: "68-12 জাংমুন-রো, ইয়ংসান-গু, সিউল",
+  youthDept: "বোসং চার্চ যুব বিভাগ",
+  tagline: "এই সপ্তাহের আরাধনা, বাক্য ও খবর",
+  nav: { home: "এই সপ্তাহ", news: "খবর", calendar: "ক্যালেন্ডার", weeks: "বুলেটিন", community: "সহভাগিতা", walked: "Walked Before", admin: "পরিচালনা", me: "আমার তথ্য" },
+  lang: { title: "ভাষা" },
+  bible: {
+    close: "বন্ধ করুন",
+    loading: "পদ লোড হচ্ছে…",
+    notFound: "এই অনুবাদে পদটি পাওয়া যায়নি।",
+    failed: "পদ লোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।",
+    loginNeeded: "এই অনুবাদটি শুধু লগইন করা সদস্যরা দেখতে পারেন।",
+    openSite: "কোরিয়ান বাইবেল সোসাইটিতে দেখুন",
+  },
+  welcome: {
+    login: "লগইন",
+    enter: "প্রবেশ করুন",
+    start: "শুরু করুন",
+    seeThisWeek: "এই সপ্তাহের আরাধনা দেখুন",
+    readWord: "বাক্য পড়ুন",
+    heroLines: [[["যাও", true], [","]], [["আশীর্বাদ", true], [" হও"]]],
+    reference: "আদিপুস্তক 12:1–3",
+    intro: ["গাবোকে স্বাগতম — বোসং চার্চের যুবক-যুবতীরা,", "যারা ঈশ্বরের আহ্বানে পথ চলে এবং পাওয়া আশীর্বাদ অন্যদের কাছে পৌঁছে দেয়।"],
+    originLabel: "“গাবোক” নামের উৎস",
+    originTitle: [["“"], ["গা", true], ["-রা” (যাও) + “"], ["বোক", true], ["” (আশীর্বাদ)"]],
+    originBody:
+      "ঈশ্বর অব্রামকে চেনা জায়গা ছেড়ে যেতে ডাকলেন, আর তাঁর মাধ্যমে পৃথিবীর সব গোষ্ঠী আশীর্বাদ পেল। কোরিয়ান ভাষায় গা-রা মানে “যাও” আর বোক মানে “আশীর্বাদ” — গাবোক সেই আহ্বানের উপর দাঁড়ানো এক সমাজ।",
+    version: "ইন্ডিয়ান রিভাইজড ভার্সন (IRV)",
+    stepsLabel: "তিনটি পদক্ষেপ",
+    stepsTitle: "আমাদের চলার পথ",
+    steps: [
+      { word: "যাও", ref: "আদি 12:1", title: "আহ্বান মেনে আমরা বেরিয়ে পড়ি", body: "চেনা জায়গা ছেড়ে ঈশ্বর যে দেশ দেখাবেন সেই দিকে। আমাদের পথচলা শুরু হয় তাঁর আহ্বান থেকে।" },
+      { word: "আমি তোমাকে আশীর্বাদ করব", ref: "আদি 12:2", title: "ঈশ্বরই প্রথমে আশীর্বাদ করেন", body: "যারা পথে বের হয়, ঈশ্বর তাদের প্রথমে প্রতিজ্ঞা ও আশীর্বাদ দেন। সেই অনুগ্রহে আমরা একসাথে বেড়ে উঠি।" },
+      { word: "আশীর্বাদ হও", ref: "আদি 12:2-3", title: "পাওয়া আশীর্বাদ আমরা ছড়িয়ে দিই", body: "আশীর্বাদ থেমে থাকে না, বয়ে যায়। আমরা প্রতিবেশী ও পৃথিবীর সব গোষ্ঠীর কাছে আশীর্বাদের পথ হতে চাই।" },
+    ],
+    closing: "এই সপ্তাহের আরাধনা, বাক্য ও খবর একসাথে ভাগ করে নিন",
+    everySunday: "প্রতি রবিবার",
+  },
+  verses: [
+    "সদাপ্রভু অব্রামকে বললেন, \"তুমি নিজের দেশ, আত্মীয় ও বাবার বাড়ি ছেড়ে দিয়ে, আমি যে দেশ তোমাকে দেখাই, সেই দেশে চল।",
+    "আমি তোমার থেকে এক মহাজাতি সৃষ্টি করব এবং তোমাকে আশীর্বাদ করে তোমার নাম মহৎ করব, তাতে তুমি আশীর্বাদের আকর হবে।",
+    "যারা তোমাকে আশীর্বাদ করবে, তাদেরকে আমি আশীর্বাদ করব, যে কেউ তোমাকে অভিশাপ দেবে, তাকে আমি অভিশাপ দেব এবং তোমাতে পৃথিবীর যাবতীয় গোষ্ঠী আশীর্বাদ পাবে।\"",
+  ],
+  keyVerse: "“তুমি আশীর্বাদের আকর হবে”",
+  keyVerseRef: "আদি 12:2",
+  storyLink: "যাও, আশীর্বাদ হও — গাবোকের গল্প",
+  greeting: { hello: (n: string) => (n ? `স্বাগতম, ${n}` : "স্বাগতম"), story: "আদিপুস্তক 12:1–3 · আমাদের গল্প →" },
+  auth: {
+    login: "লগইন",
+    signup: "সাইন আপ",
+    email: "ইমেইল",
+    password: "পাসওয়ার্ড (৬ অক্ষর বা বেশি)",
+    submitLogin: "লগইন",
+    submitSignup: "সাইন আপ করুন",
+    wait: "একটু অপেক্ষা করুন…",
+    needApproval: "সাইন আপের পরে একজন নেতা আপনার অ্যাকাউন্ট অনুমোদন করবেন।",
+    checkMail: "সাইন আপ শেষ করতে আপনার ইমেইলের লিংকে ক্লিক করুন।",
+    errors: {
+      "Invalid login credentials": "ইমেইল বা পাসওয়ার্ড ভুল।",
+      "Email not confirmed": "আগে আপনার ইমেইলের লিংকে ক্লিক করুন।",
+      "User already registered": "এই ইমেইল আগেই নিবন্ধিত। লগইন করুন।",
+    },
+  },
+  profile: {
+    name: "নাম",
+    nickname: "ডাকনাম (ঐচ্ছিক)",
+    phone: "ফোন 010-0000-0000",
+    birthdate: "জন্মতারিখ",
+    gender: "লিঙ্গ",
+    baptism: "বাপ্তিস্ম",
+    need: {
+      name: "আপনার নাম লিখুন।",
+      phone: "ফোন নম্বরটি দেখে নিন।",
+      birthdate: "জন্মতারিখ বেছে নিন।",
+      gender: "লিঙ্গ বেছে নিন।",
+      baptism: "বাপ্তিস্মের অবস্থা বেছে নিন।",
+    },
+    save: "সংরক্ষণ",
+    saved: "সংরক্ষিত হয়েছে।",
+    saveFailed: "সংরক্ষণ করা যায়নি: ",
+  },
+  genders: { male: "পুরুষ", female: "মহিলা" },
+  baptisms: { baptized: "বাপ্তিস্মপ্রাপ্ত", confirmed: "কনফার্মড", infant: "শিশু বাপ্তিস্ম", catechumen: "শিক্ষার্থী (ক্যাটেকিউমেন)", none: "এখনও না" },
+  grades: { admin: "অ্যাডমিন", pastor: "পালক", director: "পরিচালক", officer: "কর্মকর্তা", leader: "নেতা", youth: "যুবক-যুবতী", member: "সদস্য", newcomer: "নতুন সদস্য" },
+  pending: {
+    welcome: (n: string) => `স্বাগতম${n ? `, ${n}` : ""}!`,
+    body: ["একজন নেতা অনুমোদন করলে আপনি এই সপ্তাহের আরাধনা ও খবর দেখতে পাবেন।", "অনুমোদনের পরে এই পাতাটি রিফ্রেশ করুন।"],
+    other: "অন্য অ্যাকাউন্টে লগইন করুন",
+  },
+  week: {
+    noDate: "তারিখ পরে জানানো হবে",
+    defaultTitle: "গাবোক যুব আরাধনা",
+    empty: "এখনও কোনো বুলেটিন দেওয়া হয়নি।",
+    emptySub: "এই সপ্তাহের আরাধনা ও খবর শীঘ্রই এখানে আসবে।",
+    past: "আগের বুলেটিন দেখুন",
+    word: "আজকের বাক্য",
+    sharing: "ছোট দলের আলোচনা",
+    order: "আরাধনার ক্রম",
+    prayer: "আসুন একসাথে প্রার্থনা করি",
+    notes: "অন্যান্য",
+    seeCalendar: "🗓 ক্যালেন্ডারে দেখুন",
+    back: "← তালিকা",
+    pastTitle: "আগের বুলেটিন",
+    none: "এখনও কিছু নেই।",
+  },
+  cats: { youth: "গাবোক ইয়ুথ", church: "বোসং চার্চ", migrant: "অভিবাসী পরিচর্যা", goel: "গোয়েল ব্যাংক" },
+  news: {
+    placeholder: "খবর বা স্থান খুঁজুন",
+    search: "খুঁজুন",
+    all: "সব",
+    results: (n: number) => `${n}টি ফলাফল`,
+    clear: "মুছুন",
+    notFound: "মিলে যাওয়া কোনো খবর নেই।",
+    noRecent: "সাম্প্রতিক কোনো খবর নেই।",
+    write: "নতুন পোস্ট",
+    posted: "এখানে পোস্ট করা",
+  },
+  cal: {
+    weekdays: ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"],
+    views: { month: "মাস", week: "সপ্তাহ", day: "দিন" },
+    today: "আজ",
+    agenda: "এই মাস",
+    period: "সময়কাল",
+    allDay: "সারাদিন",
+    noEvents: "কোনো অনুষ্ঠান নেই",
+    noEventsDay: "এই দিনে কোনো অনুষ্ঠান নেই।",
+    worship: "✝ আরাধনা",
+    add: "অনুষ্ঠান যোগ করুন",
+    birthday: (n: string) => `${n}-এর জন্মদিন`,
+    edit: "সম্পাদনা",
+  },
+  map: {
+    ask: "কোন ম্যাপ অ্যাপ খুলব?",
+    remember: "সবসময় এই অ্যাপে খুলুন",
+    copy: "ঠিকানা কপি করুন",
+    copied: "ঠিকানা কপি হয়েছে",
+    reset: "আবার ম্যাপ অ্যাপ বেছে নিন",
+    resetDone: "ম্যাপ অ্যাপের পছন্দ মুছে ফেলা হয়েছে",
+    close: "বন্ধ করুন",
+    apps: { naver: "Naver Map", kakao: "Kakao Map", tmap: "TMAP", google: "Google Maps", apple: "Apple Maps" },
+  },
+  me: { title: "আমার তথ্য", directions: "পথনির্দেশ", logout: "লগআউট", grade: "ভূমিকা" },
+  service: {
+    sunday: "রবিবারের আরাধনা",
+    sundayNote: "সকাল ১১টা · প্রধান আরাধনা (যুবক-যুবতী ও বড়রা একসাথে)",
+    gathering: "গাবোক যুব সভা",
+    gatheringNote: "দুপুর ১:২০",
+    praise: "যুব প্রশংসা আরাধনা",
+    praiseNote: "দুপুর ১:২০ · বিকেলের আরাধনা (যুবক-যুবতী ও বড়রা একসাথে)",
+    all: "সব",
+    bulletin: "বুলেটিন দেখুন",
+    short: { sunday: "আরাধনা", gathering: "সভা", praise: "প্রশংসা", afternoon: "বিকেল" },
+    afternoon: "বিকেলের আরাধনা",
+    duties: "সেবাকাজ",
+    thisWeek: "এই সপ্তাহ",
+    nextWeek: "আগামী সপ্তাহ",
+    noBulletin: "এখনও বুলেটিন নেই",
+  },
+  community: {
+    title: "সহভাগিতা",
+    myFamily: "আমার পরিবার দল",
+    noFamily: "আপনাকে এখনও কোনো পরিবার দলে রাখা না হলে কর্মকর্তাদের সাথে যোগাযোগ করুন।",
+    leader: "নেতা",
+    members: (n: number) => `${n} জন সদস্য`,
+    myFamilies: "আমি যে দলগুলো পরিচালনা করি",
+    noMembers: "এখনও কোনো সদস্য নেই।",
+    call: "কল",
+    text: "মেসেজ",
+    notices: "কর্মকর্তাদের ঘোষণা",
+    newNotice: "ঘোষণা লিখুন",
+    titlePh: "শিরোনাম",
+    bodyPh: "বার্তা",
+    post: "পোস্ট করুন",
+    pin: "উপরে পিন করুন",
+    remove: "মুছুন",
+    confirmRemove: "এই ঘোষণাটি মুছবেন?",
+    noNotices: "এখনও কর্মকর্তাদের কোনো ঘোষণা নেই।",
+    officers: "কর্মকর্তাদের যোগাযোগ",
+    familyContacts: "দলের যোগাযোগ",
+    meetings: "পরিবার দলের সভা",
+    newMeeting: "সভার পোস্ট দিন",
+    noMeetings: "এখনও পরিবার দলের সভার কোনো পোস্ট নেই।",
+    leadersOnly: "নেতা, কর্মকর্তা ও অ্যাডমিনরা সভার পোস্ট দেন ও সম্পাদনা করেন।",
+    familyNotices: "দলের ঘোষণা",
+    newFamilyNotice: "দলের ঘোষণা লিখুন",
+    noFamilyNotices: "এখনও দলের কোনো ঘোষণা নেই।",
+    prayer: "প্রার্থনার বিষয়",
+    newPrayer: "প্রার্থনার বিষয় জানান",
+    noPrayers: "এখনও প্রার্থনার কোনো বিষয় নেই।",
+    prayerPh: "আমরা কী নিয়ে প্রার্থনা করতে পারি?",
+    scope: { person: "একজনকে", family: "আমার দল", all: "পুরো গাবোক" },
+    toWhom: "কারা দেখবে?",
+    toPerson: (n: string) => `শুধু ${n}`,
+    fromPerson: (n: string) => `${n} আপনাকে পাঠিয়েছেন`,
+    noFamilyForPrayer: "কোনো দলে রাখা হলে আপনি দলের সাথে ভাগ করতে পারবেন।",
+    placePh: "স্থান",
+    onlyFamily: "শুধু আপনার পরিবার দল এটি দেখতে পারে",
+    edit: "সম্পাদনা",
+    save: "সংরক্ষণ",
+    cancel: "বাতিল",
+    confirmDelete: "এই পোস্টটি মুছবেন?",
+    pickFamily: "দল দেখুন",
+    chat: "পরিবার দলের চ্যাট",
+    chatPrivate: "শুধু সদস্য ও নেতা এটি দেখতে পারেন",
+    chatPh: "বার্তা",
+    send: "পাঠান",
+    noChat: "আপনার পরিবার দলকে হ্যালো বলুন।",
+    older: "আগের বার্তা দেখুন",
+  },
+};
+
+export const DICTS: Record<Lang, Dict> = { ko, en, zh, bn };
 
 /** 쿠키가 없으면 브라우저 언어로 */
 export function pickLang(cookie: string | undefined, acceptLanguage: string | null): Lang {
@@ -641,6 +879,7 @@ export function pickLang(cookie: string | undefined, acceptLanguage: string | nu
   const first = al.split(",")[0]?.trim() ?? "";
   if (first.startsWith("zh")) return "zh";
   if (first.startsWith("en")) return "en";
+  if (first.startsWith("bn")) return "bn";
   return "ko";
 }
 
@@ -649,6 +888,7 @@ const NANUM_RULES: Record<Lang, [RegExp, string][]> = {
   ko: [[/가족모임/g, "나눔터 모임"], [/가족원/g, "나눔터 식구"], [/가족/g, "나눔터"], [/가복청년 전체/g, "전체"]],
   en: [[/family group/g, "Nanum group"], [/Family group/g, "Nanum group"], [/families/g, "Nanum groups"], [/Families/g, "Nanum groups"], [/family/g, "Nanum group"], [/Family/g, "Nanum group"]],
   zh: [[/家庭/g, "分享小组"]],
+  bn: [[/পরিবার দল/g, "নানুম দল"], [/পরিবার/g, "নানুম দল"]],
 };
 
 function relabel<T>(v: T, rules: [RegExp, string][]): T {

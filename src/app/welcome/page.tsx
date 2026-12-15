@@ -24,7 +24,7 @@ export default async function WelcomePage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { t, lang } = await getT();
+  const { t } = await getT();
   const w = t.welcome;
   const cta = user ? { href: "/", label: w.seeThisWeek } : { href: "/login", label: w.start };
 
@@ -110,7 +110,7 @@ export default async function WelcomePage() {
             className="pointer-events-none absolute -bottom-24 left-1/2 h-48 w-[36rem] -translate-x-1/2 rounded-full bg-[#f6d89a]/15 blur-3xl"
           />
           <p className="text-center text-[11px] font-semibold tracking-[0.3em] text-[#f3d9a4]">
-            <BibleRef reference={w.reference} version={lang === "en" ? "CEV" : "HAN"} className="underline-offset-4 hover:underline" />
+            <BibleRef reference={w.reference} className="underline-offset-4 hover:underline" />
           </p>
           <p aria-hidden className="mt-3 text-center text-[#f3d9a4]/60">
             ✦

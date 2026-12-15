@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Nanum_Myeongjo } from "next/font/google";
+import { Nanum_Myeongjo, Noto_Sans_Bengali, Noto_Serif_Bengali } from "next/font/google";
 import "./globals.css";
 import { getLang } from "@/lib/i18n-server";
 import { I18nProvider } from "@/components/I18nProvider";
@@ -11,6 +11,10 @@ const myeongjo = Nanum_Myeongjo({
   display: "swap",
   variable: "--font-myeongjo",
 });
+
+// 벵골어 글꼴: 벵골어 글자가 있을 때만 내려받음 (unicode-range)
+const bnSans = Noto_Sans_Bengali({ subsets: ["bengali"], weight: ["400", "600", "700"], preload: false, display: "swap", variable: "--font-bn-sans" });
+const bnSerif = Noto_Serif_Bengali({ subsets: ["bengali"], weight: ["400", "700"], preload: false, display: "swap", variable: "--font-bn-serif" });
 
 export const metadata: Metadata = {
   title: "가복청년",
@@ -33,7 +37,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const lang = await getLang();
   return (
-    <html lang={lang} className={`h-full antialiased ${myeongjo.variable}`}>
+    <html lang={lang} className={`h-full antialiased ${myeongjo.variable} ${bnSans.variable} ${bnSerif.variable}`}>
       <body className="min-h-full">
         <I18nProvider lang={lang}>{children}</I18nProvider>
       </body>
