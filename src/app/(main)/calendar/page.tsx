@@ -7,6 +7,7 @@ import { DayDetail, MonthGrid, WeekList } from "@/components/Calendar";
 import { getT } from "@/lib/i18n-server";
 import { requireGrade } from "@/lib/auth";
 import { LOCALE, type Lang } from "@/lib/i18n";
+import { commentCounts, commentsFor } from "./comment-actions";
 
 type View = "month" | "week" | "day";
 
@@ -60,6 +61,13 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
     ...birthdaysIn((people ?? []) as { id: string; name: string; birthdate: string | null }[], from, to),
   ]);
 
+  // 댓글: 생일·행사·공지 (정기 예배 제외)
+  const talkKeys = (view === "day" ? eventsOn(events, date) : events).filter((e) => e.category !== "worship").map((e) => e.key);
+  const [comments, counts] = await Promise.all([
+    view === "day" ? commentsFor(talkKeys) : Promise.resolve(undefined),
+    view === "day" ? Promise.resolve({}) : commentCounts(talkKeys),
+  ]);
+
   const prev = view === "month" ? addMonths(date, -1) : addDays(date, view === "week" ? -7 : -1);
   const next = view === "month" ? addMonths(date, 1) : addDays(date, view === "week" ? 7 : 1);
   const href = (v: View, d: string) => `/calendar?view=${v}&date=${d}`;
@@ -101,9 +109,17 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
         <Link href={href(view, next)} className="relative rounded-lg px-3 py-1 text-xl text-muted hover:bg-white">›<PendingMark /></Link>
       </div>
 
-      {view === "month" && <MonthGrid from={from} to={to} month={date.slice(0, 7)} today={today} events={events} t={t} />}
-      {view === "week" && <WeekList from={from} today={today} events={events} t={t} />}
-      {view === "day" && <DayDetail day={date} events={eventsOn(events, date)} t={t} canEdit={canEdit} />}
+      {view === "month" && <MonthGrid from={from} to={to} month={date.slice(0, 7)} today={today} events={events} t={t} counts={counts} />}
+      {view === "week" && <WeekList from={from} today={today} events={events} t={t} counts={counts} />}
+      {view === "day" && <DayDetail
+          day={date}
+          events={eventsOn(events, date)}
+          t={t}
+          canEdit={canEdit}
+          comments={comments}
+          me={profile.id}
+          isAdmin={atLeast(profile, "admin")}
+        />}
     </div>
   );
 }

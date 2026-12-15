@@ -4,6 +4,11 @@ import { NEWS_CATEGORIES } from "@/lib/types";
 import { addDays, eventsOn, weekday, type CalEvent } from "@/lib/calendar";
 import type { Dict } from "@/lib/i18n";
 import PendingMark from "@/components/PendingMark";
+import Comments from "@/components/Comments";
+import type { Comment } from "@/app/(main)/calendar/comment-actions";
+
+/** 댓글 수 표시 */
+const Talk = ({ n }: { n?: number }) => (n ? <span className="ml-1.5 shrink-0 text-xs text-muted">💬{n}</span> : null);
 
 
 const color: Record<CalEvent["category"], string> = {
@@ -30,7 +35,9 @@ const noteOf = (e: CalEvent, t: Dict) =>
 const icon = (c: CalEvent["category"]) => (c === "worship" ? "✝" : c === "birthday" ? "🎂" : NEWS_CATEGORIES.find((x) => x.value === c)?.icon);
 
 
-export function MonthGrid({ from, to, month, today, events, t }: { from: string; to: string; month: string; today: string; events: CalEvent[]; t: Dict }) {
+export function MonthGrid({
+  from, to, month, today, events, t, counts = {},
+}: { from: string; to: string; month: string; today: string; events: CalEvent[]; t: Dict; counts?: Record<string, number> }) {
   const WD = t.cal.weekdays;
   const days: string[] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
@@ -88,6 +95,7 @@ export function MonthGrid({ from, to, month, today, events, t }: { from: string;
                 </span>
                 <span className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] ${color[e.category]}`}>{icon(e.category)}</span>
                 <span className="min-w-0 flex-1 truncate text-[15px]">{titleOf(e, t)}</span>
+                <Talk n={counts[e.key]} />
                 <span className="shrink-0 text-xs text-muted">
                   {e.date !== e.end ? `~${Number(e.end.slice(5, 7))}/${Number(e.end.slice(8))}` : e.time}
                 </span>
@@ -101,7 +109,7 @@ export function MonthGrid({ from, to, month, today, events, t }: { from: string;
   );
 }
 
-export function WeekList({ from, today, events, t }: { from: string; today: string; events: CalEvent[]; t: Dict }) {
+export function WeekList({ from, today, events, t, counts = {} }: { from: string; today: string; events: CalEvent[]; t: Dict; counts?: Record<string, number> }) {
   const WD = t.cal.weekdays;
   return (
     <div className="space-y-2">
@@ -121,6 +129,7 @@ export function WeekList({ from, today, events, t }: { from: string; today: stri
                     {icon(e.category)} {e.category === "birthday" ? "" : e.time || (e.date !== e.end ? t.cal.period : t.cal.allDay)}
                   </span>
                   {titleOf(e, t)}
+                  <Talk n={counts[e.key]} />
                 </p>
               ))}
               {!evs.length && <p className="text-sm text-muted/70">{t.cal.noEvents}</p>}
@@ -132,7 +141,25 @@ export function WeekList({ from, today, events, t }: { from: string; today: stri
   );
 }
 
-export function DayDetail({ day, events, t, canEdit = false }: { day: string; events: CalEvent[]; t: Dict; canEdit?: boolean }) {
+export function DayDetail({
+  day,
+  events,
+  t,
+  canEdit = false,
+  comments,
+  me = "",
+  isAdmin = false,
+}: {
+  day: string;
+  events: CalEvent[];
+  t: Dict;
+  canEdit?: boolean;
+  /** 일정 key → 댓글 (없으면 댓글 칸을 안 보여줌) */
+  comments?: Record<string, Comment[]>;
+  me?: string;
+  isAdmin?: boolean;
+}) {
+  const talk = (e: CalEvent) => comments && <Comments target={e.key} items={comments[e.key] ?? []} me={me} isAdmin={isAdmin} />;
   const add = canEdit && (
     <Link href={`/calendar/event?date=${day}`} className="btn-ghost relative w-full border-dashed">
       + {t.cal.add}
@@ -150,9 +177,12 @@ export function DayDetail({ day, events, t, canEdit = false }: { day: string; ev
     <div className="space-y-3">
       {events.map((e) =>
         e.category === "birthday" ? (
-          <section key={e.key} className="card flex items-center gap-3 bg-pink-50/40">
-            <span className="text-2xl">🎂</span>
-            <p className="font-semibold">{t.cal.birthday(e.title)}</p>
+          <section key={e.key} className="card bg-pink-50/40">
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">🎂</span>
+              <p className="font-semibold">{t.cal.birthday(e.title)}</p>
+            </div>
+            {talk(e)}
           </section>
         ) : e.category === "worship" ? (
           <Worship key={e.key} e={e} t={t} />
@@ -171,6 +201,7 @@ export function DayDetail({ day, events, t, canEdit = false }: { day: string; ev
               )}
             </p>
             <AnnouncementList items={[e.announcement!]} open linkDates={false} t={t} />
+            {talk(e)}
           </section>
         ),
       )}

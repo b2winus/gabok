@@ -5,6 +5,15 @@ import { normalizeWeek, type ServiceType } from "@/lib/types";
 import { requireMember } from "@/lib/auth";
 import Greeting from "@/components/Greeting";
 import { getT } from "@/lib/i18n-server";
+import { Suspense } from "react";
+import SermonVideos from "@/components/SermonVideos";
+import { CHANNEL_URL, latestSermons } from "@/lib/youtube";
+
+/** 유튜브 최신 설교 (못 가져오면 안 보임). 주보 화면을 기다리게 하지 않도록 따로 불러옴 */
+async function Sermons() {
+  const videos = await latestSermons();
+  return videos.length ? <SermonVideos videos={videos} channelUrl={CHANNEL_URL} /> : null;
+}
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const { profile } = await requireMember();
@@ -30,6 +39,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     return (
       <>
         <Greeting name={name} t={t} />
+        <Suspense>
+          <Sermons />
+        </Suspense>
         <div className="card text-center">
           <p className="font-serif text-lg">{t.week.empty}</p>
           <p className="mt-1 text-sm text-muted">{t.week.emptySub}</p>
@@ -49,6 +61,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   return (
     <>
       <Greeting name={name} t={t} />
+      <Suspense>
+        <Sermons />
+      </Suspense>
       {both && (
         <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-white p-1 text-sm md:mx-auto md:max-w-md">
           {tabs.map((x) => (
