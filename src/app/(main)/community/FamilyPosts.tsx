@@ -1,5 +1,6 @@
 "use client";
 
+import RichText from "@/components/Embeds";
 import { useState, useTransition } from "react";
 import { useI18n } from "@/components/I18nProvider";
 import { formatDate } from "@/lib/format";
@@ -84,7 +85,7 @@ function Post({ p, familyId, canEdit, canDelete }: { p: PostView; familyId: stri
         </p>
       )}
       {p.title && <h3 className="font-semibold">{p.title}</h3>}
-      {p.body && <p className="mt-1 whitespace-pre-line text-[15px] leading-7 text-ink/85">{p.body}</p>}
+      {p.body && <div className="mt-1 whitespace-pre-line break-words text-[15px] leading-7 text-ink/85"><RichText text={p.body} /></div>}
       <div className="mt-1 flex items-center gap-3 text-xs text-muted">
         <span className="min-w-0 flex-1 truncate">
           {p.author} · {formatDate(p.created_at.slice(0, 10), lang, false)}
