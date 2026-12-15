@@ -251,3 +251,9 @@ create table if not exists public.comments (
 );
 create index if not exists comments_target_idx on public.comments (target, created_at);
 alter table public.comments enable row level security;
+
+-- v0.10: 공지·소식 사진 첨부 (공개 버킷, 경로는 무작위 이름. 올리기는 서버가 발급한 1회용 주소로만)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('post-images', 'post-images', true, 5242880, array['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+on conflict (id) do nothing;
+alter table public.events add column if not exists images text[] not null default '{}';

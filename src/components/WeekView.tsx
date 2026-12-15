@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BibleRef from "@/components/BibleRef";
+import ImageGallery from "@/components/ImageGallery";
 import RichText from "@/components/Embeds";
 import MapLink from "@/components/MapLink";
 import { NEWS_CATEGORIES, type Announcement, type Week } from "@/lib/types";
@@ -170,7 +171,10 @@ export function AnnouncementList({
           <details className="group py-3" open={open}>
             <summary className="flex cursor-pointer list-none items-start gap-2 [&::-webkit-details-marker]:hidden">
               <div className="min-w-0 flex-1">
-                <h3 className="font-semibold">{a.title}</h3>
+                <h3 className="font-semibold">
+                  {a.title}
+                  {a.images && a.images.length > 0 && <span className="ml-1.5 text-xs font-normal text-muted">📷{a.images.length > 1 ? a.images.length : ""}</span>}
+                </h3>
                 {(a.summary || a.when) && (
                   <p className="mt-0.5 text-sm text-ink/70">
                     {a.summary}
@@ -184,6 +188,7 @@ export function AnnouncementList({
               </span>
             </summary>
             <div className="mt-2 border-l-2 border-gold/60 pl-3">
+              {a.images && a.images.length > 0 && <ImageGallery images={a.images} />}
               {a.body && (
                 <div className="text-[15px] leading-7 whitespace-pre-line break-words text-ink/85">
                   <RichText text={a.body} />
