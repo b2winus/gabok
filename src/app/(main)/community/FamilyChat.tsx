@@ -1,5 +1,6 @@
 "use client";
 
+import RichText from "@/components/Embeds";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/components/I18nProvider";
@@ -128,7 +129,7 @@ export default function FamilyChat({
                         mine ? "rounded-br-md bg-accent text-white" : "rounded-bl-md bg-white text-ink"
                       }`}
                     >
-                      {m.body}
+                      <RichText text={m.body} linkClass={mine ? "text-white" : "text-accent"} />
                     </p>
                     <span className="shrink-0 pb-0.5 text-[10px] text-muted">
                       {time(m.created_at)}
