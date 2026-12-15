@@ -26,6 +26,8 @@ export type Announcement = {
   address: string;
   contact: string;
   tags: string[];
+  /** 첨부 사진 공개 주소 (직접 올린 소식만) */
+  images?: string[];
 };
 
 /** 소식·캘린더에서 직접 올린 공지·일정 (events 표). 날짜가 있으면 캘린더에도 나옴 */
@@ -43,6 +45,7 @@ export type CalendarEvent = {
   time: string;
   place: string;
   address: string;
+  images?: string[];
   author_id: string | null;
 };
 

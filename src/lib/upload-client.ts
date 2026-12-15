@@ -25,3 +25,44 @@ export async function uploadFiles(files: File[], onProgress?: (i: number) => voi
   }
   return out;
 }
+
+/** 사진을 긴 변 1600px 이하 JPEG로 줄임 (GIF·작은 사진은 그대로). 폰 사진 4~8MB → 보통 300~600KB */
+async function shrink(f: File): Promise<Blob> {
+  if (f.type === "image/gif") return f;
+  try {
+    const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
+    const max = 1600;
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    if (scale === 1 && f.size < 800_000 && f.type !== "image/heic") return f;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close();
+    return await new Promise<Blob>((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error("사진을 줄이지 못했어요."))), "image/jpeg", 0.85));
+  } catch {
+    return f;
+  }
+}
+
+/** 공지·소식 사진 올리기 → 공개 주소 목록 */
+export async function uploadImages(files: File[], onProgress?: (i: number) => void): Promise<string[]> {
+  const supabase = createClient();
+  const urls: string[] = [];
+  for (const [i, f] of files.entries()) {
+    onProgress?.(i);
+    const blob = await shrink(f);
+    const type = blob.type || f.type;
+    const res = await fetch("/api/image-upload-url", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ type }),
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error);
+    const { error } = await supabase.storage.from("post-images").uploadToSignedUrl(j.path, j.token, blob, { contentType: type });
+    if (error) throw new Error(error.message);
+    urls.push(j.url);
+  }
+  return urls;
+}

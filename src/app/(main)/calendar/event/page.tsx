@@ -47,6 +47,7 @@ export default async function EventPage({ searchParams }: { searchParams: Promis
           time: ev?.time ?? "",
           place: ev?.place ?? "",
           address: ev?.address ?? "",
+          images: ev?.images ?? [],
         }}
       />
     </div>

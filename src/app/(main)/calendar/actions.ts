@@ -17,6 +17,8 @@ export type EventInput = {
   time: string;
   place: string;
   address: string;
+  /** 첨부 사진 공개 주소 */
+  images: string[];
 };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -49,6 +51,8 @@ export async function saveEvent(input: EventInput, id?: string): Promise<{ error
     time: start && /^\d{2}:\d{2}$/.test(input.time) ? input.time : "",
     place: input.place.trim().slice(0, 200),
     address: input.address.trim().slice(0, 300),
+    // 우리 사진 주소만, 최대 10장
+    images: (input.images ?? []).filter((u) => typeof u === "string" && /^\/api\/img\/\d{4}-\d{2}\/[0-9a-f-]{36}\.(jpg|png|webp|gif)$/.test(u)).slice(0, 10),
   };
   const admin = createAdminClient();
   const { error } = id

@@ -42,6 +42,7 @@ export function postToAnnouncement(r: CalendarEvent, when = ""): Announcement {
   return {
     category: r.category, title: r.title, summary: r.summary ?? "", body: r.body, when, start_date: start,
     end_date: end, time: r.time, place: r.place, address: r.address, contact: r.contact ?? "", tags: r.tags ?? [],
+    images: r.images ?? [],
   };
 }
 
