@@ -19,8 +19,13 @@
   --color-accent-soft: var(--accent-soft);
   --color-gold: var(--gold);
   --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR",
-    "Malgun Gothic", sans-serif;
-  --font-serif: var(--font-myeongjo), "Nanum Myeongjo", "AppleMyungjo", "Noto Serif KR", serif;
+    "Malgun Gothic", var(--font-bn-sans), sans-serif;
+  --font-serif: var(--font-myeongjo), "Nanum Myeongjo", "AppleMyungjo", "Noto Serif KR", var(--font-bn-serif), serif;
+}
+
+/* 벵골어는 글자 사이를 벌리면 글자가 깨져 보여서 자간을 그대로 */
+:lang(bn) {
+  letter-spacing: normal !important;
 }
 
 body {

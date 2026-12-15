@@ -3,6 +3,8 @@
  * https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=gen&chap=12&sec=1
  */
 
+import { EXTRA_BOOK_NAMES } from "./bible-names";
+
 // [코드, 이름·약어들...]  (대한성서공회 book 코드)
 const BOOKS: [string, ...string[]][] = [
   ["gen", "창세기", "창", "Genesis", "Gen", "创世记"], ["exo", "출애굽기", "출", "Exodus", "Exod"], ["lev", "레위기", "레", "Leviticus"],
@@ -29,22 +31,106 @@ const BOOKS: [string, ...string[]][] = [
   ["rev", "요한계시록", "계시록", "계", "Revelation"],
 ];
 
-// 긴 이름부터 맞춰 봄 (예: "요한1서"가 "요"보다 먼저)
-const NAMES = BOOKS.flatMap(([code, ...names]) => names.map((n) => [n.replace(/\s/g, "").toLowerCase(), code] as const)).sort(
-  (a, b) => b[0].length - a[0].length,
-);
+export const BOOK_CODES = BOOKS.map(([code]) => code);
+const EN_NAME: Record<string, string> = Object.fromEntries(BOOKS.map(([code, ...names]) => [code, names.find((n) => /^[1-3 ]*[A-Z]/.test(n)) ?? code]));
+
+// 긴 이름부터 맞춰 봄 (예: "요한1서"가 "요"보다 먼저). 성경 데이터의 벵골어·중국어 책 이름도 함께
+const NAMES = [
+  ...BOOKS.flatMap(([code, ...names]) => names.map((n) => [code, n] as const)),
+  ...Object.entries(EXTRA_BOOK_NAMES).flatMap(([code, names]) => names.map((n) => [code, n] as const)),
+]
+  .map(([code, n]) => [n.replace(/\s/g, "").toLowerCase(), code] as const)
+  .sort((a, b) => b[0].length - a[0].length);
+
+/** 본문 구간: c1:v1 ~ c2:v2 (v가 0이면 장 전체) */
+export type Span = { c1: number; v1: number; c2: number; v2: number };
+export type BibleRefParsed = { book: string; spans: Span[] };
+
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+
+/** "창세기 12:1-3", "요 3:16", "시편 23편", "롬 8:28-39, 9:1", "마 5:1-6:4", "창 12장 1-3절" 을 알아봄 */
+export function parseRef(reference: string): BibleRefParsed | null {
+  let s = reference
+    .replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d)))
+    .replace(/\s/g, "")
+    .replace(/^[(\[]/, "")
+    .toLowerCase();
+  const hit = NAMES.find(([n]) => s.startsWith(n));
+  if (!hit) return null;
+  s = s
+    .slice(hit[0].length)
+    .replace(/^[.]/, "")
+    .replace(/(\d)장(?=\d)/g, "$1:")
+    .replace(/[절편장章篇节節)\]]/g, "")
+    .replace(/[~–—〜～]/g, "-")
+    .replace(/[：]/g, ":")
+    .replace(/[，、]/g, ",");
+  const spans: Span[] = [];
+  let chap = 0;
+  for (const part of s.split(/[,;]/)) {
+    if (!part) continue;
+    // c:v-c:v | c:v-v | c:v | c-c | c  (앞 장을 이어받는 "v-v"/"v"도 허용)
+    let m = part.match(/^(\d{1,3}):(\d{1,3})-(\d{1,3}):(\d{1,3})/);
+    if (m) {
+      spans.push({ c1: +m[1], v1: +m[2], c2: +m[3], v2: +m[4] });
+      chap = +m[3];
+      continue;
+    }
+    m = part.match(/^(\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?/);
+    if (m) {
+      chap = +m[1];
+      spans.push({ c1: chap, v1: +m[2], c2: chap, v2: m[3] ? +m[3] : +m[2] });
+      continue;
+    }
+    m = part.match(/^(\d{1,3})(?:-(\d{1,3}))?/);
+    if (!m) break;
+    if (chap && spans.length) {
+      // 같은 장의 다른 절 (예: "12:1-3, 7")
+      spans.push({ c1: chap, v1: +m[1], c2: chap, v2: m[2] ? +m[2] : +m[1] });
+    } else {
+      spans.push({ c1: +m[1], v1: 0, c2: m[2] ? +m[2] : +m[1], v2: 0 });
+    }
+  }
+  if (!spans.length || spans.some((x) => !x.c1 || x.c2 < x.c1)) return null;
+  return { book: hit[1], spans };
+}
+
+/** 영어 표기 (ESV 등 외부 조회용): "Genesis 12:1-3" */
+export function englishRef(p: BibleRefParsed): string {
+  const spans = p.spans.map((x) =>
+    x.v1 === 0 ? (x.c1 === x.c2 ? `${x.c1}` : `${x.c1}-${x.c2}`) : x.c1 === x.c2 ? `${x.c1}:${x.v1}${x.v2 !== x.v1 ? `-${x.v2}` : ""}` : `${x.c1}:${x.v1}-${x.c2}:${x.v2}`,
+  );
+  return `${EN_NAME[p.book]} ${spans.join(", ")}`;
+}
+
+export type Verse = { c: number; v: number; text: string };
+
+/** 책 데이터(장별 절 배열)에서 구간의 절들을 꺼냄 */
+export function pickVerses(chapters: string[][], spans: Span[]): Verse[] {
+  const out: Verse[] = [];
+  for (const sp of spans) {
+    for (let c = sp.c1; c <= sp.c2; c++) {
+      const verses = chapters[c - 1];
+      if (!verses) continue;
+      const from = c === sp.c1 && sp.v1 ? sp.v1 : 1;
+      const to = c === sp.c2 && sp.v2 ? sp.v2 : verses.length;
+      for (let v = from; v <= Math.min(to, verses.length); v++) if (verses[v - 1]) out.push({ c, v, text: verses[v - 1] });
+    }
+  }
+  return out;
+}
+
+/** 절들을 한 덩어리 글로 (주보 본문 칸에 넣을 때): "1 ... 2 ..." */
+export function versesToText(verses: Verse[]): string {
+  const multiChap = new Set(verses.map((x) => x.c)).size > 1;
+  return verses.map((x) => `${multiChap ? `${x.c}:` : ""}${x.v} ${x.text}`).join("\n");
+}
 
 export type BibleVersion = "GAE" | "HAN" | "SAENEW" | "CEV";
 
 export function bibleUrl(reference: string, version: BibleVersion = "GAE"): string | null {
-  const s = reference.replace(/\s/g, "").replace(/^[(\[]/, "").toLowerCase();
-  const hit = NAMES.find(([n]) => s.startsWith(n));
-  if (!hit) return null;
-  const rest = s.slice(hit[0].length);
-  const m = rest.match(/^(\d{1,3})(?:[:장편](\d{1,3}))?/);
-  if (!m) return null;
-  const chap = Number(m[1]);
-  const sec = m[2] ? Number(m[2]) : 1;
-  if (!chap) return null;
-  return `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=${version}&book=${hit[1]}&chap=${chap}&sec=${sec}`;
+  const p = parseRef(reference);
+  if (!p) return null;
+  const { c1, v1 } = p.spans[0];
+  return `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=${version}&book=${p.book}&chap=${c1}&sec=${v1 || 1}`;
 }

@@ -18,6 +18,7 @@ import {
 } from "@/lib/types";
 import { deleteWeek, saveWeek, sourceFileUrl } from "../../actions";
 import SermonFill from "./SermonFill";
+import PassageFill from "./PassageFill";
 import TagInput from "./TagInput";
 
 function List<T>({
@@ -184,6 +185,7 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
               render={(p, setP) => (
                 <>
                   <input className="input" placeholder="예: 요한복음 3:16-21" value={p.reference} onChange={(e) => setP({ ...p, reference: e.target.value })} />
+                  <PassageFill reference={p.reference} hasText={!!p.text.trim()} onFill={(text) => setP({ ...p, text })} />
                   <textarea className="input min-h-24" placeholder="본문 내용 (선택)" value={p.text} onChange={(e) => setP({ ...p, text: e.target.value })} />
                 </>
               )}
@@ -394,6 +396,7 @@ function PraiseEditor({
         render={(x, setP) => (
           <>
             <input className="input" placeholder="예: 시편 23:1-6" value={x.reference} onChange={(e) => setP({ ...x, reference: e.target.value })} />
+            <PassageFill reference={x.reference} hasText={!!x.text.trim()} onFill={(text) => setP({ ...x, text })} />
             <textarea className="input min-h-20" placeholder="본문 내용 (선택)" value={x.text} onChange={(e) => setP({ ...x, text: e.target.value })} />
           </>
         )}
