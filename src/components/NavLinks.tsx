@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 /** icon: public/icons/nav/<icon>.png */
 type Item = { href: string; label: string; icon: string; external?: boolean };
@@ -25,10 +26,12 @@ function L({
   it,
   className,
   children,
+  onClick,
 }: {
   it: Item;
   className: string;
   children: React.ReactNode;
+  onClick?: () => void;
 }) {
   return it.external ? (
     <a
@@ -36,11 +39,12 @@ function L({
       target="_blank"
       rel="noopener noreferrer"
       className={className}
+      onClick={onClick}
     >
       {children}
     </a>
   ) : (
-    <Link href={it.href} className={className}>
+    <Link href={it.href} className={className} onClick={onClick}>
       {children}
     </Link>
   );
@@ -54,6 +58,8 @@ export default function NavLinks({
   variant: "top" | "bottom";
 }) {
   const path = usePathname();
+  // 누른 탭: 페이지가 뜨기 전에 바로 아이콘이 움직이도록 (globals.css의 gabok-pop-<아이콘>) (n을 바꿔 매번 다시 재생)
+  const [tap, setTap] = useState<{ href: string; n: number } | null>(null);
   const active = (href: string) =>
     // 지난 주보(/weeks)는 첫 화면에서 들어가므로 홈 탭으로 표시
     href === "/" ? path === "/" || path.startsWith("/weeks") : path.startsWith(href);
@@ -93,11 +99,24 @@ export default function NavLinks({
           <li key={it.href} className="flex-1">
             <L
               it={it}
-              className={`flex h-full flex-col items-center gap-0.5 px-0.5 py-2 text-center text-[11px] leading-tight ${
+              onClick={() => setTap((t) => ({ href: it.href, n: (t?.n ?? 0) + 1 }))}
+              className={`relative flex h-full flex-col items-center gap-0.5 px-0.5 py-2 text-center text-[11px] leading-tight transition-transform active:scale-90 ${
                 active(it.href) ? "font-semibold text-accent" : "text-muted"
               }`}
             >
-              <Icon name={it.icon} size={26} dim={!active(it.href)} />
+              {/* 선택된 탭 위의 작은 막대 */}
+              <span
+                aria-hidden
+                className={`absolute top-0 h-0.5 rounded-full bg-accent transition-all duration-300 ${
+                  active(it.href) ? "w-6 opacity-100" : "w-0 opacity-0"
+                }`}
+              />
+              <span
+                key={tap?.href === it.href ? tap.n : 0}
+                className={tap?.href === it.href ? `gabok-pop gabok-pop-${it.icon}` : undefined}
+              >
+                <Icon name={it.icon} size={26} dim={!active(it.href)} />
+              </span>
               {it.label}
             </L>
           </li>

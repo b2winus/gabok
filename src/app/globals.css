@@ -67,6 +67,64 @@ body {
 .gabok-sun { animation: gabok-rise 2.4s ease-out both; }
 .gabok-stars circle { animation: gabok-twinkle 4s ease-in-out infinite; }
 .gabok-fade { animation: gabok-fade-up 0.9s ease-out both; }
+/* 하단 탭 아이콘을 누르면 아이콘마다 어울리는 움직임 */
+.gabok-pop { display: inline-block; animation: gabok-pop 0.45s ease-out; }
+@keyframes gabok-pop {
+  30% { transform: scale(0.8) translateY(2px); }
+  60% { transform: scale(1.18) translateY(-4px); }
+  100% { transform: none; }
+}
+/* 십자가: 떠오르며 금빛으로 빛남 */
+.gabok-pop-home { animation: gabok-glow 0.8s ease-out; }
+@keyframes gabok-glow {
+  0% { transform: none; filter: none; }
+  35% { transform: translateY(-5px) scale(1.12); filter: drop-shadow(0 0 6px rgba(246, 200, 110, 0.95)); }
+  100% { transform: none; filter: none; }
+}
+/* 확성기: 뒤로 젖혔다가 앞으로 외치듯 떨림 */
+.gabok-pop-news { animation: gabok-shout 0.6s ease-out; transform-origin: 30% 70%; }
+@keyframes gabok-shout {
+  0% { transform: none; }
+  20% { transform: rotate(14deg) scale(0.92); }
+  40% { transform: rotate(-12deg) scale(1.15); }
+  55% { transform: rotate(-6deg) scale(1.12) translateX(1px); }
+  70% { transform: rotate(-10deg) scale(1.12) translateX(-1px); }
+  85% { transform: rotate(-4deg) scale(1.05); }
+  100% { transform: none; }
+}
+/* 달력: 고리에 매달린 채 한 장 넘어가듯 흔들 */
+.gabok-pop-calendar { animation: gabok-flip 0.7s ease-out; transform-origin: 50% 8%; }
+@keyframes gabok-flip {
+  0% { transform: none; }
+  30% { transform: perspective(80px) rotateX(-55deg); }
+  55% { transform: perspective(80px) rotateX(18deg); }
+  75% { transform: perspective(80px) rotateX(-8deg); }
+  100% { transform: none; }
+}
+/* 공동체: 다 같이 두 번 깡총 */
+.gabok-pop-community { animation: gabok-hop 0.7s ease-out; transform-origin: 50% 100%; }
+@keyframes gabok-hop {
+  0%, 50%, 100% { transform: none; }
+  10%, 60% { transform: scale(1.12, 0.85); }
+  25% { transform: translateY(-7px) scale(0.95, 1.08); }
+  75% { transform: translateY(-4px) scale(0.97, 1.04); }
+}
+/* 발자국: 좌우로 기울며 걸어 나감 */
+.gabok-pop-walked { animation: gabok-walk 0.8s ease-in-out; }
+@keyframes gabok-walk {
+  0% { transform: none; }
+  20% { transform: translate(-2px, -3px) rotate(-12deg); }
+  40% { transform: translate(2px, -5px) rotate(12deg); }
+  60% { transform: translate(-2px, -3px) rotate(-10deg); }
+  80% { transform: translate(1px, -1px) rotate(6deg); }
+  100% { transform: none; }
+}
+/* 관리(톱니): 한 바퀴 반 돌기 */
+.gabok-pop-admin { animation: gabok-spin 0.7s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes gabok-spin {
+  from { transform: rotate(0); }
+  to { transform: rotate(180deg); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .gabok-sun, .gabok-stars circle, .gabok-fade { animation: none; }
+  .gabok-sun, .gabok-stars circle, .gabok-fade, .gabok-pop, [class*="gabok-pop-"] { animation: none; }
 }
