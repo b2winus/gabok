@@ -8,6 +8,40 @@ import { getT } from "@/lib/i18n-server";
 import { Suspense } from "react";
 import SermonVideos from "@/components/SermonVideos";
 import { CHANNEL_URL, latestSermons } from "@/lib/youtube";
+import WeekListItem, { WEEK_ROW_COLUMNS, type WeekRow } from "@/components/WeekListItem";
+import type { Dict, Lang } from "@/lib/i18n";
+
+/** 첫 화면 아래: 지난 주보 몇 개 + 전체 보기 */
+async function PastWeeks({ exclude, t, lang }: { exclude: string[]; t: Dict; lang: Lang }) {
+  const supabase = await createClient();
+  let q = supabase
+    .from("weeks")
+    .select(WEEK_ROW_COLUMNS)
+    .eq("status", "published")
+    .order("service_date", { ascending: false, nullsFirst: false })
+    .order("published_at", { ascending: false })
+    .limit(6);
+  if (exclude.length) q = q.not("id", "in", `(${exclude.join(",")})`);
+  const { data } = await q;
+  if (!data?.length) return null;
+  return (
+    <section className="mt-8">
+      <div className="mb-2 flex items-baseline justify-between px-1">
+        <h2 className="font-serif text-lg font-bold">{t.week.pastTitle}</h2>
+        <Link href="/weeks" className="text-sm text-accent hover:underline">
+          {t.week.past} →
+        </Link>
+      </div>
+      <ul className="grid gap-2 md:grid-cols-2 md:gap-3">
+        {data.map((w) => (
+          <li key={w.id}>
+            <WeekListItem w={w as WeekRow} t={t} lang={lang} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 /** 유튜브 최신 설교 (못 가져오면 안 보임). 주보 화면을 기다리게 하지 않도록 따로 불러옴 */
 async function Sermons() {
@@ -78,11 +112,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </div>
       )}
       <WeekView week={normalizeWeek(data)} t={t} lang={lang} />
-      <div className="mt-6 text-center">
-        <Link href="/weeks" className="btn-ghost">
-          {t.week.past}
-        </Link>
-      </div>
+      <Suspense>
+        <PastWeeks exclude={[sunday?.id, gathering?.id].filter((x): x is string => !!x)} t={t} lang={lang} />
+      </Suspense>
     </>
   );
 }

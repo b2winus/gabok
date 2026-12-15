@@ -55,7 +55,8 @@ export default function NavLinks({
 }) {
   const path = usePathname();
   const active = (href: string) =>
-    href === "/" ? path === "/" : path.startsWith(href);
+    // 지난 주보(/weeks)는 첫 화면에서 들어가므로 홈 탭으로 표시
+    href === "/" ? path === "/" || path.startsWith("/weeks") : path.startsWith(href);
 
   // 태블릿·데스크톱: 헤더 안 가로 메뉴
   if (variant === "top") {
