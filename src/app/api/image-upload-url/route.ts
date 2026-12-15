@@ -6,7 +6,7 @@ import { atLeast } from "@/lib/types";
 const IMAGE_BUCKET = "post-images";
 const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
 
-/** 공지·소식 사진을 Supabase Storage에 바로 올릴 수 있는 1회용 주소 (임원급 이상) */
+/** 공지·소식 사진(비공개)을 Supabase Storage에 바로 올릴 수 있는 1회용 주소 (임원급 이상) */
 export async function POST(request: Request) {
   const s = await getSession();
   if (!s || (!s.profile.approved && s.profile.role !== "admin") || !atLeast(s.profile, "officer")) {
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
   const { data, error } = await admin.storage.from(IMAGE_BUCKET).createSignedUploadUrl(path);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  const url = admin.storage.from(IMAGE_BUCKET).getPublicUrl(data.path).data.publicUrl;
+  // 비공개 버킷: 회원 확인을 거치는 앱 주소로 보여줌
+  const url = `/api/img/${data.path}`;
   return NextResponse.json({ path: data.path, token: data.token, url });
 }

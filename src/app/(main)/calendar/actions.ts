@@ -51,8 +51,8 @@ export async function saveEvent(input: EventInput, id?: string): Promise<{ error
     time: start && /^\d{2}:\d{2}$/.test(input.time) ? input.time : "",
     place: input.place.trim().slice(0, 200),
     address: input.address.trim().slice(0, 300),
-    // 우리 사진 저장소 주소만, 최대 10장
-    images: (input.images ?? []).filter((u) => typeof u === "string" && u.startsWith(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/post-images/`)).slice(0, 10),
+    // 우리 사진 주소만, 최대 10장
+    images: (input.images ?? []).filter((u) => typeof u === "string" && /^\/api\/img\/\d{4}-\d{2}\/[0-9a-f-]{36}\.(jpg|png|webp|gif)$/.test(u)).slice(0, 10),
   };
   const admin = createAdminClient();
   const { error } = id
