@@ -232,7 +232,7 @@ const ko = {
 export type Dict = typeof ko;
 
 const en: Dict = {
-  appName: "Gabok Youth",
+  appName: "Gabok Family",
   church: "Bosung Church",
   churchAddress: "68-12 Jangmun-ro, Yongsan-gu, Seoul",
   youthDept: "Bosung Church Young Adults",
@@ -324,7 +324,7 @@ const en: Dict = {
   },
   week: {
     noDate: "Date TBA",
-    defaultTitle: "Gabok Youth Worship",
+    defaultTitle: "Gabok Family Worship",
     empty: "No bulletin has been posted yet.",
     emptySub: "This week's worship and news will be here soon.",
     past: "See past bulletins",
@@ -338,7 +338,7 @@ const en: Dict = {
     pastTitle: "Past bulletins",
     none: "Nothing yet.",
   },
-  cats: { youth: "Gabok Youth", church: "Bosung Church", migrant: "Migrant Ministry", goel: "Goel Bank" },
+  cats: { youth: "Gabok Family", church: "Bosung Church", migrant: "Migrant Ministry", goel: "Goel Bank" },
   news: {
     placeholder: "Search news or places",
     search: "Search",
@@ -378,9 +378,9 @@ const en: Dict = {
   service: {
     sunday: "Sunday Service",
     sundayNote: "11:00 · Main service (young adults & adults together)",
-    gathering: "Gabok Youth Gathering",
+    gathering: "Gabok Family Gathering",
     gatheringNote: "1:20 PM",
-    praise: "Youth Praise Service",
+    praise: "Praise Service",
     praiseNote: "1:20 PM · Afternoon service (young adults & adults together)",
     all: "All",
     bulletin: "See bulletin",
@@ -658,7 +658,7 @@ const zh: Dict = {
 };
 
 const bn: Dict = {
-  appName: "গাবোক ইয়ুথ",
+  appName: "গাবোক ফ্যামিলি",
   church: "বোসং চার্চ",
   churchAddress: "68-12 জাংমুন-রো, ইয়ংসান-গু, সিউল",
   youthDept: "বোসং চার্চ যুব বিভাগ",
@@ -750,7 +750,7 @@ const bn: Dict = {
   },
   week: {
     noDate: "তারিখ পরে জানানো হবে",
-    defaultTitle: "গাবোক যুব আরাধনা",
+    defaultTitle: "গাবোক ফ্যামিলি আরাধনা",
     empty: "এখনও কোনো বুলেটিন দেওয়া হয়নি।",
     emptySub: "এই সপ্তাহের আরাধনা ও খবর শীঘ্রই এখানে আসবে।",
     past: "আগের বুলেটিন দেখুন",
@@ -764,7 +764,7 @@ const bn: Dict = {
     pastTitle: "আগের বুলেটিন",
     none: "এখনও কিছু নেই।",
   },
-  cats: { youth: "গাবোক ইয়ুথ", church: "বোসং চার্চ", migrant: "অভিবাসী পরিচর্যা", goel: "গোয়েল ব্যাংক" },
+  cats: { youth: "গাবোক ফ্যামিলি", church: "বোসং চার্চ", migrant: "অভিবাসী পরিচর্যা", goel: "গোয়েল ব্যাংক" },
   news: {
     placeholder: "খবর বা স্থান খুঁজুন",
     search: "খুঁজুন",
@@ -804,9 +804,9 @@ const bn: Dict = {
   service: {
     sunday: "রবিবারের আরাধনা",
     sundayNote: "সকাল ১১টা · প্রধান আরাধনা (যুবক-যুবতী ও বড়রা একসাথে)",
-    gathering: "গাবোক যুব সভা",
+    gathering: "গাবোক ফ্যামিলি সভা",
     gatheringNote: "দুপুর ১:২০",
-    praise: "যুব প্রশংসা আরাধনা",
+    praise: "প্রশংসা আরাধনা",
     praiseNote: "দুপুর ১:২০ · বিকেলের আরাধনা (যুবক-যুবতী ও বড়রা একসাথে)",
     all: "সব",
     bulletin: "বুলেটিন দেখুন",
