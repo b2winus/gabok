@@ -26,7 +26,8 @@ export default function Hero({
   return (
     <>
       {tall && (
-        <style>{`@media ${tall}{.hero-pic img{object-position:${tallPosition}!important}}`}</style>
+        // 세로 화면에서는 흐린 미리보기도 세로 그림으로: 가로 미리보기 → 세로 그림으로 툭 바뀌는 느낌을 없앰
+        <style>{`@media ${tall}{.hero-pic img{object-position:${tallPosition}!important;background-image:url("${heroTall.blurDataURL}")!important;background-position:${tallPosition}!important}}`}</style>
       )}
       <picture className="hero-pic">
         {tall && <source media={tall} srcSet={narrow.srcSet} sizes={narrow.sizes} />}

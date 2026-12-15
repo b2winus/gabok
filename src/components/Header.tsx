@@ -12,9 +12,8 @@ export default async function Header({ profile }: { profile: Profile }) {
   const items = [
     { href: "/", label: n.home, icon: "home" },
     { href: "/news", label: n.news, icon: "news" },
-    // 새가족은 이번 주·소식·주보만
+    // 새가족은 이번 주·소식만 (지난 주보는 첫 화면 아래에서)
     ...(atLeast(profile, "youth") ? [{ href: "/calendar", label: n.calendar, icon: "calendar" }] : []),
-    { href: "/weeks", label: n.weeks, icon: "weeks" },
     ...(atLeast(profile, "youth") ? [{ href: "/community", label: n.community, icon: "community" }] : []),
     { href: WALKED_BEFORE, label: n.walked, icon: "walked", external: true },
     ...(atLeast(profile, "admin") ? [{ href: "/admin", label: n.admin, icon: "admin" }] : []),

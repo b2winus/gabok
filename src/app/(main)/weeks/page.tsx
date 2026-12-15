@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate } from "@/lib/format";
+import WeekListItem, { WEEK_ROW_COLUMNS, type WeekRow } from "@/components/WeekListItem";
 import { getT } from "@/lib/i18n-server";
 import { isServiceType } from "@/lib/types";
 
@@ -10,7 +10,7 @@ export default async function WeeksPage({ searchParams }: PageProps<"/weeks">) {
   const supabase = await createClient();
   let q = supabase
     .from("weeks")
-    .select("id, service_date, service_type, title, sermon, praise")
+    .select(WEEK_ROW_COLUMNS)
     .eq("status", "published")
     .order("service_date", { ascending: false, nullsFirst: false })
     .limit(200);
@@ -41,26 +41,7 @@ export default async function WeeksPage({ searchParams }: PageProps<"/weeks">) {
       <ul className="mt-4 grid gap-2 md:grid-cols-2 md:gap-3">
         {(data ?? []).map((w) => (
           <li key={w.id}>
-            <Link href={`/weeks/${w.id}`} className="card block p-4 hover:border-accent/40">
-              <p className="flex items-center gap-2 text-xs text-muted">
-                {formatDate(w.service_date, lang)}
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] ${
-                    w.service_type === "gathering" ? "bg-emerald-50 text-emerald-700" : "bg-accent-soft text-accent"
-                  }`}
-                >
-                  {w.service_type === "gathering" ? `🌱 ${t.service.short.gathering}` : `⛪ ${t.service.short.sunday}`}
-                </span>
-                {w.praise && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-700">{w.praise.kind === "afternoon" ? `🕑 ${t.service.short.afternoon}` : `🎶 ${t.service.short.praise}`}</span>}
-              </p>
-              <p className="mt-0.5 font-semibold">{w.title || t.week.defaultTitle}</p>
-              {w.sermon?.title && (
-                <p className="mt-0.5 text-sm text-ink/70">
-                  {w.sermon.title}
-                  {w.sermon.passages?.[0]?.reference ? ` · ${w.sermon.passages[0].reference}` : ""}
-                </p>
-              )}
-            </Link>
+            <WeekListItem w={w as WeekRow} t={t} lang={lang} />
           </li>
         ))}
         {!data?.length && <p className="card text-center text-sm text-muted">{t.week.none}</p>}
