@@ -240,3 +240,14 @@ alter table public.profiles add constraint profiles_grade_check
 alter table public.families add column if not exists kind text not null default 'family';
 alter table public.families drop constraint if exists families_kind_check;
 alter table public.families add constraint families_kind_check check (kind in ('family', 'nanum'));
+
+-- v0.9: 캘린더 생일·행사·공지에 회원 댓글 (target = 캘린더 일정 key, 예: "birthday|<id>|2026", "event|<id>")
+create table if not exists public.comments (
+  id uuid primary key default gen_random_uuid(),
+  target text not null check (char_length(target) between 1 and 300),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 1000),
+  created_at timestamptz not null default now()
+);
+create index if not exists comments_target_idx on public.comments (target, created_at);
+alter table public.comments enable row level security;

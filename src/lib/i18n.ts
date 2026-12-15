@@ -21,6 +21,8 @@ const ko = {
   tagline: "이번 주 예배와 말씀, 소식",
   nav: { home: "이번 주", news: "소식", calendar: "캘린더", weeks: "주보", community: "공동체", walked: "지나가신 자리", admin: "관리", me: "내 정보" },
   lang: { title: "언어" },
+  video: { title: "설교 영상", more: "다른 영상", channel: "보성교회 유튜브" },
+  comments: { write: "댓글 달기", placeholder: "축하나 응원의 말을 남겨 주세요", post: "등록", remove: "삭제", confirmDelete: "이 댓글을 지울까요?", count: (n: number) => `댓글 ${n}` },
   bible: {
     close: "닫기",
     loading: "본문을 불러오는 중…",
@@ -239,6 +241,8 @@ const en: Dict = {
   tagline: "This week's worship, Word and news",
   nav: { home: "This week", news: "News", calendar: "Calendar", weeks: "Bulletins", community: "Community", walked: "Walked Before", admin: "Admin", me: "Me" },
   lang: { title: "Language" },
+  video: { title: "Sermon video", more: "More videos", channel: "Bosung Church YouTube" },
+  comments: { write: "Add a comment", placeholder: "Leave a word of congratulations or encouragement", post: "Post", remove: "Delete", confirmDelete: "Delete this comment?", count: (n: number) => `${n} comment${n === 1 ? "" : "s"}` },
   bible: {
     close: "Close",
     loading: "Loading passage…",
@@ -452,6 +456,8 @@ const zh: Dict = {
   tagline: "本周的敬拜、话语与消息",
   nav: { home: "本周", news: "消息", calendar: "日历", weeks: "周报", community: "团契", walked: "祂走过之处", admin: "管理", me: "我的" },
   lang: { title: "语言" },
+  video: { title: "讲道视频", more: "更多视频", channel: "宝城教会 YouTube" },
+  comments: { write: "留言", placeholder: "留下祝福或鼓励的话", post: "发送", remove: "删除", confirmDelete: "要删除这条留言吗？", count: (n: number) => `${n} 条留言` },
   bible: {
     close: "关闭",
     loading: "正在载入经文…",
@@ -665,6 +671,8 @@ const bn: Dict = {
   tagline: "এই সপ্তাহের আরাধনা, বাক্য ও খবর",
   nav: { home: "এই সপ্তাহ", news: "খবর", calendar: "ক্যালেন্ডার", weeks: "বুলেটিন", community: "সহভাগিতা", walked: "Walked Before", admin: "পরিচালনা", me: "আমার তথ্য" },
   lang: { title: "ভাষা" },
+  video: { title: "প্রচারের ভিডিও", more: "আরও ভিডিও", channel: "বোসং চার্চ YouTube" },
+  comments: { write: "মন্তব্য করুন", placeholder: "অভিনন্দন বা উৎসাহের কথা লিখুন", post: "পোস্ট", remove: "মুছুন", confirmDelete: "এই মন্তব্যটি মুছবেন?", count: (n: number) => `${n}টি মন্তব্য` },
   bible: {
     close: "বন্ধ করুন",
     loading: "পদ লোড হচ্ছে…",
