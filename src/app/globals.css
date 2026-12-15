@@ -71,6 +71,10 @@ body {
 .gabok-stars circle { animation: gabok-twinkle 4s ease-in-out infinite; }
 .gabok-fade { animation: gabok-fade-up 0.9s ease-out both; }
 /* 하단 탭 아이콘을 누르면 아이콘마다 어울리는 움직임 */
+@keyframes gabok-pop-soft {
+  0%, 100% { transform: none; }
+  50% { transform: scale(1.15); }
+}
 .gabok-pop { display: inline-block; animation: gabok-pop 0.45s ease-out; }
 @keyframes gabok-pop {
   30% { transform: scale(0.8) translateY(2px); }
@@ -129,5 +133,7 @@ body {
   to { transform: rotate(180deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gabok-sun, .gabok-stars circle, .gabok-fade, .gabok-pop, [class*="gabok-pop-"] { animation: none; }
+  .gabok-sun, .gabok-stars circle, .gabok-fade { animation: none; }
+  /* 동작 줄이기를 켠 기기(아이폰에서 흔함)에서도 탭 아이콘은 작게 통 튀는 정도로만 */
+  .gabok-pop, [class*="gabok-pop-"] { animation: gabok-pop-soft 0.35s ease-out !important; filter: none !important; }
 }

@@ -63,6 +63,13 @@ export default function NavLinks({
   const active = (href: string) =>
     // 지난 주보(/weeks)는 첫 화면에서 들어가므로 홈 탭으로 표시
     href === "/" ? path === "/" || path.startsWith("/weeks") : path.startsWith(href);
+  // 다른 링크로 들어와 선택된 탭이 바뀌어도 그 아이콘이 한 번 움직이게 (처음 열 때는 가만히)
+  const activeHref = items.find((it) => !it.external && active(it.href))?.href;
+  const [prevActive, setPrevActive] = useState(activeHref);
+  if (prevActive !== activeHref) {
+    setPrevActive(activeHref);
+    if (activeHref && tap?.href !== activeHref) setTap({ href: activeHref, n: (tap?.n ?? 0) + 1 });
+  }
 
   // 태블릿·데스크톱: 헤더 안 가로 메뉴
   if (variant === "top") {
