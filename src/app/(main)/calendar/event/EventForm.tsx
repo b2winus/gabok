@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { NEWS_CATEGORIES } from "@/lib/types";
+import { parseNotice } from "@/lib/notice-parse";
 import { deleteEvent, saveEvent, type EventInput } from "../actions";
 
 export default function EventForm({ initial, id, back }: { initial: EventInput; id?: string; back: "news" | "calendar" }) {
@@ -11,6 +12,23 @@ export default function EventForm({ initial, id, back }: { initial: EventInput; 
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const set = (patch: Partial<EventInput>) => setV((p) => ({ ...p, ...patch }));
+  const [paste, setPaste] = useState("");
+  const [filled, setFilled] = useState(false);
+  const fill = () => {
+    const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+    const r = parseNotice(paste, today);
+    set({
+      title: r.title,
+      summary: r.summary,
+      body: r.body,
+      start_date: r.start_date || (back === "calendar" ? v.start_date : ""),
+      end_date: r.end_date,
+      time: r.time,
+      place: r.place || v.place,
+      tags: r.tags.join(", "),
+    });
+    setFilled(true);
+  };
 
   return (
     <form
@@ -25,6 +43,24 @@ export default function EventForm({ initial, id, back }: { initial: EventInput; 
         });
       }}
     >
+      {!id && (
+        <details className="group rounded-xl bg-accent-soft/50 p-3" open>
+          <summary className="cursor-pointer list-none text-sm font-semibold text-accent [&::-webkit-details-marker]:hidden">
+            📋 카톡 공지 붙여넣고 자동으로 채우기
+          </summary>
+          <textarea
+            className="input mt-2 min-h-32 bg-white"
+            value={paste}
+            onChange={(e) => setPaste(e.target.value)}
+            placeholder={"예) 12/25 11시 성탄축하음악예배 때 \"매일의 잔치\"를 합창하기로 했습니다~\n많은 참여 부탁드려요!\nhttps://youtu.be/…"}
+          />
+          <button type="button" className="btn mt-2 w-full" disabled={!paste.trim()} onClick={fill}>
+            자동으로 채우기
+          </button>
+          {filled && <p className="mt-2 text-xs text-accent">아래 칸을 채웠어요. 제목·날짜를 확인하고 고친 뒤 올려 주세요.</p>}
+        </details>
+      )}
+
       <div>
         <p className="label">분류</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
