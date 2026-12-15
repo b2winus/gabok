@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { LESSON_CATEGORIES, LESSON_ICONS } from "@/lib/learn";
 import { useI18n } from "@/components/I18nProvider";
 import { uploadImages } from "@/lib/upload-client";
+import { parseLesson } from "@/lib/lesson-parse";
 import { deleteLesson, saveLesson, type LessonInput } from "../actions";
 
 /** 배움터 글 쓰기·고치기 (관리 화면이라 한국어만) */
@@ -16,6 +17,13 @@ export default function LessonForm({ initial, id }: { initial: LessonInput; id?:
   const [uploading, setUploading] = useState("");
   const [pending, start] = useTransition();
   const set = (patch: Partial<LessonInput>) => setV((p) => ({ ...p, ...patch }));
+  const [paste, setPaste] = useState("");
+  const [filled, setFilled] = useState(false);
+  const fill = () => {
+    const r = parseLesson(paste);
+    set({ category: r.category, title: r.title, summary: r.summary, body: r.body, refs: r.refs });
+    setFilled(true);
+  };
 
   const addPhotos = async (files: FileList | null) => {
     const list = [...(files ?? [])].filter((f) => f.type.startsWith("image/")).slice(0, 10 - v.images.length);
@@ -44,6 +52,24 @@ export default function LessonForm({ initial, id }: { initial: LessonInput; id?:
         });
       }}
     >
+      {!id && (
+        <details className="rounded-xl bg-accent-soft/50 p-3" open>
+          <summary className="cursor-pointer list-none text-sm font-semibold text-accent [&::-webkit-details-marker]:hidden">
+            📋 다른 곳에 쓴 글 붙여넣고 자동으로 정리하기
+          </summary>
+          <textarea
+            className="input mt-2 min-h-40 bg-white"
+            value={paste}
+            onChange={(e) => setPaste(e.target.value)}
+            placeholder={"블로그·노션·카톡·워드에 쓴 글을 통째로 붙여넣으세요.\n첫 줄은 제목, 첫 문장은 한 줄 소개가 되고, 글 속 성경 구절과 주제를 찾아 채워요."}
+          />
+          <button type="button" className="btn mt-2 w-full" disabled={!paste.trim()} onClick={fill}>
+            자동으로 정리하기
+          </button>
+          {filled && <p className="mt-2 text-xs text-accent">아래 칸을 채웠어요. 주제·제목·관련 본문을 확인하고 고친 뒤 올려 주세요.</p>}
+        </details>
+      )}
+
       <div>
         <p className="label">주제</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
