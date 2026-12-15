@@ -91,9 +91,10 @@ export default function NavLinks({
     );
   }
 
-  // 폰: 하단 탭바
+  // 폰: 하단 탭바. 홈 막대가 있는 아이폰(웹앱)에서는 아래 여백을 홈 막대 높이보다 조금 덜 두고,
+  // 양 끝 탭을 살짝 안쪽으로 모아 둥근 모서리에 이름이 걸리지 않게
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[max(env(safe-area-inset-bottom),4px)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur lg:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[max(calc(env(safe-area-inset-bottom)-18px),4px)] pl-[max(env(safe-area-inset-left),calc(env(safe-area-inset-bottom)/2.5))] pr-[max(env(safe-area-inset-right),calc(env(safe-area-inset-bottom)/2.5))] backdrop-blur lg:hidden">
       <ul className="mx-auto flex max-w-2xl">
         {items.map((it) => (
           <li key={it.href} className="flex-1">
