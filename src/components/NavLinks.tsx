@@ -93,7 +93,7 @@ export default function NavLinks({
 
   // 폰: 하단 탭바
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[max(env(safe-area-inset-bottom),4px)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur lg:hidden">
       <ul className="mx-auto flex max-w-2xl">
         {items.map((it) => (
           <li key={it.href} className="flex-1">
