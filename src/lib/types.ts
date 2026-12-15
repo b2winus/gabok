@@ -28,13 +28,17 @@ export type Announcement = {
   tags: string[];
 };
 
-/** 캘린더에서 직접 올린 일정 (events 표) */
+/** 소식·캘린더에서 직접 올린 공지·일정 (events 표). 날짜가 있으면 캘린더에도 나옴 */
 export type CalendarEvent = {
   id: string;
   category: NewsCategory;
   title: string;
+  summary: string;
   body: string;
-  start_date: string;
+  contact: string;
+  tags: string[];
+  created_at: string;
+  start_date: string | null;
   end_date: string | null;
   time: string;
   place: string;

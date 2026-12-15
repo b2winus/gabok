@@ -123,6 +123,8 @@ const ko = {
     clear: "지우기",
     notFound: "찾는 소식이 없어요.",
     noRecent: "최근 소식이 없어요.",
+    write: "새 소식",
+    posted: "새로 올린 소식",
   },
   cal: {
     weekdays: ["일", "월", "화", "수", "목", "금", "토"],
@@ -327,6 +329,8 @@ const en: Dict = {
     clear: "Clear",
     notFound: "No matching news.",
     noRecent: "No recent news.",
+    write: "New post",
+    posted: "Posted here",
   },
   cal: {
     weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
@@ -529,6 +533,8 @@ const zh: Dict = {
     clear: "清除",
     notFound: "没有找到相关消息。",
     noRecent: "暂无最新消息。",
+    write: "发布消息",
+    posted: "新发布",
   },
   cal: {
     weekdays: ["日", "一", "二", "三", "四", "五", "六"],

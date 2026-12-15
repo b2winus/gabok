@@ -225,3 +225,10 @@ create table if not exists public.events (
 );
 create index if not exists events_start_idx on public.events (start_date);
 alter table public.events enable row level security;
+
+-- v0.7: 소식 페이지에서 바로 쓰는 공지도 같은 events 표에 (날짜가 있으면 캘린더에도 나옴)
+alter table public.events alter column start_date drop not null;
+alter table public.events add column if not exists summary text not null default '';
+alter table public.events add column if not exists contact text not null default '';
+alter table public.events add column if not exists tags text[] not null default '{}';
+create index if not exists events_created_idx on public.events (created_at desc);

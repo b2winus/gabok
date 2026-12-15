@@ -35,18 +35,25 @@ export type CalEvent = {
   eventId?: string;
 };
 
-/** 직접 올린 일정 → 캘린더 일정 (공지와 같은 모양으로 보여 줌) */
+/** 직접 올린 공지·일정 → 공지 모양 */
+export function postToAnnouncement(r: CalendarEvent, when = ""): Announcement {
+  const start = r.start_date ?? "";
+  const end = start && r.end_date && r.end_date > start ? r.end_date : "";
+  return {
+    category: r.category, title: r.title, summary: r.summary ?? "", body: r.body, when, start_date: start,
+    end_date: end, time: r.time, place: r.place, address: r.address, contact: r.contact ?? "", tags: r.tags ?? [],
+  };
+}
+
+/** 직접 올린 일정 → 캘린더 일정 (날짜 있는 것만) */
 export function eventsFromTable(rows: CalendarEvent[]): CalEvent[] {
-  return rows.map((r) => {
-    const end = r.end_date && r.end_date >= r.start_date ? r.end_date : r.start_date;
-    return {
-      key: `event|${r.id}`, date: r.start_date, end, time: r.time, title: r.title, category: r.category, weekId: "", eventId: r.id,
-      announcement: {
-        category: r.category, title: r.title, summary: "", body: r.body, when: "", start_date: r.start_date,
-        end_date: end === r.start_date ? "" : end, time: r.time, place: r.place, address: r.address, contact: "", tags: [],
-      },
-    };
-  });
+  return rows
+    .filter((r) => isDate(r.start_date))
+    .map((r) => {
+      const date = r.start_date!;
+      const end = r.end_date && r.end_date >= date ? r.end_date : date;
+      return { key: `event|${r.id}`, date, end, time: r.time, title: r.title, category: r.category, weekId: "", eventId: r.id, announcement: postToAnnouncement(r) };
+    });
 }
 
 /** 정렬 (날짜 → 시각, 시각 없는 일정은 뒤로) */
