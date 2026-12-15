@@ -6,6 +6,7 @@ import { fileSize, FILE_MAX_BYTES, LESSON_CATEGORIES, LESSON_ICONS, MAX_FILES } 
 import { useI18n } from "@/components/I18nProvider";
 import { uploadImages, uploadPdfs } from "@/lib/upload-client";
 import { parseLesson } from "@/lib/lesson-parse";
+import Markdown from "@/components/Markdown";
 import { deleteLesson, saveLesson, type LessonInput } from "../actions";
 
 /** 배움터 글 쓰기·고치기 (관리 화면이라 한국어만) */
@@ -19,6 +20,7 @@ export default function LessonForm({ initial, id }: { initial: LessonInput; id?:
   const set = (patch: Partial<LessonInput>) => setV((p) => ({ ...p, ...patch }));
   const [paste, setPaste] = useState("");
   const [filled, setFilled] = useState(false);
+  const [preview, setPreview] = useState(false);
   const fill = () => {
     const r = parseLesson(paste);
     set({ category: r.category, title: r.title, summary: r.summary, body: r.body, refs: r.refs });
@@ -118,16 +120,37 @@ export default function LessonForm({ initial, id }: { initial: LessonInput; id?:
         <span className="mt-1 block text-xs text-muted">누르면 바로 성경 본문이 열려요.</span>
       </label>
 
-      <label className="block">
-        <span className="label">내용</span>
-        <textarea
-          className="input mt-1 min-h-64"
-          maxLength={20000}
-          value={v.body}
-          onChange={(e) => set({ body: e.target.value })}
-          placeholder={"배경 설명, 요약, 나눔 질문 등\n유튜브·구글 드라이브 링크를 넣으면 그 자리에 바로 보여요."}
-        />
-      </label>
+      <div>
+        <div className="flex items-center justify-between">
+          <span className="label">내용</span>
+          <div className="flex rounded-full bg-paper p-0.5 text-xs">
+            {(["write", "preview"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setPreview(m === "preview")}
+                className={`rounded-full px-3 py-1 ${preview === (m === "preview") ? "bg-white font-semibold text-ink shadow-sm" : "text-muted"}`}
+              >
+                {m === "write" ? "쓰기" : "미리보기"}
+              </button>
+            ))}
+          </div>
+        </div>
+        {preview ? (
+          <div className="mt-1 min-h-64 rounded-xl border border-line bg-white p-4">
+            {v.body.trim() ? <Markdown text={v.body} /> : <p className="text-sm text-muted">아직 내용이 없어요.</p>}
+          </div>
+        ) : (
+          <textarea
+            className="input mt-1 min-h-64"
+            maxLength={20000}
+            value={v.body}
+            onChange={(e) => set({ body: e.target.value })}
+            placeholder={"배경 설명, 요약, 나눔 질문 등\n유튜브·구글 드라이브 링크를 넣으면 그 자리에 바로 보여요."}
+          />
+        )}
+        <span className="mt-1 block text-xs text-muted">마크다운도 돼요: # 제목, **굵게**, - 목록, 1. 번호, &gt; 인용, 표. ‘미리보기’로 확인해 보세요.</span>
+      </div>
 
       <div>
         <p className="label">사진·그림 (선택, 10장까지)</p>

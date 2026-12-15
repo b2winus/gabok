@@ -106,6 +106,9 @@ function firstSentence(body: string): string {
 export function parseLesson(raw: string): ParsedLesson {
   const text = cleanText(raw);
   const lines = text.split("\n");
+  // 내용은 마크다운을 그대로 둠 (보기 화면이 마크다운을 해석해서 보여 줌)
+  const mdLines = raw.replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ").replace(/[\u200b\ufeff]/g, "").replace(/^\s*\n/, "").trimEnd().split("\n");
+  let mdRest = mdLines.join("\n").trim();
   // 제목: 첫 줄이 짧으면 (60자 이하, 주소 아님) 제목으로
   let title = "";
   let rest = text;
@@ -116,6 +119,7 @@ export function parseLesson(raw: string): ParsedLesson {
     // 첫 줄이 짧으면 제목. 그 줄에 있던 주소(영상 등)는 내용 맨 앞으로
     title = firstText;
     rest = [...firstUrls, lines.slice(1).join("\n").trim()].filter(Boolean).join("\n\n");
+    mdRest = [...firstUrls, mdLines.slice(1).join("\n").trim()].filter(Boolean).join("\n\n");
   } else {
     title = firstText.slice(0, 40) + (firstText.length > 40 ? "…" : "");
   }
@@ -123,7 +127,10 @@ export function parseLesson(raw: string): ParsedLesson {
   const label = (name: string) => {
     const re = new RegExp(`^\\s*(?:${name})\\s*[:：]\\s*(.+)$`, "m");
     const m = rest.match(re);
-    if (m) rest = rest.replace(re, "").trim();
+    if (m) {
+      rest = rest.replace(re, "").trim();
+      mdRest = mdRest.replace(new RegExp(`^\\s*(?:[*_#>-]+\\s*)*(?:${name})\\s*[:：].*$`, "m"), "").trim();
+    }
     return m?.[1].trim() ?? "";
   };
   const t2 = label("제목");
@@ -134,7 +141,7 @@ export function parseLesson(raw: string): ParsedLesson {
     category: guessCategory(title + "\n" + rest),
     title: title.slice(0, 200),
     summary: firstSentence(rest),
-    body: rest.replace(/\n{3,}/g, "\n\n").slice(0, 20000),
+    body: mdRest.replace(/\n{3,}/g, "\n\n").slice(0, 20000),
     refs: refs.join("; "),
   };
 }
