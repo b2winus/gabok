@@ -1,29 +1,41 @@
 import Link from "next/link";
 import { AnnouncementList } from "@/components/WeekView";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
+import { requireMember } from "@/lib/auth";
+import { postToAnnouncement } from "@/lib/calendar";
+import PendingMark from "@/components/PendingMark";
 import { formatDate } from "@/lib/format";
 import { getT } from "@/lib/i18n-server";
-import { NEWS_CATEGORIES, isNewsCategory, normalizeWeek, type Announcement } from "@/lib/types";
+import { NEWS_CATEGORIES, atLeast, isNewsCategory, normalizeWeek, type Announcement, type CalendarEvent } from "@/lib/types";
 
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim() : "");
 
 /** 소식: 분류별 모아보기 + 검색(글자·태그) */
 export default async function NewsPage({ searchParams }: PageProps<"/news">) {
   const sp = await searchParams;
-  const { t, lang } = await getT();
+  const [{ t, lang }, { profile }] = await Promise.all([getT(), requireMember()]);
+  const canPost = atLeast(profile, "officer");
   const q = one(sp.q);
   const tag = one(sp.tag).replace(/^#/, "");
   const searching = !!(q || tag);
   const cat = isNewsCategory(sp.c) ? sp.c : searching ? null : "youth";
 
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("weeks")
-    .select("*")
-    .eq("status", "published")
-    .order("service_date", { ascending: false, nullsFirst: false })
-    .limit(searching ? 200 : 12);
+  const [{ data }, { data: postRows }] = await Promise.all([
+    supabase
+      .from("weeks")
+      .select("*")
+      .eq("status", "published")
+      .order("service_date", { ascending: false, nullsFirst: false })
+      .limit(searching ? 200 : 12),
+    // 소식·캘린더에서 바로 올린 공지 (최근 것부터)
+    createAdminClient().from("events").select("*").order("created_at", { ascending: false }).limit(searching ? 300 : 60),
+  ]);
   const weeks = (data ?? []).map(normalizeWeek);
+  const whenOf = (r: CalendarEvent) =>
+    // 하루 일정은 날짜 칩으로 충분, 여러 날이면 기간을 적어 줌
+    r.start_date && r.end_date && r.end_date > r.start_date ? `${formatDate(r.start_date, lang)} ~ ${formatDate(r.end_date, lang)}` : "";
+  const posts = ((postRows ?? []) as CalendarEvent[]).map((r) => ({ id: r.id, a: postToAnnouncement(r, whenOf(r)) }));
 
   const needle = q.toLowerCase();
   const match = (a: Announcement) =>
@@ -35,11 +47,13 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
   const groups = weeks
     .map((w) => ({ w, items: w.announcements.filter(match) }))
     .filter((x) => x.items.length);
-  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  const myPosts = posts.filter((p) => match(p.a)).slice(0, searching ? 100 : 20);
+  const total = groups.reduce((n, g) => n + g.items.length, 0) + myPosts.length;
 
   // 자주 쓰인 태그
   const counts = new Map<string, number>();
-  for (const w of weeks) for (const a of w.announcements) for (const t of a.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+  for (const a of [...weeks.flatMap((w) => w.announcements), ...posts.map((p) => p.a)])
+    for (const t of a.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
   const popular = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([t]) => t);
 
   const href = (params: Record<string, string | null>) => {
@@ -100,7 +114,33 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
           </Link>
         </p>
       ) : (
-        <h1 className="px-1 font-serif text-2xl font-bold">{cat ? t.cats[cat] : ""}</h1>
+        <div className="flex items-center justify-between gap-2 px-1">
+          <h1 className="font-serif text-2xl font-bold">{cat ? t.cats[cat] : ""}</h1>
+          {canPost && (
+            <Link href={`/calendar/event?from=news&c=${cat ?? "youth"}`} className="btn relative py-1.5">
+              + {t.news.write}
+              <PendingMark />
+            </Link>
+          )}
+        </div>
+      )}
+
+      {myPosts.length > 0 && (
+        <section className="card">
+          <p className="label">{t.news.posted}</p>
+          <ul className="divide-y divide-line">
+            {myPosts.map((p) => (
+              <li key={p.id} className="flex items-start gap-2">
+                <div className="min-w-0 flex-1"><AnnouncementList items={[p.a]} t={t} /></div>
+                {canPost && (
+                  <Link href={`/calendar/event?from=news&id=${p.id}`} className="mt-6 shrink-0 text-xs text-accent underline underline-offset-2">
+                    {t.cal.edit}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {groups.map(({ w, items }) => (
@@ -111,7 +151,7 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
           <AnnouncementList items={items} t={t} />
         </section>
       ))}
-      {!groups.length && <p className="card text-center text-sm text-muted">{searching ? t.news.notFound : t.news.noRecent}</p>}
+      {!groups.length && !myPosts.length && <p className="card text-center text-sm text-muted">{searching ? t.news.notFound : t.news.noRecent}</p>}
     </div>
   );
 }
