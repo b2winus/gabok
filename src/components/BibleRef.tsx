@@ -124,13 +124,13 @@ function BibleSheet({ reference, parsed, onClose }: { reference: string; parsed:
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[85dvh] w-full flex-col rounded-t-3xl bg-white text-left text-ink shadow-2xl md:max-w-2xl md:rounded-3xl"
       >
-        <div className="flex items-center gap-3 border-b border-line px-5 pb-3 pt-4">
+        <div className="flex shrink-0 items-center gap-3 border-b border-line px-5 pb-3 pt-4">
           <h2 className="flex-1 font-serif text-lg font-bold leading-snug tracking-normal">{title}</h2>
           <button type="button" onClick={onClose} aria-label={t.bible.close} className="rounded-full px-2 text-2xl leading-none text-muted hover:text-ink">
             ×
           </button>
         </div>
-        <div className="flex gap-1.5 overflow-x-auto px-5 py-3" role="tablist">
+        <div className="flex shrink-0 gap-1.5 overflow-x-auto px-5 py-3" role="tablist">
           {BIBLE_VERSIONS.map((v) => (
             <button
               key={v.id}
@@ -146,7 +146,7 @@ function BibleSheet({ reference, parsed, onClose }: { reference: string; parsed:
             </button>
           ))}
         </div>
-        <div lang={version.lang} className="flex-1 overflow-y-auto px-5 pb-4 font-serif text-[17px] font-normal leading-8 tracking-normal">
+        <div lang={version.lang} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4 font-serif text-[17px] font-normal leading-8 tracking-normal">
           {loading ? (
             <p className="py-10 text-center font-sans text-sm text-muted">{t.bible.loading}</p>
           ) : state.error ? (
@@ -164,7 +164,7 @@ function BibleSheet({ reference, parsed, onClose }: { reference: string; parsed:
             <p className="py-10 text-center font-sans text-sm text-muted">{t.bible.notFound}</p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-5 py-3 text-xs font-normal tracking-normal text-muted">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-xs font-normal tracking-normal text-muted">
           <span className="font-semibold">{version.name}</span>
           {version.notice && <span>{version.notice}</span>}
           {siteUrl && (
