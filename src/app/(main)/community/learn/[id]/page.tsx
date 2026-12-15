@@ -6,10 +6,11 @@ import { getT } from "@/lib/i18n-server";
 import { atLeast } from "@/lib/types";
 import { LESSON_ICONS, lessonTarget, splitRefs, type Lesson } from "@/lib/learn";
 import { commentsFor } from "@/app/(main)/calendar/comment-actions";
-import RichText from "@/components/Embeds";
+import Markdown from "@/components/Markdown";
 import ImageGallery from "@/components/ImageGallery";
 import BibleRef from "@/components/BibleRef";
 import Comments from "@/components/Comments";
+import PdfFiles from "@/components/PdfFiles";
 import { formatDate } from "@/lib/format";
 
 export default async function LessonPage({ params }: PageProps<"/community/learn/[id]">) {
@@ -50,14 +51,19 @@ export default async function LessonPage({ params }: PageProps<"/community/learn
             ))}
           </div>
         )}
+        {l.files?.length > 0 && (
+          <div className="mt-5">
+            <PdfFiles files={l.files} />
+          </div>
+        )}
         {l.images?.length > 0 && (
           <div className="mt-5">
             <ImageGallery images={l.images} />
           </div>
         )}
         {l.body && (
-          <div className="mt-5 whitespace-pre-wrap text-[15px] leading-8 md:text-base">
-            <RichText text={l.body} />
+          <div className="mt-5">
+            <Markdown text={l.body} />
           </div>
         )}
         <div className="mt-6 border-t border-line pt-2">

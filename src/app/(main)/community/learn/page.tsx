@@ -15,7 +15,7 @@ export default async function LearnPage({ searchParams }: PageProps<"/community/
   let q = createAdminClient().from("lessons").select(LESSON_ROW).order("created_at", { ascending: false }).limit(300);
   if (cat) q = q.eq("category", cat);
   const { data } = await q;
-  const rows = (data ?? []) as Pick<Lesson, "id" | "category" | "title" | "summary" | "images" | "created_at">[];
+  const rows = (data ?? []) as Pick<Lesson, "id" | "category" | "title" | "summary" | "images" | "files" | "created_at">[];
   const raw = await commentCounts(rows.map((r) => lessonTarget(r.id)));
   const counts = Object.fromEntries(rows.map((r) => [r.id, raw[lessonTarget(r.id)] ?? 0]));
 

@@ -275,3 +275,10 @@ create table if not exists public.lessons (
 );
 create index if not exists lessons_created_idx on public.lessons (category, created_at desc);
 alter table public.lessons enable row level security;
+
+-- v0.12: 배움터 PDF 첨부 (만화·자료). 비공개 버킷 lesson-files, 50MB까지.
+-- 보기는 앱의 /api/file 이 회원 확인 후 서명 주소로 넘겨줌
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('lesson-files', 'lesson-files', false, 52428800, array['application/pdf'])
+on conflict (id) do nothing;
+alter table public.lessons add column if not exists files jsonb not null default '[]'::jsonb;

@@ -2,10 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { LESSON_CATEGORIES, LESSON_ICONS } from "@/lib/learn";
+import { fileSize, FILE_MAX_BYTES, LESSON_CATEGORIES, LESSON_ICONS, MAX_FILES } from "@/lib/learn";
 import { useI18n } from "@/components/I18nProvider";
-import { uploadImages } from "@/lib/upload-client";
+import { uploadImages, uploadPdfs } from "@/lib/upload-client";
 import { parseLesson } from "@/lib/lesson-parse";
+import Markdown from "@/components/Markdown";
 import { deleteLesson, saveLesson, type LessonInput } from "../actions";
 
 /** 배움터 글 쓰기·고치기 (관리 화면이라 한국어만) */
@@ -19,6 +20,7 @@ export default function LessonForm({ initial, id }: { initial: LessonInput; id?:
   const set = (patch: Partial<LessonInput>) => setV((p) => ({ ...p, ...patch }));
   const [paste, setPaste] = useState("");
   const [filled, setFilled] = useState(false);
+  const [preview, setPreview] = useState(false);
   const fill = () => {
     const r = parseLesson(paste);
     set({ category: r.category, title: r.title, summary: r.summary, body: r.body, refs: r.refs });
@@ -34,6 +36,22 @@ export default function LessonForm({ initial, id }: { initial: LessonInput; id?:
       setV((p) => ({ ...p, images: [...p.images, ...urls].slice(0, 10) }));
     } catch (e) {
       setError(e instanceof Error ? e.message : "사진을 올리지 못했어요.");
+    } finally {
+      setUploading("");
+    }
+  };
+
+  const addPdfs = async (files: FileList | null) => {
+    const all = [...(files ?? [])].filter((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+    const big = all.filter((f) => f.size > FILE_MAX_BYTES);
+    const list = all.filter((f) => f.size <= FILE_MAX_BYTES).slice(0, MAX_FILES - v.files.length);
+    setError(big.length ? `50MB보다 큰 파일은 올릴 수 없어요: ${big.map((f) => f.name).join(", ")}` : all.length ? "" : "PDF 파일만 올릴 수 있어요.");
+    if (!list.length) return;
+    try {
+      const done = await uploadPdfs(list, (i) => setUploading(`PDF 올리는 중… (${i + 1}/${list.length}) 큰 파일은 잠시 걸려요`));
+      setV((p) => ({ ...p, files: [...p.files, ...done].slice(0, MAX_FILES) }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "파일을 올리지 못했어요.");
     } finally {
       setUploading("");
     }
@@ -102,16 +120,37 @@ export default function LessonForm({ initial, id }: { initial: LessonInput; id?:
         <span className="mt-1 block text-xs text-muted">누르면 바로 성경 본문이 열려요.</span>
       </label>
 
-      <label className="block">
-        <span className="label">내용</span>
-        <textarea
-          className="input mt-1 min-h-64"
-          maxLength={20000}
-          value={v.body}
-          onChange={(e) => set({ body: e.target.value })}
-          placeholder={"배경 설명, 요약, 나눔 질문 등\n유튜브·구글 드라이브 링크를 넣으면 그 자리에 바로 보여요."}
-        />
-      </label>
+      <div>
+        <div className="flex items-center justify-between">
+          <span className="label">내용</span>
+          <div className="flex rounded-full bg-paper p-0.5 text-xs">
+            {(["write", "preview"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setPreview(m === "preview")}
+                className={`rounded-full px-3 py-1 ${preview === (m === "preview") ? "bg-white font-semibold text-ink shadow-sm" : "text-muted"}`}
+              >
+                {m === "write" ? "쓰기" : "미리보기"}
+              </button>
+            ))}
+          </div>
+        </div>
+        {preview ? (
+          <div className="mt-1 min-h-64 rounded-xl border border-line bg-white p-4">
+            {v.body.trim() ? <Markdown text={v.body} /> : <p className="text-sm text-muted">아직 내용이 없어요.</p>}
+          </div>
+        ) : (
+          <textarea
+            className="input mt-1 min-h-64"
+            maxLength={20000}
+            value={v.body}
+            onChange={(e) => set({ body: e.target.value })}
+            placeholder={"배경 설명, 요약, 나눔 질문 등\n유튜브·구글 드라이브 링크를 넣으면 그 자리에 바로 보여요."}
+          />
+        )}
+        <span className="mt-1 block text-xs text-muted">마크다운도 돼요: # 제목, **굵게**, - 목록, 1. 번호, &gt; 인용, 표. ‘미리보기’로 확인해 보세요.</span>
+      </div>
 
       <div>
         <p className="label">사진·그림 (선택, 10장까지)</p>
@@ -148,6 +187,39 @@ export default function LessonForm({ initial, id }: { initial: LessonInput; id?:
           )}
         </div>
         {uploading && <p className="mt-1 text-xs text-accent">{uploading}</p>}
+      </div>
+
+      <div>
+        <p className="label">PDF 자료 (선택, {MAX_FILES}개까지 · 파일당 50MB)</p>
+        <p className="mt-0.5 text-xs text-muted">만화·교재·도표 등. 회원은 앱 안에서 한 장씩 넘겨 보거나 내려받을 수 있어요.</p>
+        <div className="mt-1.5 space-y-1.5">
+          {v.files.map((f) => (
+            <div key={f.url} className="flex items-center gap-2 rounded-xl bg-paper px-3 py-2 text-sm">
+              <span>📄</span>
+              <span className="min-w-0 flex-1 truncate">{f.name}</span>
+              <span className="text-xs text-muted">{fileSize(f.size)}</span>
+              <button type="button" aria-label="파일 빼기" onClick={() => set({ files: v.files.filter((x) => x.url !== f.url) })} className="px-1 text-muted">
+                ×
+              </button>
+            </div>
+          ))}
+          {v.files.length < MAX_FILES && (
+            <label className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line py-3 text-sm text-muted hover:bg-paper ${uploading ? "pointer-events-none opacity-60" : ""}`}>
+              <span className="text-lg">📎</span>
+              <span>{uploading ? "올리는 중…" : "PDF 파일 첨부"}</span>
+              <input
+                type="file"
+                accept="application/pdf,.pdf"
+                multiple
+                className="sr-only"
+                onChange={(e) => {
+                  addPdfs(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          )}
+        </div>
       </div>
 
       {error && <p className="text-sm text-red-600">{error}</p>}

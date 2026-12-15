@@ -44,7 +44,7 @@ export function embedOf(raw: string): Kind {
   return null;
 }
 
-function Embed({ url }: { url: string }) {
+export function Embed({ url }: { url: string }) {
   const e = embedOf(url);
   const box = "my-2 block w-full overflow-hidden rounded-xl bg-black/5";
   if (!e) return null;
