@@ -29,9 +29,10 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
       <div className="card space-y-1 text-sm leading-6 text-ink/80">
         <p className="label">등급별 권한</p>
         <p><b className="text-accent">관리자</b> 모든 화면과 회원·주보 관리</p>
-        <p><b className="text-accent">임원</b> 임원 공지 쓰기·보기, 임원끼리 연락</p>
-        <p><b className="text-accent">리더</b> 맡은 가족원에게 전화·문자</p>
+        <p><b className="text-accent">교역자·부장·임원</b> 소식·일정 올리기, 모든 가족·나눔터 보기</p>
+        <p><b className="text-accent">리더</b> 맡은 가족·나눔터 공지·모임 올리기, 연락</p>
         <p><b className="text-accent">청년</b> 가족에 편성, 캘린더·공동체 보기</p>
+        <p><b className="text-accent">성도</b> 청년과 같은 권한, 가족 대신 나눔터에 편성</p>
         <p><b className="text-accent">새가족</b> 이번 주·소식·주보만 보기</p>
       </div>
 

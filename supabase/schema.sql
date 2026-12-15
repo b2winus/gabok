@@ -232,3 +232,11 @@ alter table public.events add column if not exists summary text not null default
 alter table public.events add column if not exists contact text not null default '';
 alter table public.events add column if not exists tags text[] not null default '{}';
 create index if not exists events_created_idx on public.events (created_at desc);
+
+-- v0.8: 성도 등급 (청년과 같은 급) · 나눔터 (성도 소그룹, 가족과 같은 표에서 kind 로 구분)
+alter table public.profiles drop constraint if exists profiles_grade_check;
+alter table public.profiles add constraint profiles_grade_check
+  check (grade in ('admin', 'pastor', 'director', 'officer', 'leader', 'youth', 'member', 'newcomer'));
+alter table public.families add column if not exists kind text not null default 'family';
+alter table public.families drop constraint if exists families_kind_check;
+alter table public.families add constraint families_kind_check check (kind in ('family', 'nanum'));

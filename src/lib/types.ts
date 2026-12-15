@@ -134,9 +134,9 @@ export type Profile = {
   created_at: string;
 };
 
-/** 회원 등급: 관리자 > 교역자 = 부장 = 임원 > 리더 > 청년 > 새가족 */
+/** 회원 등급: 관리자 > 교역자 = 부장 = 임원 > 리더 > 청년 = 성도 > 새가족 */
 /** 교역자·부장·임원은 같은 급 */
-export type Grade = "admin" | "pastor" | "director" | "officer" | "leader" | "youth" | "newcomer";
+export type Grade = "admin" | "pastor" | "director" | "officer" | "leader" | "youth" | "member" | "newcomer";
 export const GRADES: { value: Grade; label: string }[] = [
   { value: "admin", label: "관리자" },
   { value: "pastor", label: "교역자" },
@@ -144,14 +144,18 @@ export const GRADES: { value: Grade; label: string }[] = [
   { value: "officer", label: "임원" },
   { value: "leader", label: "리더" },
   { value: "youth", label: "청년" },
+  { value: "member", label: "성도" },
   { value: "newcomer", label: "새가족" },
 ];
-const RANK: Record<Grade, number> = { newcomer: 0, youth: 1, leader: 2, officer: 3, director: 3, pastor: 3, admin: 4 };
+const RANK: Record<Grade, number> = { newcomer: 0, youth: 1, member: 1, leader: 2, officer: 3, director: 3, pastor: 3, admin: 4 };
 /** 이 회원의 등급 (예전 데이터는 role로 보정) */
 export const gradeOf = (p: Pick<Profile, "role" | "grade">): Grade => (p.role === "admin" ? "admin" : (p.grade ?? "newcomer"));
 export const atLeast = (p: Pick<Profile, "role" | "grade">, g: Grade) => RANK[gradeOf(p)] >= RANK[g];
 
-export type Family = { id: string; name: string; leader_id: string | null; sort: number };
+/** 소그룹: 가족(청년) · 나눔터(성도) */
+export type GroupKind = "family" | "nanum";
+export type Family = { id: string; name: string; leader_id: string | null; sort: number; kind: GroupKind };
+export const GROUP_LABEL: Record<GroupKind, string> = { family: "가족", nanum: "나눔터" };
 export type FamilyPostKind = "meeting" | "notice";
 export type FamilyPost = {
   id: string;
