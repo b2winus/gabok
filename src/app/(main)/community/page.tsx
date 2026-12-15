@@ -7,7 +7,8 @@ import { canChatFamily, canEditMeetings, canViewFamily } from "@/lib/family";
 import FamilyPosts, { type PostView } from "./FamilyPosts";
 import FamilyChat from "./FamilyChat";
 import PrayerBoard, { type PrayerView } from "./PrayerBoard";
-import type { Dict } from "@/lib/i18n";
+import { nanumDict, type Dict } from "@/lib/i18n";
+import { I18nProvider } from "@/components/I18nProvider";
 
 type Person = Pick<Profile, "id" | "name" | "nickname" | "phone" | "grade" | "role" | "family_id">;
 
@@ -45,8 +46,7 @@ function PersonRow({ p, t, contact }: { p: Person; t: Dict; contact: boolean }) 
 export default async function CommunityPage({ searchParams }: PageProps<"/community">) {
   const { profile, userId } = await requireGrade("youth");
   const sp = await searchParams;
-  const { t } = await getT();
-  const c = t.community;
+  const { t: base, lang } = await getT();
   const admin = createAdminClient();
   const isOfficer = atLeast(profile, "officer");
   const who = { userId, profile };
@@ -69,6 +69,11 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
   const mine = families.find((f) => f.id === profile.family_id);
   const sel =
     visible.find((f) => f.id === sp.f) ?? mine ?? visible.find((f) => f.leader_id === userId) ?? (isOfficer ? visible[0] : undefined);
+
+  // 나눔터(성도 소그룹)를 보거나, 아직 소그룹이 없는 성도면 '가족' 대신 '나눔터'로
+  const nanum = sel ? sel.kind === "nanum" : gradeOf(profile) === "member";
+  const t = nanum ? nanumDict(lang) : base;
+  const c = t.community;
 
   const nameOf = (id: string | null) => (id && byId.get(id)?.name) || "";
   const canChat = !!sel && canChatFamily(who, sel);
@@ -108,6 +113,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
   const members = sel ? membersOf(sel.id).filter((p) => p.id !== sel.leader_id) : [];
 
   return (
+    <I18nProvider lang={lang} nanum={nanum}>
     <div className="space-y-5">
       <h1 className="px-1 pt-2 font-serif text-2xl font-bold">{c.title}</h1>
 
@@ -120,6 +126,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
               href={`/community?f=${f.id}`}
               className={`rounded-full border px-3 py-1 text-sm ${sel?.id === f.id ? "border-accent bg-accent text-white" : "border-line bg-white text-muted"}`}
             >
+              {f.kind === "nanum" && <span className="mr-1 text-xs opacity-70">{lang === "ko" ? "나눔터" : "🌿"}</span>}
               {f.name}
               {f.id === profile.family_id ? " ★" : ""}
             </Link>
@@ -170,5 +177,6 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
       />
 
     </div>
+    </I18nProvider>
   );
 }

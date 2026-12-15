@@ -12,10 +12,13 @@ const color: Record<CalEvent["category"], string> = {
   church: "bg-amber-100 text-amber-800",
   migrant: "bg-sky-100 text-sky-800",
   goel: "bg-rose-100 text-rose-800",
+  birthday: "bg-pink-50 text-pink-700",
 };
 /** 정기 예배는 언어별 이름으로 */
 const titleOf = (e: CalEvent, t: Dict, short = false) =>
-  e.service ? (short ? t.service.short[e.service] : t.service[e.service]) + (e.title && !short ? ` · ${e.title}` : "") : e.title;
+  e.category === "birthday"
+    ? short ? `🎂${e.title}` : t.cal.birthday(e.title)
+    : e.service ? (short ? t.service.short[e.service] : t.service[e.service]) + (e.title && !short ? ` · ${e.title}` : "") : e.title;
 const noteOf = (e: CalEvent, t: Dict) =>
   e.service === "sunday"
     ? t.service.sundayNote
@@ -24,7 +27,7 @@ const noteOf = (e: CalEvent, t: Dict) =>
       : e.service === "afternoon"
         ? e.time
         : t.service.gatheringNote;
-const icon = (c: CalEvent["category"]) => (c === "worship" ? "✝" : NEWS_CATEGORIES.find((x) => x.value === c)?.icon);
+const icon = (c: CalEvent["category"]) => (c === "worship" ? "✝" : c === "birthday" ? "🎂" : NEWS_CATEGORIES.find((x) => x.value === c)?.icon);
 
 
 export function MonthGrid({ from, to, month, today, events, t }: { from: string; to: string; month: string; today: string; events: CalEvent[]; t: Dict }) {
@@ -84,7 +87,7 @@ export function MonthGrid({ from, to, month, today, events, t }: { from: string;
                   <span className="ml-0.5 text-xs font-normal text-muted">({WD[weekday(e.date)]})</span>
                 </span>
                 <span className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] ${color[e.category]}`}>{icon(e.category)}</span>
-                <span className="min-w-0 flex-1 truncate text-[15px]">{e.title}</span>
+                <span className="min-w-0 flex-1 truncate text-[15px]">{titleOf(e, t)}</span>
                 <span className="shrink-0 text-xs text-muted">
                   {e.date !== e.end ? `~${Number(e.end.slice(5, 7))}/${Number(e.end.slice(8))}` : e.time}
                 </span>
@@ -115,7 +118,7 @@ export function WeekList({ from, today, events, t }: { from: string; today: stri
               {evs.map((e) => (
                 <p key={e.key} className="truncate text-sm">
                   <span className={`mr-1.5 rounded px-1.5 py-0.5 text-[11px] ${color[e.category]}`}>
-                    {icon(e.category)} {e.time || (e.date !== e.end ? t.cal.period : t.cal.allDay)}
+                    {icon(e.category)} {e.category === "birthday" ? "" : e.time || (e.date !== e.end ? t.cal.period : t.cal.allDay)}
                   </span>
                   {titleOf(e, t)}
                 </p>
@@ -146,7 +149,12 @@ export function DayDetail({ day, events, t, canEdit = false }: { day: string; ev
   return (
     <div className="space-y-3">
       {events.map((e) =>
-        e.category === "worship" ? (
+        e.category === "birthday" ? (
+          <section key={e.key} className="card flex items-center gap-3 bg-pink-50/40">
+            <span className="text-2xl">🎂</span>
+            <p className="font-semibold">{t.cal.birthday(e.title)}</p>
+          </section>
+        ) : e.category === "worship" ? (
           <Worship key={e.key} e={e} t={t} />
         ) : (
           <section key={e.key} className="card">

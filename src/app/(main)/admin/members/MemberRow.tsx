@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { BAPTISMS, GENDERS, GRADES, gradeOf, labelOf, type Family, type Grade, type Profile } from "@/lib/types";
+import { BAPTISMS, GENDERS, GRADES, GROUP_LABEL, gradeOf, labelOf, type Family, type Grade, type Profile } from "@/lib/types";
 import { removeMember, setMember } from "../actions";
 
 export default function MemberRow({ p, self, families }: { p: Profile; self: boolean; families: Family[] }) {
@@ -79,7 +79,7 @@ export default function MemberRow({ p, self, families }: { p: Profile; self: boo
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-muted">가족</span>
+            <span className="mb-1 block text-xs text-muted">{grade === "member" ? "나눔터" : "가족"}</span>
             <select
               className="input py-2"
               value={p.family_id ?? ""}
@@ -87,11 +87,19 @@ export default function MemberRow({ p, self, families }: { p: Profile; self: boo
               onChange={(e) => act(() => setMember(p.id, { family_id: e.target.value || null }))}
             >
               <option value="">— 없음</option>
-              {families.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
+              {/* 성도는 나눔터를, 청년은 가족을 먼저 */}
+              {(grade === "member" ? (["nanum", "family"] as const) : (["family", "nanum"] as const)).map((k) => {
+                const list = families.filter((f) => (f.kind ?? "family") === k);
+                return list.length ? (
+                  <optgroup key={k} label={GROUP_LABEL[k]}>
+                    {list.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null;
+              })}
             </select>
           </label>
         </div>

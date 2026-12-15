@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { atLeast, normalizeWeek, type CalendarEvent } from "@/lib/types";
-import { addDays, addMonths, eventsFromTable, eventsFromWeeks, eventsOn, isDate, sortEvents, startOfWeek, todayKST } from "@/lib/calendar";
+import { addDays, addMonths, birthdaysIn, eventsFromTable, eventsFromWeeks, eventsOn, isDate, sortEvents, startOfWeek, todayKST } from "@/lib/calendar";
 import PendingMark from "@/components/PendingMark";
 import { DayDetail, MonthGrid, WeekList } from "@/components/Calendar";
 import { getT } from "@/lib/i18n-server";
@@ -38,7 +38,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
   // 공지는 몇 달 전에 미리 올라올 수 있으므로 넉넉히 가져옴
   // 주보 공지와 직접 올린 일정을 함께 (동시에) 가져옴
   const supabase = await createClient();
-  const [{ data }, { data: rows }] = await Promise.all([
+  const [{ data }, { data: rows }, { data: people }] = await Promise.all([
     supabase
       .from("weeks")
       .select("*")
@@ -51,10 +51,13 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
       .select("*")
       .lte("start_date", to)
       .or(`start_date.gte.${from},end_date.gte.${from}`),
+    // 생일: 승인된 회원의 이름과 생년월일 (화면에는 월·일만)
+    createAdminClient().from("profiles").select("id, name, birthdate").eq("approved", true).not("birthdate", "is", null),
   ]);
   const events = sortEvents([
     ...eventsFromWeeks((data ?? []).map(normalizeWeek), from, to),
     ...eventsFromTable((rows ?? []) as CalendarEvent[]),
+    ...birthdaysIn((people ?? []) as { id: string; name: string; birthdate: string | null }[], from, to),
   ]);
 
   const prev = view === "month" ? addMonths(date, -1) : addDays(date, view === "week" ? -7 : -1);

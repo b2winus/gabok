@@ -24,7 +24,7 @@ export type CalEvent = {
   end: string;
   time: string;
   title: string;
-  category: NewsCategory | "worship";
+  category: NewsCategory | "worship" | "birthday";
   /** 연결된 주보 (없으면 "") */
   weekId: string;
   /** 정기 예배: 제목은 화면에서 언어별로 */
@@ -54,6 +54,22 @@ export function eventsFromTable(rows: CalendarEvent[]): CalEvent[] {
       const end = r.end_date && r.end_date >= date ? r.end_date : date;
       return { key: `event|${r.id}`, date, end, time: r.time, title: r.title, category: r.category, weekId: "", eventId: r.id, announcement: postToAnnouncement(r) };
     });
+}
+
+/** 회원 생일 (연도는 보이지 않게 월·일만 씀). 2월 29일생은 평년엔 2월 28일 */
+export function birthdaysIn(people: { id: string; name: string; birthdate: string | null }[], from: string, to: string): CalEvent[] {
+  const out: CalEvent[] = [];
+  const years = [...new Set([from.slice(0, 4), to.slice(0, 4)])];
+  for (const p of people) {
+    if (!p.name || !isDate(p.birthdate)) continue;
+    const md = p.birthdate.slice(5);
+    for (const y of years) {
+      const leap = Number(y) % 4 === 0 && (Number(y) % 100 !== 0 || Number(y) % 400 === 0);
+      const d = `${y}-${md === "02-29" && !leap ? "02-28" : md}`;
+      if (d >= from && d <= to) out.push({ key: `birthday|${p.id}|${y}`, date: d, end: d, time: "", title: p.name, category: "birthday", weekId: "" });
+    }
+  }
+  return out;
 }
 
 /** 정렬 (날짜 → 시각, 시각 없는 일정은 뒤로) */

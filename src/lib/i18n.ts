@@ -91,7 +91,7 @@ const ko = {
   },
   genders: { male: "남", female: "여" },
   baptisms: { baptized: "세례", confirmed: "입교", infant: "유아세례", catechumen: "학습", none: "아직 안 받음" },
-  grades: { admin: "관리자", pastor: "교역자", director: "부장", officer: "임원", leader: "리더", youth: "청년", newcomer: "새가족" },
+  grades: { admin: "관리자", pastor: "교역자", director: "부장", officer: "임원", leader: "리더", youth: "청년", member: "성도", newcomer: "새가족" },
   pending: {
     welcome: (n: string) => `${n || "청년"}님, 가입을 환영해요!`,
     body: ["임원이 확인하고 승인하면 이번 주 예배와 소식을 볼 수 있어요.", "승인 뒤 이 화면을 새로고침해 주세요."],
@@ -137,6 +137,7 @@ const ko = {
     noEventsDay: "이 날은 일정이 없어요.",
     worship: "✝ 예배",
     add: "일정 추가",
+    birthday: (n: string) => `${n}님 생일`,
     edit: "고치기",
   },
   map: {
@@ -298,7 +299,7 @@ const en: Dict = {
   },
   genders: { male: "Male", female: "Female" },
   baptisms: { baptized: "Baptized", confirmed: "Confirmed", infant: "Infant baptism", catechumen: "Catechumen", none: "Not yet" },
-  grades: { admin: "Admin", pastor: "Pastor", director: "Director", officer: "Officer", leader: "Leader", youth: "Member", newcomer: "Newcomer" },
+  grades: { admin: "Admin", pastor: "Pastor", director: "Director", officer: "Officer", leader: "Leader", youth: "Young adult", member: "Church member", newcomer: "Newcomer" },
   pending: {
     welcome: (n: string) => `Welcome${n ? `, ${n}` : ""}!`,
     body: ["Once a leader approves you, you can see this week's worship and news.", "Please refresh this page after approval."],
@@ -343,6 +344,7 @@ const en: Dict = {
     noEventsDay: "No events on this day.",
     worship: "✝ Worship",
     add: "Add event",
+    birthday: (n: string) => `${n}'s birthday`,
     edit: "Edit",
   },
   map: {
@@ -502,7 +504,7 @@ const zh: Dict = {
   },
   genders: { male: "男", female: "女" },
   baptisms: { baptized: "已受洗", confirmed: "坚信礼", infant: "婴儿洗", catechumen: "学习中", none: "尚未受洗" },
-  grades: { admin: "管理员", pastor: "传道人", director: "部长", officer: "干事", leader: "组长", youth: "青年", newcomer: "新朋友" },
+  grades: { admin: "管理员", pastor: "传道人", director: "部长", officer: "干事", leader: "组长", youth: "青年", member: "信徒", newcomer: "新朋友" },
   pending: {
     welcome: (n: string) => `${n || ""}欢迎加入！`,
     body: ["同工确认批准后，即可查看本周敬拜与消息。", "批准后请刷新此页面。"],
@@ -547,6 +549,7 @@ const zh: Dict = {
     noEventsDay: "这一天没有日程。",
     worship: "✝ 敬拜",
     add: "添加日程",
+    birthday: (n: string) => `${n}的生日`,
     edit: "编辑",
   },
   map: {
@@ -639,4 +642,26 @@ export function pickLang(cookie: string | undefined, acceptLanguage: string | nu
   if (first.startsWith("zh")) return "zh";
   if (first.startsWith("en")) return "en";
   return "ko";
+}
+
+// ── 나눔터: 성도 소그룹은 공동체 화면의 '가족'을 '나눔터'로 바꿔 부름 ──
+const NANUM_RULES: Record<Lang, [RegExp, string][]> = {
+  ko: [[/가족모임/g, "나눔터 모임"], [/가족원/g, "나눔터 식구"], [/가족/g, "나눔터"], [/가복청년 전체/g, "전체"]],
+  en: [[/family group/g, "Nanum group"], [/Family group/g, "Nanum group"], [/families/g, "Nanum groups"], [/Families/g, "Nanum groups"], [/family/g, "Nanum group"], [/Family/g, "Nanum group"]],
+  zh: [[/家庭/g, "分享小组"]],
+};
+
+function relabel<T>(v: T, rules: [RegExp, string][]): T {
+  const fix = (s: string) => rules.reduce((acc, [re, to]) => acc.replace(re, to), s);
+  if (typeof v === "string") return fix(v) as T;
+  if (typeof v === "function") return ((...a: unknown[]) => relabel((v as (...x: unknown[]) => unknown)(...a), rules)) as T;
+  if (v && typeof v === "object" && !Array.isArray(v))
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, relabel(x, rules)])) as T;
+  return v;
+}
+
+/** 나눔터 화면용 사전 (공동체 글귀만 바꿈) */
+export function nanumDict(lang: Lang): Dict {
+  const t = DICTS[lang];
+  return { ...t, community: relabel(t.community, NANUM_RULES[lang]) };
 }

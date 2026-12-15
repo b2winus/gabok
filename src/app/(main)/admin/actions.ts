@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
-import type { Grade, Week } from "@/lib/types";
+import type { Grade, GroupKind, Week } from "@/lib/types";
 import { parsePasted } from "@/lib/extract";
 import { insertDraftWeek } from "@/lib/weeks";
 
@@ -74,12 +74,12 @@ export async function setMember(
   return { ok: true };
 }
 
-export async function saveFamily(input: { id?: string; name: string; leader_id: string | null }) {
+export async function saveFamily(input: { id?: string; name: string; leader_id: string | null; kind?: GroupKind }) {
   await requireAdmin();
   const name = input.name.trim();
-  if (!name) return { error: "가족 이름을 적어 주세요." };
+  if (!name) return { error: "이름을 적어 주세요." };
   const admin = createAdminClient();
-  const row = { name, leader_id: input.leader_id || null };
+  const row = { name, leader_id: input.leader_id || null, ...(input.kind === "nanum" || input.kind === "family" ? { kind: input.kind } : {}) };
   let id = input.id;
   if (id) {
     const { error } = await admin.from("families").update(row).eq("id", id);
