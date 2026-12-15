@@ -32,7 +32,7 @@ export default async function WelcomePage() {
     <div className="min-h-screen bg-paper">
       {/* 히어로 */}
       <section className="relative isolate flex min-h-[92svh] flex-col overflow-hidden text-white md:min-h-[100svh]">
-        <div className="absolute inset-0 -z-10">
+        <div className="absolute inset-0 -z-10 [transform:translateZ(0)]">
           <Hero priority position="47% 60%" tall="(max-width: 767px), (orientation: portrait)" tallPosition="50% 55%" />
           {/* 위쪽 하늘에 글씨가 잘 보이도록 */}
           <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#0b2621]/75 via-[#0b2621]/35 to-transparent" />
@@ -44,7 +44,7 @@ export default async function WelcomePage() {
               <LangSwitch tone="dark" />
               <Link
                 href={cta.href}
-                className="rounded-full border border-white/40 px-3.5 py-1.5 text-xs backdrop-blur hover:bg-white/10"
+                className="rounded-full border border-white/40 bg-black/15 px-3.5 py-1.5 text-xs hover:bg-white/10"
               >
                 {user ? w.enter : w.login}
               </Link>
@@ -58,7 +58,7 @@ export default async function WelcomePage() {
             <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#f3d9a4]/70" />
           </p>
           <h1
-            className="gabok-fade mt-6 font-serif text-[3rem] font-bold leading-[1.2] tracking-tight drop-shadow-[0_2px_18px_rgba(0,0,0,0.3)] md:text-[4.5rem]"
+            className="gabok-fade mt-6 font-serif text-[3rem] font-bold leading-[1.2] tracking-tight text-shadow-[0_2px_18px_rgba(0,0,0,0.3)] md:text-[4.5rem]"
             style={{ animationDelay: "0.2s" }}
           >
             {w.heroLines.map((line, i) => (
@@ -67,15 +67,23 @@ export default async function WelcomePage() {
               </span>
             ))}
           </h1>
-          <p className="gabok-fade mt-5 font-serif text-sm tracking-[0.2em] text-[#f3d9a4] drop-shadow-[0_1px_6px_rgba(0,0,0,0.55)]" style={{ animationDelay: "0.35s" }}>
+          <p className="gabok-fade mt-5 font-serif text-sm tracking-[0.2em] text-[#f3d9a4] text-shadow-[0_1px_6px_rgba(0,0,0,0.55)]" style={{ animationDelay: "0.35s" }}>
             {w.reference}
           </p>
           <p
-            className="gabok-fade mx-auto mt-5 max-w-md text-[15px] leading-7 text-white/90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.5)] md:max-w-xl md:text-lg md:leading-8"
+            className="gabok-fade mx-auto mt-5 max-w-md text-[15px] leading-7 text-white/90 text-shadow-[0_1px_8px_rgba(0,0,0,0.5)] md:max-w-xl md:text-lg md:leading-8"
             style={{ animationDelay: "0.45s" }}
           >
-            {w.intro[0]}
-            <br className="hidden sm:block" /> {w.intro[1]}
+            {w.intro.map((line, i) => (
+              <span key={i} className="block text-balance">
+                {line.split("|").map((part, j) => (
+                  <span key={j}>
+                    {j > 0 && " "}
+                    <span className="inline-block">{part}</span>
+                  </span>
+                ))}
+              </span>
+            ))}
           </p>
           <div className="gabok-fade mt-8 flex justify-center gap-2" style={{ animationDelay: "0.7s" }}>
             <Link
@@ -86,7 +94,7 @@ export default async function WelcomePage() {
             </Link>
             <a
               href="#word"
-              className="rounded-full border border-white/35 bg-white/5 px-6 py-3 text-sm font-semibold backdrop-blur transition hover:bg-white/15"
+              className="rounded-full border border-white/35 bg-black/15 px-6 py-3 text-sm font-semibold transition hover:bg-white/15"
             >
               {w.readWord}
             </a>
