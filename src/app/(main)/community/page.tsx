@@ -10,6 +10,8 @@ import PrayerBoard, { type PrayerView } from "./PrayerBoard";
 import { nanumDict, type Dict } from "@/lib/i18n";
 import { I18nProvider } from "@/components/I18nProvider";
 import LessonList, { LESSON_ROW } from "./learn/LessonList";
+import { SQUARE_COLUMNS, toView } from "@/lib/square";
+import { Avatar } from "@/components/Square";
 import type { Lesson } from "@/lib/learn";
 
 type Person = Pick<Profile, "id" | "name" | "nickname" | "phone" | "grade" | "role" | "family_id">;
@@ -88,7 +90,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
     ...(prayerFamilies.length ? [`and(scope.eq.family,family_id.in.(${prayerFamilies.map((f) => f.id).join(",")}))`] : []),
   ].join(",");
 
-  const [postsRes, chatRes, prayersRes, lessonsRes] = await Promise.all([
+  const [postsRes, chatRes, prayersRes, lessonsRes, squareRes] = await Promise.all([
     sel
       ? admin.from("family_posts").select("*").eq("family_id", sel.id).order("created_at", { ascending: false }).limit(200)
       : Promise.resolve({ data: [] }),
@@ -98,7 +100,10 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
     admin.from("prayers").select("*").or(prayerOr).order("created_at", { ascending: false }).limit(100),
     // 배움터 최근 글 (표가 아직 없으면 비어 있음)
     admin.from("lessons").select(LESSON_ROW).order("created_at", { ascending: false }).limit(3),
+    // 광장 최근 이야기
+    admin.from("square_posts").select(SQUARE_COLUMNS).is("root_id", null).eq("deleted", false).order("last_at", { ascending: false }).limit(3),
   ]);
+  const square = ((squareRes.data ?? []) as unknown as Parameters<typeof toView>[0][]).map(toView);
   const lessons = (lessonsRes.data ?? []) as Pick<Lesson, "id" | "category" | "title" | "summary" | "images" | "files" | "created_at">[];
   const posts: PostView[] = ((postsRes.data ?? []) as FamilyPost[]).map((p) => ({ ...p, author: nameOf(p.author_id) }));
   const chat = ((chatRes.data ?? []) as FamilyMessage[]).reverse();
@@ -145,6 +150,34 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
         )}
         <Link href="/community/learn" className="btn-ghost mt-2 w-full">
           {t.learn.more} →
+        </Link>
+      </section>
+
+      {/* 광장: 회원 누구나 쓰는 이야기 */}
+      <section className="card relative overflow-hidden">
+        <span aria-hidden className="pointer-events-none absolute -right-4 -top-6 text-7xl opacity-10">🏛️</span>
+        <p className="label">{t.square.sub}</p>
+        <h2 className="mt-1 font-serif text-xl font-bold">{t.square.title}</h2>
+        {square.length ? (
+          <ul className="mt-1 divide-y divide-line">
+            {square.map((p) => (
+              <li key={p.id}>
+                <Link href={`/community/square/${p.id}`} className="flex items-start gap-2.5 py-3 hover:opacity-80">
+                  <Avatar name={p.name} small />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs text-muted">{p.name}</p>
+                    <p className="line-clamp-2 text-sm leading-6">{p.body}</p>
+                  </div>
+                  {p.reply_count > 0 && <span className="shrink-0 text-xs text-accent">💬 {p.reply_count}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-muted">{t.square.empty}</p>
+        )}
+        <Link href="/community/square" className="btn-ghost mt-2 w-full">
+          {t.square.go} →
         </Link>
       </section>
 
