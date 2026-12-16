@@ -282,3 +282,19 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('lesson-files', 'lesson-files', false, 52428800, array['application/pdf'])
 on conflict (id) do nothing;
 alter table public.lessons add column if not exists files jsonb not null default '[]'::jsonb;
+
+-- v0.13: 광장 (회원 누구나 글 500자, 댓글·답글 스레드). 맨 위 글은 root_id 없음
+create table if not exists public.square_posts (
+  id uuid primary key default gen_random_uuid(),
+  root_id uuid references public.square_posts(id) on delete cascade,
+  parent_id uuid references public.square_posts(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 500),
+  deleted boolean not null default false,
+  reply_count int not null default 0,
+  last_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+create index if not exists square_root_idx on public.square_posts (root_id, created_at);
+create index if not exists square_last_idx on public.square_posts (last_at desc) where root_id is null;
+alter table public.square_posts enable row level security;
