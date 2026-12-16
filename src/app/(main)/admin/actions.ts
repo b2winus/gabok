@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { allMembers, notify } from "@/lib/push";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -14,7 +16,9 @@ type WeekInput = Pick<
 >;
 
 export async function saveWeek(id: string, input: WeekInput, publish?: boolean) {
-  await requireAdmin();
+  const me = await requireAdmin();
+  // 처음 게시할 때만 알림
+  const { data: before } = publish === true ? await createAdminClient().from("weeks").select("status").eq("id", id).maybeSingle() : { data: null };
   const update: Record<string, unknown> = {
     ...input,
     service_date: input.service_date || null,
@@ -28,6 +32,17 @@ export async function saveWeek(id: string, input: WeekInput, publish?: boolean) 
   const { error } = await createAdminClient().from("weeks").update(update).eq("id", id);
   if (error) return { error: error.message };
   revalidatePath("/", "layout");
+  if (publish === true && before && before.status !== "published") {
+    const date = input.service_date ? `${Number(input.service_date.slice(5, 7))}월 ${Number(input.service_date.slice(8))}일 ` : "";
+    after(async () =>
+      notify(await allMembers(me.userId), "news", {
+        title: `⛪ ${date}주보가 올라왔어요`,
+        body: [input.title, input.sermon?.title].filter(Boolean).join(" · "),
+        url: `/weeks/${id}`,
+        tag: `week-${id}`,
+      }),
+    );
+  }
   return { ok: true };
 }
 

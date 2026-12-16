@@ -298,3 +298,37 @@ create table if not exists public.square_posts (
 create index if not exists square_root_idx on public.square_posts (root_id, created_at);
 create index if not exists square_last_idx on public.square_posts (last_at desc) where root_id is null;
 alter table public.square_posts enable row level security;
+
+-- v0.14: 회원에게 공지·주보 보내기 (받은 소식함)
+create table if not exists public.shares (
+  id uuid primary key default gen_random_uuid(),
+  from_id uuid not null references public.profiles(id) on delete cascade,
+  to_id uuid not null references public.profiles(id) on delete cascade,
+  title text not null default '' check (char_length(title) <= 200),
+  body text not null default '' check (char_length(body) <= 2000),
+  path text not null check (char_length(path) between 1 and 300),
+  note text not null default '' check (char_length(note) <= 200),
+  read_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists shares_to_idx on public.shares (to_id, created_at desc);
+create index if not exists shares_from_idx on public.shares (from_id, created_at desc);
+alter table public.shares enable row level security;
+
+-- v0.15: 푸시 알림 (받은 소식·광장 답글·새 소식/주보). VAPID 키는 서버가 처음 쓸 때 만들어 app_config에 보관
+create table if not exists public.app_config (
+  key text primary key,
+  value jsonb not null
+);
+alter table public.app_config enable row level security;
+create table if not exists public.push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists push_user_idx on public.push_subscriptions (user_id);
+alter table public.push_subscriptions enable row level security;
+alter table public.profiles add column if not exists notify jsonb not null default '{"inbox": true, "replies": true, "news": true}'::jsonb;

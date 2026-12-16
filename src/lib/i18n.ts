@@ -42,7 +42,9 @@ const ko = {
     zoom: "확대",
     fail: "파일을 열지 못했어요. ‘받기’로 열어 보세요.",
   },
-  share: { button: "공유", copied: "복사했어요", copy: "내용·링크 복사", sms: "문자", email: "이메일", week: "주보 공유" },
+  share: { button: "공유", copied: "복사했어요", to: "공유하기", link: "링크 복사", copy: "내용 복사", close: "닫기", week: "주보 공유", search: "회원 이름 검색", note: "한마디 덧붙이기 (선택)", send: (n: number) => `${n}명에게 보내기`, sentTo: (n: number) => `${n}명에게 보냈어요`, members: "회원에게 보내기" },
+  notify: { title: "알림", turnOn: "이 기기에서 알림 켜기", turnOff: "이 기기 알림 끄기", test: "시험 알림 보내기", offText: "회원이 소식을 보내 주거나, 광장에 내 글에 답글이 달리거나, 새 소식·주보가 올라오면 알려 드려요.", onText: "이 기기에서 알림을 받고 있어요.", denied: "알림이 막혀 있어요. 휴대폰 설정 → 알림에서 가복청년을 허용해 주세요.", iosHome: "아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있어요. Safari 공유 버튼 → ‘홈 화면에 추가’ 후, 홈 화면 아이콘으로 열어 켜 주세요.", unsupported: "이 브라우저는 알림을 지원하지 않아요.", fail: "알림을 켜지 못했어요.", kinds: { inbox: "회원이 보내 준 소식", replies: "광장 내 글에 달린 답글", news: "새 소식·주보" } },
+  inbox: { title: "받은 소식함", empty: "아직 받은 소식이 없어요. 회원이 공지나 주보를 보내 주면 여기에 모여요.", sent: "님이 보냄", open: "열어 보기", remove: "지우기" },
   square: {
     title: "광장",
     sub: "누구나 이야기를 꺼내고 함께 나눠요",
@@ -301,7 +303,9 @@ const en: Dict = {
     zoom: "Zoom",
     fail: "Couldn’t open the file. Try “Download”.",
   },
-  share: { button: "Share", copied: "Copied", copy: "Copy text & link", sms: "Text message", email: "Email", week: "Share bulletin" },
+  share: { button: "Share", copied: "Copied", to: "Share to", link: "Copy link", copy: "Copy text", close: "Close", week: "Share bulletin", search: "Search members", note: "Add a message (optional)", send: (n: number) => `Send to ${n}`, sentTo: (n: number) => `Sent to ${n}`, members: "Send to members" },
+  notify: { title: "Notifications", turnOn: "Turn on notifications on this device", turnOff: "Turn off on this device", test: "Send a test", offText: "Get notified when a member sends you something, someone replies to you in the Square, or new news or a bulletin is posted.", onText: "Notifications are on for this device.", denied: "Notifications are blocked. Allow them for this app in your phone’s Settings → Notifications.", iosHome: "On iPhone, notifications work only in the app added to the Home Screen. In Safari tap Share → ‘Add to Home Screen’, open it from the icon, then turn them on.", unsupported: "This browser doesn’t support notifications.", fail: "Couldn’t turn on notifications.", kinds: { inbox: "Sent to me by members", replies: "Replies to me in the Square", news: "New news & bulletins" } },
+  inbox: { title: "Inbox", empty: "Nothing yet. When members send you a notice or bulletin, it shows up here.", sent: "sent", open: "Open", remove: "Remove" },
   square: {
     title: "Square",
     sub: "Start a conversation and share together",
@@ -554,7 +558,9 @@ const zh: Dict = {
     zoom: "放大",
     fail: "无法打开文件，请尝试“下载”。",
   },
-  share: { button: "分享", copied: "已复制", copy: "复制内容和链接", sms: "短信", email: "邮件", week: "分享周报" },
+  share: { button: "分享", copied: "已复制", to: "分享到", link: "复制链接", copy: "复制内容", close: "关闭", week: "分享周报", search: "搜索成员", note: "附言（可选）", send: (n: number) => `发送给 ${n} 人`, sentTo: (n: number) => `已发送给 ${n} 人`, members: "发送给成员" },
+  notify: { title: "通知", turnOn: "在此设备开启通知", turnOff: "关闭此设备通知", test: "发送测试通知", offText: "有成员发给你内容、广场里有人回复你、或有新消息和周报时通知你。", onText: "此设备已开启通知。", denied: "通知被阻止了。请在手机设置 → 通知中允许本应用。", iosHome: "iPhone 只能在添加到主屏幕的应用中接收通知。请在 Safari 点分享 → “添加到主屏幕”，从图标打开后再开启。", unsupported: "此浏览器不支持通知。", fail: "无法开启通知。", kinds: { inbox: "成员发给我的", replies: "广场里回复我的", news: "新消息和周报" } },
+  inbox: { title: "收件箱", empty: "还没有收到内容。成员发给你的公告或周报会出现在这里。", sent: "发送", open: "打开", remove: "删除" },
   square: {
     title: "广场",
     sub: "随时开启话题，一起分享",
@@ -807,7 +813,9 @@ const bn: Dict = {
     zoom: "বড় করুন",
     fail: "ফাইলটি খোলা যায়নি। “ডাউনলোড” চেষ্টা করুন।",
   },
-  share: { button: "শেয়ার", copied: "কপি হয়েছে", copy: "লেখা ও লিংক কপি", sms: "এসএমএস", email: "ইমেইল", week: "বুলেটিন শেয়ার" },
+  share: { button: "শেয়ার", copied: "কপি হয়েছে", to: "শেয়ার করুন", link: "লিংক কপি", copy: "লেখা কপি", close: "বন্ধ", week: "বুলেটিন শেয়ার", search: "সদস্য খুঁজুন", note: "একটি বার্তা যোগ করুন (ঐচ্ছিক)", send: (n: number) => `${n} জনকে পাঠান`, sentTo: (n: number) => `${n} জনকে পাঠানো হয়েছে`, members: "সদস্যদের পাঠান" },
+  notify: { title: "নোটিফিকেশন", turnOn: "এই ডিভাইসে নোটিফিকেশন চালু করুন", turnOff: "এই ডিভাইসে বন্ধ করুন", test: "পরীক্ষা পাঠান", offText: "কোনো সদস্য কিছু পাঠালে, চত্বরে কেউ উত্তর দিলে, বা নতুন খবর/বুলেটিন এলে জানানো হবে।", onText: "এই ডিভাইসে নোটিফিকেশন চালু আছে।", denied: "নোটিফিকেশন বন্ধ করা আছে। ফোনের সেটিংস → নোটিফিকেশনে অনুমতি দিন।", iosHome: "আইফোনে শুধু হোম স্ক্রিনে যোগ করা অ্যাপে নোটিফিকেশন আসে। Safari-তে শেয়ার → ‘Add to Home Screen’, তারপর আইকন থেকে খুলে চালু করুন।", unsupported: "এই ব্রাউজারে নোটিফিকেশন নেই।", fail: "নোটিফিকেশন চালু করা যায়নি।", kinds: { inbox: "সদস্যরা যা পাঠিয়েছেন", replies: "চত্বরে আমার উত্তর", news: "নতুন খবর ও বুলেটিন" } },
+  inbox: { title: "ইনবক্স", empty: "এখনও কিছু আসেনি। সদস্যরা নোটিশ বা বুলেটিন পাঠালে এখানে দেখা যাবে।", sent: "পাঠিয়েছেন", open: "খুলুন", remove: "মুছুন" },
   square: {
     title: "চত্বর",
     sub: "যে কেউ কথা শুরু করুন, একসাথে ভাগ করুন",

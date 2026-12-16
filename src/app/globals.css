@@ -137,3 +137,11 @@ body {
   /* 동작 줄이기를 켠 기기(아이폰에서 흔함)에서도 탭 아이콘은 작게 통 튀는 정도로만 */
   .gabok-pop, [class*="gabok-pop-"] { animation: gabok-pop-soft 0.35s ease-out !important; filter: none !important; }
 }
+
+/* 공유 시트: 아래에서 올라옴 */
+@keyframes gabok-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.gabok-sheet { animation: gabok-sheet-up 0.22s ease-out; }
+@media (prefers-reduced-motion: reduce) { .gabok-sheet { animation: none; } }

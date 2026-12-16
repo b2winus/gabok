@@ -5,6 +5,8 @@ import MapLink, { ResetMapApp } from "@/components/MapLink";
 import LangSwitch from "@/components/LangSwitch";
 import { gradeOf } from "@/lib/types";
 import { getT } from "@/lib/i18n-server";
+import NotifySettings from "@/components/NotifySettings";
+import { prefsOf } from "@/lib/push";
 
 export default async function MePage() {
   const { profile } = await requireMember();
@@ -18,6 +20,7 @@ export default async function MePage() {
         </span>
       </h1>
       <MyProfile profile={profile} />
+      <NotifySettings initial={prefsOf((profile as unknown as { notify?: unknown }).notify)} />
       <section className="card flex items-center justify-between gap-3">
         <p className="label">{t.lang.title}</p>
         <LangSwitch full />
