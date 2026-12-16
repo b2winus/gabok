@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { notify } from "@/lib/push";
 import { getSession } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { atLeast } from "@/lib/types";
@@ -34,11 +36,17 @@ export async function postSquare(body: string, parentId?: string): Promise<{ err
   if (text.length > SQUARE_MAX) return { error: `${SQUARE_MAX}자까지 쓸 수 있어요.` };
   const admin = createAdminClient();
   let root_id: string | null = null;
+  let notifyTo: string[] = [];
   if (parentId) {
     if (!isId(parentId)) return { error: "글을 찾지 못했어요." };
-    const { data: parent } = await admin.from("square_posts").select("id, root_id").eq("id", parentId).maybeSingle();
+    const { data: parent } = await admin.from("square_posts").select("id, root_id, user_id").eq("id", parentId).maybeSingle();
     if (!parent) return { error: "글이 지워졌어요." };
     root_id = parent.root_id ?? parent.id;
+    notifyTo = [parent.user_id as string];
+    if (parent.root_id) {
+      const { data: root } = await admin.from("square_posts").select("user_id").eq("id", parent.root_id).maybeSingle();
+      if (root) notifyTo.push(root.user_id as string);
+    }
   }
   const { data, error } = await admin
     .from("square_posts")
@@ -46,7 +54,14 @@ export async function postSquare(body: string, parentId?: string): Promise<{ err
     .select("id")
     .maybeSingle();
   if (error) return { error: error.message.includes("square_posts") ? "광장 표가 아직 없어요. 관리자에게 알려 주세요." : error.message };
-  if (root_id) await touchRoot(root_id, true);
+  if (root_id) {
+    await touchRoot(root_id, true);
+    const who = s.profile.nickname || s.profile.name || "회원";
+    const rid = root_id;
+    after(() =>
+      notify(notifyTo.filter((u) => u !== s.userId), "replies", { title: `💬 ${who}님이 답글을 달았어요`, body: text, url: `/community/square/${rid}`, tag: `square-${rid}` }),
+    );
+  }
   revalidatePath("/community/square");
   return { id: data?.id };
 }

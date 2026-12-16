@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { allMembers, notify } from "@/lib/push";
 import { getSession } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { atLeast, isNewsCategory } from "@/lib/types";
@@ -55,12 +57,24 @@ export async function saveEvent(input: EventInput, id?: string): Promise<{ error
     images: (input.images ?? []).filter((u) => typeof u === "string" && /^\/api\/img\/\d{4}-\d{2}\/[0-9a-f-]{36}\.(jpg|png|webp|gif)$/.test(u)).slice(0, 10),
   };
   const admin = createAdminClient();
-  const { error } = id
-    ? await admin.from("events").update({ ...row, updated_at: new Date().toISOString() }).eq("id", id)
-    : await admin.from("events").insert({ ...row, author_id: s.userId });
+  const { data: made, error } = id
+    ? await admin.from("events").update({ ...row, updated_at: new Date().toISOString() }).eq("id", id).select("id").maybeSingle()
+    : await admin.from("events").insert({ ...row, author_id: s.userId }).select("id").maybeSingle();
   if (error) return { error: error.message.includes("events") ? "일정 표가 아직 없어요. 관리자에게 알려 주세요." : error.message };
   revalidatePath("/calendar");
   revalidatePath("/news");
+  // 새로 올린 소식만 알림 (고칠 때는 X)
+  if (!id && made?.id) {
+    const newId = made.id as string;
+    after(async () =>
+      notify(await allMembers(s.userId), "news", {
+        title: `📢 ${row.title}`,
+        body: row.summary || row.body.slice(0, 120),
+        url: `/news?c=${row.category}#e-${newId}`,
+        tag: `news-${newId}`,
+      }),
+    );
+  }
   return { date: row.start_date };
 }
 
