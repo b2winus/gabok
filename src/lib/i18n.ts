@@ -42,6 +42,7 @@ const ko = {
     zoom: "확대",
     fail: "파일을 열지 못했어요. ‘받기’로 열어 보세요.",
   },
+  share: { button: "공유", copied: "복사했어요", copy: "내용·링크 복사", sms: "문자", email: "이메일", week: "주보 공유" },
   square: {
     title: "광장",
     sub: "누구나 이야기를 꺼내고 함께 나눠요",
@@ -300,6 +301,7 @@ const en: Dict = {
     zoom: "Zoom",
     fail: "Couldn’t open the file. Try “Download”.",
   },
+  share: { button: "Share", copied: "Copied", copy: "Copy text & link", sms: "Text message", email: "Email", week: "Share bulletin" },
   square: {
     title: "Square",
     sub: "Start a conversation and share together",
@@ -552,6 +554,7 @@ const zh: Dict = {
     zoom: "放大",
     fail: "无法打开文件，请尝试“下载”。",
   },
+  share: { button: "分享", copied: "已复制", copy: "复制内容和链接", sms: "短信", email: "邮件", week: "分享周报" },
   square: {
     title: "广场",
     sub: "随时开启话题，一起分享",
@@ -804,6 +807,7 @@ const bn: Dict = {
     zoom: "বড় করুন",
     fail: "ফাইলটি খোলা যায়নি। “ডাউনলোড” চেষ্টা করুন।",
   },
+  share: { button: "শেয়ার", copied: "কপি হয়েছে", copy: "লেখা ও লিংক কপি", sms: "এসএমএস", email: "ইমেইল", week: "বুলেটিন শেয়ার" },
   square: {
     title: "চত্বর",
     sub: "যে কেউ কথা শুরু করুন, একসাথে ভাগ করুন",

@@ -6,6 +6,8 @@ import MapLink from "@/components/MapLink";
 import { NEWS_CATEGORIES, type Announcement, type Week } from "@/lib/types";
 import { formatDate } from "@/lib/format";
 import { DICTS, type Dict, type Lang } from "@/lib/i18n";
+import ShareButton, { OpenFromHash } from "@/components/ShareButton";
+import { announcementText, weekText } from "@/lib/share";
 
 export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang: Lang }) {
   const { sermon } = week;
@@ -29,9 +31,18 @@ export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang:
           {gathering ? "🌱" : "⛪"} {gathering ? t.service.gathering : t.service.sunday}
           <span className="font-normal opacity-75">· {gathering ? t.service.gatheringNote : t.service.sundayNote}</span>
         </p>
-        <h1 className="mt-1 font-serif text-2xl font-bold leading-snug">
-          {week.title || t.week.defaultTitle}
-        </h1>
+        <div className="mt-1 flex items-start gap-2">
+          <h1 className="min-w-0 flex-1 font-serif text-2xl font-bold leading-snug">
+            {week.title || t.week.defaultTitle}
+          </h1>
+          <ShareButton
+            className="mt-1 shrink-0 border border-line bg-white px-2.5 py-1"
+            title={week.title || t.week.defaultTitle}
+            text={weekText(week, formatDate(week.service_date, "ko"), gathering ? DICTS.ko.service.gathering : DICTS.ko.service.sunday)}
+            path={`/weeks/${week.id}`}
+          />
+        </div>
+        <OpenFromHash />
       </div>
 
       <div
@@ -123,7 +134,12 @@ export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang:
                 <p className="label">
                   {c.icon} {t.cats[c.value]}
                 </p>
-                <AnnouncementList items={items} t={t} />
+                <AnnouncementList
+                  items={items}
+                  t={t}
+                  sharePath={`/weeks/${week.id}`}
+                  anchors={items.map((a) => `a${week.announcements.indexOf(a)}`)}
+                />
               </section>
             );
           })}
@@ -158,16 +174,22 @@ export function AnnouncementList({
   open = false,
   linkDates = true,
   t = DICTS.ko,
+  sharePath,
+  anchors,
 }: {
   t?: Dict;
   items: Announcement[];
   open?: boolean;
   linkDates?: boolean;
+  /** 공유할 때 보낼 앱 주소 (없으면 공유 버튼 없음) */
+  sharePath?: string;
+  /** 공지마다 붙일 #주소 (공유 링크로 들어오면 그 공지가 펼쳐짐) */
+  anchors?: string[];
 }) {
   return (
     <ul className="mt-3 divide-y divide-line">
       {items.map((a, i) => (
-        <li key={i}>
+        <li key={i} id={anchors?.[i]} className="scroll-mt-20">
           <details className="group py-3" open={open}>
             <summary className="flex cursor-pointer list-none items-start gap-2 [&::-webkit-details-marker]:hidden">
               <div className="min-w-0 flex-1">
@@ -223,8 +245,10 @@ export function AnnouncementList({
           {(a.tags?.length > 0 ||
             (linkDates && a.start_date) ||
             a.place ||
-            a.address) && (
-            <div className="-mt-1 mb-3 flex flex-wrap gap-1">
+            a.address ||
+            sharePath) && (
+            <div className="-mt-1 mb-3 flex items-start gap-2">
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
               {linkDates && a.start_date && (
                 <Link
                   href={`/calendar?view=day&date=${a.start_date}`}
@@ -247,6 +271,15 @@ export function AnnouncementList({
                   #{t}
                 </Link>
               ))}
+              </div>
+              {sharePath && (
+                <ShareButton
+                  className="shrink-0"
+                  title={a.title}
+                  text={announcementText(a)}
+                  path={anchors?.[i] ? `${sharePath}#${anchors[i]}` : sharePath}
+                />
+              )}
             </div>
           )}
         </li>
