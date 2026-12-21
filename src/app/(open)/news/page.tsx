@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { AnnouncementList } from "@/components/WeekView";
 import { OpenFromHash } from "@/components/ShareButton";
-import { createAdminClient, createClient } from "@/lib/supabase/server";
-import { requireMember } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/auth";
 import { postToAnnouncement } from "@/lib/calendar";
 import { supersededKeys } from "@/lib/dedupe";
 import PendingMark from "@/components/PendingMark";
@@ -15,14 +15,14 @@ const one = (v: string | string[] | undefined) => (typeof v === "string" ? v.tri
 /** 소식: 분류별 모아보기 + 검색(글자·태그) */
 export default async function NewsPage({ searchParams }: PageProps<"/news">) {
   const sp = await searchParams;
-  const [{ t, lang }, { profile }] = await Promise.all([getT(), requireMember()]);
-  const canPost = atLeast(profile, "officer");
+  const [{ t, lang }, viewer] = await Promise.all([getT(), getViewer()]);
+  const canPost = !!viewer && atLeast(viewer.profile, "officer");
   const q = one(sp.q);
   const tag = one(sp.tag).replace(/^#/, "");
   const searching = !!(q || tag);
   const cat = isNewsCategory(sp.c) ? sp.c : searching ? null : "youth";
 
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const [{ data }, { data: postRows }] = await Promise.all([
     supabase
       .from("weeks")

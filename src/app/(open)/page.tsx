@@ -1,8 +1,8 @@
 import Link from "next/link";
 import WeekView from "@/components/WeekView";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
 import { normalizeWeek, type ServiceType } from "@/lib/types";
-import { requireMember } from "@/lib/auth";
+import { getViewer } from "@/lib/auth";
 import Greeting from "@/components/Greeting";
 import { getT } from "@/lib/i18n-server";
 import { Suspense } from "react";
@@ -13,7 +13,7 @@ import type { Dict, Lang } from "@/lib/i18n";
 
 /** 첫 화면 아래: 지난 주보 몇 개 + 전체 보기 */
 async function PastWeeks({ exclude, t, lang }: { exclude: string[]; t: Dict; lang: Lang }) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   let q = supabase
     .from("weeks")
     .select(WEEK_ROW_COLUMNS)
@@ -58,11 +58,12 @@ async function Sermons() {
 }
 
 export default async function Home({ searchParams }: PageProps<"/">) {
-  const { profile } = await requireMember();
-  const name = profile.nickname || profile.name;
+  // 비회원도 둘러볼 수 있음 (게시된 주보만)
+  const viewer = await getViewer();
+  const name = viewer ? viewer.profile.nickname || viewer.profile.name : "";
   const { t, lang } = await getT();
   const sp = await searchParams;
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   // 주일예배 주보와 가복청년 전체모임 주보를 각각 최신 것으로
   const latest = (type: ServiceType) =>
@@ -81,6 +82,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     return (
       <>
         <Greeting name={name} t={t} />
+      {!viewer && (
+        <Link href="/login" className="mb-4 flex items-center gap-3 rounded-2xl border border-accent/30 bg-accent-soft/50 px-4 py-3 text-sm">
+          <span className="flex-1">{t.guest.banner}</span>
+          <span className="btn shrink-0 px-3 py-1.5 text-xs">{t.guest.join}</span>
+        </Link>
+      )}
         <Suspense>
           <Sermons />
         </Suspense>
@@ -103,6 +110,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   return (
     <>
       <Greeting name={name} t={t} />
+      {!viewer && (
+        <Link href="/login" className="mb-4 flex items-center gap-3 rounded-2xl border border-accent/30 bg-accent-soft/50 px-4 py-3 text-sm">
+          <span className="flex-1">{t.guest.banner}</span>
+          <span className="btn shrink-0 px-3 py-1.5 text-xs">{t.guest.join}</span>
+        </Link>
+      )}
       <Suspense>
         <Sermons />
       </Suspense>

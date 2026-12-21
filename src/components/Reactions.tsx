@@ -63,8 +63,9 @@ export default function Reactions({ target, children, align = "left", button = !
       if (has) return l.map((x) => (x.emoji === e ? { ...x, mine: !x.mine, count: x.count + (x.mine ? -1 : 1) } : x)).filter((x) => x.count > 0);
       return [...l, { emoji: e, count: 1, mine: true, names: [] }].sort((a, b) => REACTIONS.indexOf(a.emoji as never) - REACTIONS.indexOf(b.emoji as never));
     });
-    const r = await toggleReaction(target, e);
-    if (r.list) setList(r.list);
+    const r = await toggleReaction(target, e).catch(() => ({ list: undefined }));
+    // 비회원이거나 실패하면 원래대로
+    setList(r.list ?? (await reactionsFor([target]).catch(() => ({}) as Record<string, ReactionCount[]>))[target] ?? []);
   };
   const start = () => {
     press.current = setTimeout(() => {

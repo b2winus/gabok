@@ -72,6 +72,7 @@ const ko = {
     openSite: "대한성서공회에서 보기",
   },
   // 시작 페이지
+  guest: { banner: "가입하면 캘린더·공동체·메시지도 함께할 수 있어요.", join: "가입·로그인", login: "로그인" },
   welcome: {
     login: "로그인",
     enter: "들어가기",
@@ -334,6 +335,7 @@ const en: Dict = {
     loginNeeded: "This version is for logged-in members only.",
     openSite: "View on Korean Bible Society",
   },
+  guest: { banner: "Join to use the calendar, community and messages too.", join: "Join / Log in", login: "Log in" },
   welcome: {
     login: "Log in",
     enter: "Enter",
@@ -591,6 +593,7 @@ const zh: Dict = {
     loginNeeded: "此译本仅限登录的会员查看。",
     openSite: "在韩国圣经公会查看",
   },
+  guest: { banner: "加入后还可以使用日历、团契和消息。", join: "加入 / 登录", login: "登录" },
   welcome: {
     login: "登录",
     enter: "进入",
@@ -848,6 +851,7 @@ const bn: Dict = {
     loginNeeded: "এই অনুবাদটি শুধু লগইন করা সদস্যরা দেখতে পারেন।",
     openSite: "কোরিয়ান বাইবেল সোসাইটিতে দেখুন",
   },
+  guest: { banner: "যোগ দিলে ক্যালেন্ডার, কমিউনিটি ও বার্তাও ব্যবহার করতে পারবেন।", join: "যোগ দিন / লগইন", login: "লগইন" },
   welcome: {
     login: "লগইন",
     enter: "প্রবেশ করুন",

@@ -51,6 +51,13 @@ export const getSession = cache(async (): Promise<{ userId: string; profile: Pro
   return { userId: user.id, profile };
 });
 
+/** 둘러보기 화면용: 승인된 회원이면 세션, 아니면(비회원·승인 대기) null. 보내지 않고 그대로 보여 줌 */
+export async function getViewer() {
+  const s = await getSession();
+  if (!s || (!s.profile.approved && s.profile.role !== "admin")) return null;
+  return s;
+}
+
 /** 승인된 회원만 통과. 아니면 로그인/승인대기 화면으로. */
 export async function requireMember() {
   const s = await getSession();

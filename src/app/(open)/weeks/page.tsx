@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
 import WeekListItem, { WEEK_ROW_COLUMNS, type WeekRow } from "@/components/WeekListItem";
 import { getT } from "@/lib/i18n-server";
 import { isServiceType } from "@/lib/types";
@@ -7,7 +7,7 @@ import { isServiceType } from "@/lib/types";
 export default async function WeeksPage({ searchParams }: PageProps<"/weeks">) {
   const sp = await searchParams;
   const type = isServiceType(sp.type) ? sp.type : null;
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   let q = supabase
     .from("weeks")
     .select(WEEK_ROW_COLUMNS)
