@@ -4,6 +4,7 @@ import { OpenFromHash } from "@/components/ShareButton";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/auth";
 import { postToAnnouncement } from "@/lib/calendar";
+import { supersededKeys } from "@/lib/dedupe";
 import PendingMark from "@/components/PendingMark";
 import { formatDate } from "@/lib/format";
 import { getT } from "@/lib/i18n-server";
@@ -45,8 +46,10 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
     (!needle ||
       [a.title, a.summary, a.body, a.when, a.contact, a.place, a.address, ...a.tags].join(" ").toLowerCase().includes(needle));
 
+  // 같은 공지가 여러 주보에 실렸으면 가장 새것만 (지난 것은 새 주보가 이어받음)
+  const old = supersededKeys(weeks);
   const groups = weeks
-    .map((w) => ({ w, items: w.announcements.filter(match) }))
+    .map((w) => ({ w, items: w.announcements.filter((a, i) => !old.has(`${w.id}:${i}`) && match(a)) }))
     .filter((x) => x.items.length);
   const myPosts = posts.filter((p) => match(p.a)).slice(0, searching ? 100 : 20);
   const total = groups.reduce((n, g) => n + g.items.length, 0) + myPosts.length;

@@ -129,17 +129,35 @@ export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang:
               (a) => a.category === c.value,
             );
             if (!items.length) return null;
+            // 지난 주보와 내용이 같은 공지는 아래에 접어 둠
+            const fresh = items.filter((a) => a.link?.status !== "same" || a.link.off);
+            const same = items.filter((a) => !fresh.includes(a));
             return (
               <section key={c.value} id={c.value} className="card scroll-mt-20">
                 <p className="label">
                   {c.icon} {t.cats[c.value]}
                 </p>
-                <AnnouncementList
-                  items={items}
-                  t={t}
-                  sharePath={`/weeks/${week.id}`}
-                  anchors={items.map((a) => `a${week.announcements.indexOf(a)}`)}
-                />
+                {fresh.length > 0 && (
+                  <AnnouncementList
+                    items={fresh}
+                    t={t}
+                    sharePath={`/weeks/${week.id}`}
+                    anchors={fresh.map((a) => `a${week.announcements.indexOf(a)}`)}
+                  />
+                )}
+                {same.length > 0 && (
+                  <details className="group/same mt-2 border-t border-line pt-2">
+                    <summary className="cursor-pointer list-none text-sm text-muted [&::-webkit-details-marker]:hidden">
+                      ↺ {t.week.sameFold(same.length)} <span className="inline-block transition group-open/same:rotate-180">▾</span>
+                    </summary>
+                    <AnnouncementList
+                      items={same}
+                      t={t}
+                      sharePath={`/weeks/${week.id}`}
+                      anchors={same.map((a) => `a${week.announcements.indexOf(a)}`)}
+                    />
+                  </details>
+                )}
               </section>
             );
           })}
@@ -196,6 +214,9 @@ export function AnnouncementList({
                 <h3 className="font-semibold">
                   {a.title}
                   {a.images && a.images.length > 0 && <span className="ml-1.5 text-xs font-normal text-muted">📷{a.images.length > 1 ? a.images.length : ""}</span>}
+                  {a.link?.status === "updated" && !a.link.off && (
+                    <span className="ml-1.5 rounded-full bg-accent-soft px-1.5 py-0.5 align-middle text-[11px] font-medium text-accent">🔄 {t.week.updated}</span>
+                  )}
                 </h3>
                 {(a.summary || a.when) && (
                   <p className="mt-0.5 text-sm text-ink/70">

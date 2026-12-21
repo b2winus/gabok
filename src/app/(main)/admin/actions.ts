@@ -8,7 +8,7 @@ import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import type { Grade, GroupKind, Week } from "@/lib/types";
 import { parsePasted } from "@/lib/extract";
-import { insertDraftWeek } from "@/lib/weeks";
+import { insertDraftWeek, linkAnnouncements } from "@/lib/weeks";
 
 type WeekInput = Pick<
   Week,
@@ -19,8 +19,11 @@ export async function saveWeek(id: string, input: WeekInput, publish?: boolean) 
   const me = await requireAdmin();
   // 처음 게시할 때만 알림
   const { data: before } = publish === true ? await createAdminClient().from("weeks").select("status").eq("id", id).maybeSingle() : { data: null };
+  // 저장할 때마다 앞선 주보와 다시 비교 (내용을 고쳤으면 같음/업데이트가 바뀜)
+  const announcements = await linkAnnouncements(input.announcements, input.service_date || null, id);
   const update: Record<string, unknown> = {
     ...input,
+    announcements,
     service_date: input.service_date || null,
   };
   if (publish === true) {
@@ -43,7 +46,7 @@ export async function saveWeek(id: string, input: WeekInput, publish?: boolean) 
       }),
     );
   }
-  return { ok: true };
+  return { ok: true, announcements };
 }
 
 export async function createBlankWeek() {

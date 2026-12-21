@@ -332,3 +332,9 @@ create table if not exists public.push_subscriptions (
 create index if not exists push_user_idx on public.push_subscriptions (user_id);
 alter table public.push_subscriptions enable row level security;
 alter table public.profiles add column if not exists notify jsonb not null default '{"inbox": true, "replies": true, "news": true}'::jsonb;
+
+-- v0.16: 1:1 메시지. 받은 소식함(shares)을 대화로 씀: path 가 빈 줄이면 그냥 메시지, 있으면 공유한 공지
+alter table public.shares alter column path set default '';
+alter table public.shares drop constraint if exists shares_path_check;
+alter table public.shares add constraint shares_path_check check (char_length(path) <= 300);
+create index if not exists shares_pair_idx on public.shares (least(from_id, to_id), greatest(from_id, to_id), created_at desc);

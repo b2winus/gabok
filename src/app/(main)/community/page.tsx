@@ -16,7 +16,7 @@ import type { Lesson } from "@/lib/learn";
 
 type Person = Pick<Profile, "id" | "name" | "nickname" | "phone" | "grade" | "role" | "family_id">;
 
-function PersonRow({ p, t, contact }: { p: Person; t: Dict; contact: boolean }) {
+function PersonRow({ p, t, contact, dm = false }: { p: Person; t: Dict; contact: boolean; dm?: boolean }) {
   const g = gradeOf(p);
   return (
     <li className="flex items-center gap-3 py-2.5">
@@ -33,14 +33,23 @@ function PersonRow({ p, t, contact }: { p: Person; t: Dict; contact: boolean }) 
         </p>
         {contact && p.phone && <p className="text-xs text-muted">{p.phone}</p>}
       </div>
-      {contact && p.phone && (
+      {(dm || (contact && p.phone)) && (
         <div className="flex shrink-0 gap-1.5">
+          {dm && (
+            <Link href={`/inbox/${p.id}`} className="btn-ghost px-3 py-1.5 text-xs" aria-label={t.inbox.title}>
+              💬
+            </Link>
+          )}
+          {contact && p.phone && (
+            <>
           <a href={`tel:${p.phone}`} className="btn-ghost px-3 py-1.5 text-xs">
             {t.community.call}
           </a>
           <a href={`sms:${p.phone}`} className="btn-ghost px-3 py-1.5 text-xs">
             {t.community.text}
           </a>
+            </>
+          )}
         </div>
       )}
     </li>
@@ -120,6 +129,8 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
   const isLeaderOf = !!sel && sel.leader_id === userId;
   // 가족 연락처: 같은 가족, 그 가족 리더, 관리자만 열람
   const showContacts = !!sel && (sel.id === profile.family_id || isLeaderOf || atLeast(profile, "admin"));
+  // 메시지는 청년급 이상이면 같은 가족에게 보낼 수 있음 (새가족 제외)
+  const canDm = atLeast(profile, "youth") && (profile.approved || profile.role === "admin");
   const members = sel ? membersOf(sel.id).filter((p) => p.id !== sel.leader_id) : [];
 
   return (
@@ -214,10 +225,10 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
               <p className="mt-0.5 text-xs text-muted">🔒 {c.onlyFamily}</p>
               <ul className="mt-2 divide-y divide-line">
                 {sel.leader_id && byId.get(sel.leader_id) && (
-                  <PersonRow p={byId.get(sel.leader_id)!} t={t} contact={showContacts && sel.leader_id !== userId} />
+                  <PersonRow p={byId.get(sel.leader_id)!} t={t} contact={showContacts && sel.leader_id !== userId} dm={canDm && sel.leader_id !== userId} />
                 )}
                 {members.map((p) => (
-                  <PersonRow key={p.id} p={p} t={t} contact={showContacts && p.id !== userId} />
+                  <PersonRow key={p.id} p={p} t={t} contact={showContacts && p.id !== userId} dm={canDm && p.id !== userId} />
                 ))}
                 {!members.length && <li className="py-2 text-sm text-muted">{c.noMembers}</li>}
               </ul>

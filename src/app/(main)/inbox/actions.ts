@@ -36,7 +36,7 @@ export async function shareMembers(): Promise<ShareMember[] | null> {
 export async function sendShare(input: { to: string[]; title: string; body: string; path: string; note: string }): Promise<{ error?: string; sent?: number }> {
   const s = await sender();
   if (!s) return { error: "회원만 보낼 수 있어요." };
-  const to = [...new Set(input.to)].filter((x) => /^[0-9a-f-]{36}$/.test(x) && x !== s.userId).slice(0, 30);
+  const to = [...new Set(input.to)].filter((x) => isId(x) && x !== s.userId).slice(0, 30);
   if (!to.length) return { error: "받을 사람을 골라 주세요." };
   const path = input.path.trim();
   if (!path.startsWith("/") || path.startsWith("//") || path.length > 300) return { error: "링크가 올바르지 않아요." };
@@ -58,18 +58,53 @@ export async function sendShare(input: { to: string[]; title: string; body: stri
     notify(rows.map((r) => r.to_id as string), "inbox", {
       title: `📥 ${from}님이 보냈어요`,
       body: [rows[0].note, rows[0].title].filter(Boolean).join(" · "),
-      url: "/inbox",
-      tag: "inbox",
+      url: rows.length === 1 ? `/inbox/${s.userId}` : "/inbox",
+      tag: `dm-${s.userId}`,
     }),
   );
   return { sent: rows.length };
 }
 
+/** 받은 공유는 받은 사람이, 메시지는 보낸 사람이 지울 수 있음 */
 export async function deleteShare(id: string): Promise<void> {
   const s = await getSession();
   if (!s || !/^[0-9a-f-]{36}$/.test(id)) return;
-  await createAdminClient().from("shares").delete().eq("id", id).eq("to_id", s.userId);
-  revalidatePath("/inbox");
+  const admin = createAdminClient();
+  const { data } = await admin.from("shares").select("from_id, to_id, path").eq("id", id).maybeSingle();
+  if (!data) return;
+  const mine = data.path ? data.to_id === s.userId || data.from_id === s.userId : data.from_id === s.userId;
+  if (!mine) return;
+  await admin.from("shares").delete().eq("id", id);
+  revalidatePath("/inbox", "layout");
+}
+
+const MSG_MAX = 1000;
+const isId = (x: string) => /^[0-9a-f-]{36}$/.test(x);
+
+/** 1:1 메시지 보내기 */
+export async function sendMessage(to: string, text: string): Promise<{ error?: string; ok?: boolean }> {
+  const s = await sender();
+  if (!s) return { error: "회원만 메시지를 보낼 수 있어요." };
+  const body = text.trim();
+  if (!body) return { error: "내용을 적어 주세요." };
+  if (body.length > MSG_MAX) return { error: `${MSG_MAX}자까지 쓸 수 있어요.` };
+  if (!isId(to) || to === s.userId) return { error: "받을 사람을 찾지 못했어요." };
+  const admin = createAdminClient();
+  const { data: p } = await admin.from("profiles").select("id").eq("id", to).eq("approved", true).maybeSingle();
+  if (!p) return { error: "받을 사람을 찾지 못했어요." };
+  const { error } = await admin.from("shares").insert({ from_id: s.userId, to_id: to, body, path: "" });
+  if (error) return { error: error.message.includes("path") ? "메시지 기능 준비 중이에요. 관리자에게 알려 주세요." : error.message };
+  const from = s.profile.nickname || s.profile.name || "회원";
+  after(() =>
+    notify([to], "inbox", {
+      title: `💬 ${from}`,
+      body: body.length > 120 ? body.slice(0, 120) + "…" : body,
+      url: `/inbox/${s.userId}`,
+      tag: `dm-${s.userId}`,
+    }),
+  );
+  revalidatePath(`/inbox/${to}`);
+  return { ok: true };
 }
 
 /** 머리줄 받은 소식함 배지 */
