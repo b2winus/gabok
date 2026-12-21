@@ -1,5 +1,9 @@
 "use client";
 
+import Reactions from "@/components/Reactions";
+
+import EmojiButton from "@/components/EmojiButton";
+
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -89,6 +93,7 @@ export function Composer({
         onChange={(e) => setText(e.target.value)}
       />
       <div className="flex items-center gap-2">
+        <EmojiButton onPick={(e) => setText((x) => (x + e).slice(0, SQUARE_MAX))} up={false} />
         <span className={`text-xs tabular-nums ${left < 30 ? "text-red-600" : "text-muted"}`}>
           {text.length}/{SQUARE_MAX}
         </span>
@@ -111,9 +116,11 @@ function Body({ p }: { p: SquareView }) {
   const { t } = useI18n();
   if (p.deleted) return <p className="text-sm italic text-muted">{t.square.deleted}</p>;
   return (
-    <p className="whitespace-pre-line break-words leading-7">
-      <RichText text={p.body} />
-    </p>
+    <Reactions target={`square|${p.id}`} button>
+      <p className="whitespace-pre-line break-words leading-7">
+        <RichText text={p.body} />
+      </p>
+    </Reactions>
   );
 }
 

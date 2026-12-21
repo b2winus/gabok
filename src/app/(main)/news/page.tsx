@@ -136,7 +136,7 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
           <ul className="divide-y divide-line">
             {myPosts.map((p) => (
               <li key={p.id} className="flex items-start gap-2">
-                <div className="min-w-0 flex-1"><AnnouncementList items={[p.a]} t={t} sharePath={`/news?c=${p.a.category}`} anchors={[`e-${p.id}`]} /></div>
+                <div className="min-w-0 flex-1"><AnnouncementList items={[p.a]} t={t} sharePath={`/news?c=${p.a.category}`} anchors={[`e-${p.id}`]} reactKeys={[`event|${p.id}`]} /></div>
                 {canPost && (
                   <Link href={`/calendar/event?from=news&id=${p.id}`} className="mt-6 shrink-0 text-xs text-accent underline underline-offset-2">
                     {t.cal.edit}
@@ -153,7 +153,7 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
           <Link href={`/weeks/${w.id}${cat ? `#${cat}` : ""}`} className="label hover:underline">
             {formatDate(w.service_date, lang) || w.title}
           </Link>
-          <AnnouncementList items={items} t={t} sharePath={`/weeks/${w.id}`} anchors={items.map((a) => `a${w.announcements.indexOf(a)}`)} />
+          <AnnouncementList items={items} t={t} sharePath={`/weeks/${w.id}`} anchors={items.map((a) => `a${w.announcements.indexOf(a)}`)} reactKeys={items.map((a) => `week|${w.id}|${w.announcements.indexOf(a)}`)} />
         </section>
       ))}
       {!groups.length && !myPosts.length && <p className="card text-center text-sm text-muted">{searching ? t.news.notFound : t.news.noRecent}</p>}

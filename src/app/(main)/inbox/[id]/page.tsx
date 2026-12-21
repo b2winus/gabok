@@ -7,6 +7,7 @@ import { LOCALE } from "@/lib/i18n";
 import RichText from "@/components/Embeds";
 import InboxDelete from "../InboxDelete";
 import Composer from "./Composer";
+import Reactions from "@/components/Reactions";
 import AutoRefresh from "./AutoRefresh";
 
 type Row = { id: string; from_id: string; to_id: string; title: string; body: string; path: string; note: string; read_at: string | null; created_at: string };
@@ -53,7 +54,9 @@ export default async function ConversationPage({ params }: PageProps<"/inbox/[id
             <li key={r.id} className="flex flex-col">
               {newDay && <p className="my-2 text-center text-xs text-muted">{day(r.created_at)}</p>}
               <div className={`group flex items-end gap-1.5 ${mine ? "flex-row-reverse" : ""}`}>
-                <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-[15px] leading-6 ${mine ? "rounded-br-md bg-accent text-white" : "rounded-bl-md border border-line bg-white"}`}>
+                <div className="max-w-[80%]">
+                <Reactions target={`dm|${r.id}`} align={mine ? "right" : "left"}>
+                <div className={`rounded-2xl px-3.5 py-2 text-[15px] leading-6 ${mine ? "rounded-br-md bg-accent text-white" : "rounded-bl-md border border-line bg-white"}`}>
                   {r.path ? (
                     <div className="space-y-1.5">
                       {r.note && <p className="whitespace-pre-line break-words">{r.note}</p>}
@@ -68,6 +71,8 @@ export default async function ConversationPage({ params }: PageProps<"/inbox/[id
                       <RichText text={r.body} linkClass={mine ? "text-white underline" : "text-accent"} />
                     </div>
                   )}
+                </div>
+                </Reactions>
                 </div>
                 <span className="shrink-0 pb-0.5 text-[10px] text-muted">{time(r.created_at)}</span>
                 {(mine || r.path) && (

@@ -1,5 +1,9 @@
 "use client";
 
+import Reactions from "@/components/Reactions";
+
+import EmojiButton from "@/components/EmojiButton";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/I18nProvider";
@@ -54,16 +58,19 @@ export default function Comments({ target, items, me, isAdmin = false }: { targe
               </button>
             )}
           </p>
-          <p className="whitespace-pre-line break-words leading-6">{c.body}</p>
+          <Reactions target={`comment|${c.id}`}>
+            <p className="whitespace-pre-line break-words leading-6">{c.body}</p>
+          </Reactions>
         </div>
       ))}
       <form
-        className="flex items-end gap-2"
+        className="flex items-end gap-1"
         onSubmit={(e) => {
           e.preventDefault();
           if (text.trim()) post();
         }}
       >
+        <EmojiButton onPick={(e) => setText((x) => x + e)} />
         <textarea
           className="input min-h-10 flex-1 resize-none py-2 text-sm"
           rows={1}
