@@ -1,5 +1,7 @@
 "use client";
 
+import EmojiButton from "@/components/EmojiButton";
+
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/I18nProvider";
@@ -34,6 +36,7 @@ export default function Composer({ to }: { to: string }) {
     <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-10 md:bottom-4">
       {err && <p className="mb-1 text-sm text-red-600">{t.inbox.sendFail}: {err}</p>}
       <div className="flex items-end gap-2 rounded-2xl border border-line bg-white p-2 shadow-sm">
+        <EmojiButton onPick={(e) => setText((x) => (x + e).slice(0, MAX))} />
         <textarea
           ref={box}
           rows={1}

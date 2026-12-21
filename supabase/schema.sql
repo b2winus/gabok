@@ -338,3 +338,13 @@ alter table public.shares alter column path set default '';
 alter table public.shares drop constraint if exists shares_path_check;
 alter table public.shares add constraint shares_path_check check (char_length(path) <= 300);
 create index if not exists shares_pair_idx on public.shares (least(from_id, to_id), greatest(from_id, to_id), created_at desc);
+
+-- v0.17: 공감 이모지 (카톡처럼 메시지·댓글·공지에 ❤️👍 달기). target 예: dm|<id>, comment|<id>, square|<id>, fchat|<id>, week|<주보id>|<번호>, event|<id>
+create table if not exists public.reactions (
+  target text not null check (char_length(target) between 1 and 200),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  emoji text not null check (char_length(emoji) between 1 and 16),
+  created_at timestamptz not null default now(),
+  primary key (target, user_id, emoji)
+);
+alter table public.reactions enable row level security;

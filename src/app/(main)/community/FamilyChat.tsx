@@ -1,5 +1,9 @@
 "use client";
 
+import Reactions from "@/components/Reactions";
+
+import EmojiButton from "@/components/EmojiButton";
+
 import RichText from "@/components/Embeds";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -124,6 +128,7 @@ export default function FamilyChat({
                 <div className={`max-w-[80%] ${mine ? "items-end text-right" : ""}`}>
                   {!mine && !sameAuthor && <p className="mb-0.5 ml-1 text-xs text-muted">{(m.author_id && names[m.author_id]) || "?"}</p>}
                   <div className={`flex items-end gap-1.5 ${mine ? "flex-row-reverse" : ""}`}>
+                    <Reactions target={`fchat|${m.id}`} align={mine ? "right" : "left"}>
                     <p
                       className={`whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-left text-[15px] leading-6 ${
                         mine ? "rounded-br-md bg-accent text-white" : "rounded-bl-md bg-white text-ink"
@@ -131,6 +136,7 @@ export default function FamilyChat({
                     >
                       <RichText text={m.body} linkClass={mine ? "text-white" : "text-accent"} />
                     </p>
+                    </Reactions>
                     <span className="shrink-0 pb-0.5 text-[10px] text-muted">
                       {time(m.created_at)}
                       {mine && (
@@ -164,6 +170,7 @@ export default function FamilyChat({
           send();
         }}
       >
+        <EmojiButton onPick={(e) => setText((x) => x + e)} />
         <textarea
           rows={1}
           className="input max-h-32 min-h-10 flex-1 resize-none py-2"

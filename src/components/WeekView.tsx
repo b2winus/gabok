@@ -1,3 +1,4 @@
+import Reactions from "@/components/Reactions";
 import Link from "next/link";
 import BibleRef from "@/components/BibleRef";
 import ImageGallery from "@/components/ImageGallery";
@@ -143,6 +144,7 @@ export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang:
                     t={t}
                     sharePath={`/weeks/${week.id}`}
                     anchors={fresh.map((a) => `a${week.announcements.indexOf(a)}`)}
+                    reactKeys={fresh.map((a) => `week|${week.id}|${week.announcements.indexOf(a)}`)}
                   />
                 )}
                 {same.length > 0 && (
@@ -155,6 +157,7 @@ export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang:
                       t={t}
                       sharePath={`/weeks/${week.id}`}
                       anchors={same.map((a) => `a${week.announcements.indexOf(a)}`)}
+                      reactKeys={same.map((a) => `week|${week.id}|${week.announcements.indexOf(a)}`)}
                     />
                   </details>
                 )}
@@ -194,6 +197,7 @@ export function AnnouncementList({
   t = DICTS.ko,
   sharePath,
   anchors,
+  reactKeys,
 }: {
   t?: Dict;
   items: Announcement[];
@@ -203,6 +207,8 @@ export function AnnouncementList({
   sharePath?: string;
   /** 공지마다 붙일 #주소 (공유 링크로 들어오면 그 공지가 펼쳐짐) */
   anchors?: string[];
+  /** 공감 이모지 대상 (예: week|<id>|<번호>, event|<id>) */
+  reactKeys?: string[];
 }) {
   return (
     <ul className="mt-3 divide-y divide-line">
@@ -265,6 +271,7 @@ export function AnnouncementList({
           </details>
           {(a.tags?.length > 0 ||
             (linkDates && a.start_date) ||
+            reactKeys?.[i] ||
             a.place ||
             a.address ||
             sharePath) && (
@@ -293,6 +300,7 @@ export function AnnouncementList({
                 </Link>
               ))}
               </div>
+              {reactKeys?.[i] && <Reactions target={reactKeys[i]} />}
               {sharePath && (
                 <ShareButton
                   className="shrink-0"
