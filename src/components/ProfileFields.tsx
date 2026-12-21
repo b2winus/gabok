@@ -1,5 +1,7 @@
 "use client";
 
+import BirthdateInput from "@/components/BirthdateInput";
+
 import { BAPTISMS, GENDERS, formatPhone, type Baptism, type Gender } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { useI18n } from "./I18nProvider";
@@ -85,17 +87,10 @@ export default function ProfileFields({
         value={f.phone}
         onChange={(e) => set("phone", formatPhone(e.target.value))}
       />
-      <label className="block">
+      <div>
         <span className="mb-1 block text-xs text-muted">{p.birthdate}</span>
-        <input
-          className="input"
-          type="date"
-          min="1960-01-01"
-          max={new Date().toISOString().slice(0, 10)}
-          value={f.birthdate}
-          onChange={(e) => set("birthdate", e.target.value)}
-        />
-      </label>
+        <BirthdateInput value={f.birthdate} onChange={(v) => set("birthdate", v)} />
+      </div>
       <div>
         <span className="mb-1.5 block text-xs text-muted">{p.gender}</span>
         <Choice options={GENDERS.map((g) => ({ ...g, label: t.genders[g.value] }))} value={f.gender} onChange={(v) => set("gender", v)} />
