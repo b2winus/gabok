@@ -62,6 +62,32 @@ function List<T>({
   );
 }
 
+/** 앞선 주보와 같은 공지인지 보여 주고, 아니면 "새 공지로 보기"로 끊을 수 있게 */
+function LinkBadge({ a, setA }: { a: Announcement; setA: (v: Announcement) => void }) {
+  const l = a.link;
+  if (!l) return null;
+  const date = l.date ? `${Number(l.date.slice(5, 7))}/${Number(l.date.slice(8))}` : "이전";
+  if (l.off)
+    return (
+      <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+        새 공지로 표시 ({date} 주보와 비교 안 함)
+        <button type="button" className="text-accent underline" onClick={() => setA({ ...a, link: { ...l, off: false } })}>
+          다시 비교하기
+        </button>
+      </p>
+    );
+  return (
+    <p className={`flex flex-wrap items-center gap-2 rounded-lg px-2 py-1 text-xs ${l.status === "same" ? "bg-white text-muted" : "bg-accent-soft text-accent"}`}>
+      {l.status === "same"
+        ? `↺ ${date} 주보와 같은 공지: 주보에선 접어 두고, 소식에는 한 번만 보여요`
+        : `🔄 ${date} 주보 공지의 업데이트 (${l.changes.join("·")} 바뀜): 소식에는 새 내용만 보여요`}
+      <button type="button" className="underline" onClick={() => setA({ ...a, link: { ...l, off: true } })}>
+        새 공지로 보기
+      </button>
+    </p>
+  );
+}
+
 export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; ai: boolean; sermonPrompt: string }) {
   const router = useRouter();
   const [w, setW] = useState<Week>(initial);
@@ -94,6 +120,7 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
       if ("error" in res && res.error) setMsg("저장 실패: " + res.error);
       else {
         if (publish !== undefined) set("status", publish ? "published" : "draft");
+        if ("announcements" in res && res.announcements) set("announcements", res.announcements);
         setMsg(publish === true ? "게시했어요! 청년들이 지금 볼 수 있어요." : publish === false ? "게시를 내렸어요." : "저장했어요.");
         router.refresh();
       }
@@ -237,6 +264,7 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
               addLabel="광고 추가"
               render={(a, setA) => (
                 <>
+                  <LinkBadge a={a} setA={setA} />
                   <div className="flex flex-wrap gap-1">
                     {NEWS_CATEGORIES.map((c) => (
                       <button

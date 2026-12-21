@@ -3,51 +3,78 @@ import { requireMember } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n-server";
 import { LOCALE } from "@/lib/i18n";
-import InboxDelete from "./InboxDelete";
 import NotifySettings from "@/components/NotifySettings";
 import { prefsOf } from "@/lib/push";
+import NewMessage from "./NewMessage";
 
-type Row = { id: string; title: string; body: string; path: string; note: string; read_at: string | null; created_at: string; profiles: { name: string; nickname: string | null } | null };
+type Row = { id: string; from_id: string; to_id: string; title: string; body: string; path: string; note: string; read_at: string | null; created_at: string };
 
-/** 받은 소식함: 다른 회원이 보내 준 공지·주보 */
+/** 메시지: 회원마다 대화 하나씩 (1:1 메시지 + 공유받은 공지) */
 export default async function InboxPage() {
   const { userId, profile } = await requireMember();
   const { t, lang } = await getT();
   const admin = createAdminClient();
   const { data } = await admin
     .from("shares")
-    .select("id, title, body, path, note, read_at, created_at, profiles!shares_from_id_fkey(name, nickname)")
-    .eq("to_id", userId)
+    .select("id, from_id, to_id, title, body, path, note, read_at, created_at")
+    .or(`to_id.eq.${userId},from_id.eq.${userId}`)
     .order("created_at", { ascending: false })
-    .limit(100);
-  const rows = (data ?? []) as unknown as Row[];
-  // 열어 봤으면 읽음으로
-  if (rows.some((r) => !r.read_at)) await admin.from("shares").update({ read_at: new Date().toISOString() }).eq("to_id", userId).is("read_at", null);
-  const when = (s: string) => new Date(s).toLocaleString(LOCALE[lang], { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" });
+    .limit(600);
+  const rows = (data ?? []) as Row[];
+  const convs = new Map<string, { last: Row; unread: number }>();
+  for (const r of rows) {
+    const other = r.from_id === userId ? r.to_id : r.from_id;
+    const c = convs.get(other) ?? { last: r, unread: 0 };
+    if (r.to_id === userId && !r.read_at) c.unread++;
+    convs.set(other, c);
+  }
+  const ids = [...convs.keys()];
+  const { data: people } = ids.length ? await admin.from("profiles").select("id, name, nickname").in("id", ids) : { data: [] };
+  const nameOf = new Map((people ?? []).map((p) => [p.id as string, (p.nickname || p.name || "") as string]));
+  const when = (s: string) => {
+    const d = new Date(s);
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" }) === d.toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
+    return d.toLocaleString(LOCALE[lang], today ? { timeZone: "Asia/Seoul", hour: "numeric", minute: "2-digit" } : { timeZone: "Asia/Seoul", month: "numeric", day: "numeric" });
+  };
+  const preview = (r: Row) => {
+    const text = r.path ? `🔗 ${[r.note, r.title].filter(Boolean).join(" · ")}` : r.body;
+    return (r.from_id === userId ? `${t.inbox.me}: ` : "") + text;
+  };
 
   return (
     <div className="space-y-4 pt-2">
-      <h1 className="px-1 font-serif text-2xl font-bold">📥 {t.inbox.title}</h1>
+      <div className="flex items-center justify-between px-1">
+        <h1 className="font-serif text-2xl font-bold">💬 {t.inbox.title}</h1>
+        <NewMessage />
+      </div>
       <NotifySettings compact initial={prefsOf((profile as unknown as { notify?: unknown }).notify)} />
-      {rows.length === 0 && <p className="card text-sm text-muted">{t.inbox.empty}</p>}
-      {rows.map((r) => (
-        <article key={r.id} className={`card space-y-2 ${r.read_at ? "" : "border-accent/40 bg-accent-soft/30"}`}>
-          <p className="flex items-baseline gap-2 text-sm">
-            {!r.read_at && <span className="h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden />}
-            <span className="font-semibold">{r.profiles?.nickname || r.profiles?.name || ""}</span>
-            <span className="text-xs text-muted">{t.inbox.sent} · {when(r.created_at)}</span>
-            <span className="ml-auto">
-              <InboxDelete id={r.id} />
-            </span>
-          </p>
-          {r.note && <p className="rounded-xl bg-paper px-3 py-2 text-[15px]">💬 {r.note}</p>}
-          <Link href={r.path} className="block rounded-xl border border-line p-3 hover:border-accent/40">
-            <p className="font-semibold">{r.title}</p>
-            {r.body && <p className="mt-1 line-clamp-4 whitespace-pre-line text-sm text-ink/70">{r.body}</p>}
-            <p className="mt-2 text-sm text-accent">{t.inbox.open} →</p>
-          </Link>
-        </article>
-      ))}
+      {convs.size === 0 && <p className="card text-sm text-muted">{t.inbox.empty}</p>}
+      {convs.size > 0 && (
+        <ul className="card divide-y divide-line p-0">
+          {[...convs.entries()].map(([other, c]) => {
+            const name = nameOf.get(other) || "?";
+            return (
+              <li key={other}>
+                <Link href={`/inbox/${other}`} className="flex items-center gap-3 px-4 py-3 hover:bg-paper">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft font-semibold text-accent">{name.slice(0, 1)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline gap-2">
+                      <span className={`truncate ${c.unread ? "font-bold" : "font-semibold"}`}>{name}</span>
+                      <span className="ml-auto shrink-0 text-xs text-muted">{when(c.last.created_at)}</span>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <span className={`truncate text-sm ${c.unread ? "text-ink" : "text-muted"}`}>{preview(c.last)}</span>
+                      {c.unread > 0 && (
+                        <span className="ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{c.unread > 99 ? "99+" : c.unread}</span>
+                      )}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

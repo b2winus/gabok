@@ -1,11 +1,45 @@
 import { createAdminClient } from "@/lib/supabase/server";
 import type { ExtractedWeek } from "@/lib/extract";
+import { linkToPrior, mergeDuplicates, type PriorWeek } from "@/lib/dedupe";
+import { normalizeWeek, type Announcement } from "@/lib/types";
+
+/** 비교할 앞선 게시 주보: 이 주보 날짜까지 5주 안 (같은 날 다른 예배 포함), 최근 것부터 */
+export async function priorWeeks(serviceDate: string | null, excludeId?: string): Promise<PriorWeek[]> {
+  const day = serviceDate && /^\d{4}-\d{2}-\d{2}$/.test(serviceDate) ? serviceDate : new Date().toISOString().slice(0, 10);
+  const from = new Date(new Date(day + "T00:00:00Z").getTime() - 35 * 86400000).toISOString().slice(0, 10);
+  let q = createAdminClient()
+    .from("weeks")
+    .select("*")
+    .eq("status", "published")
+    .gte("service_date", from)
+    .lte("service_date", day)
+    .order("service_date", { ascending: false })
+    .order("published_at", { ascending: false })
+    .limit(12);
+  if (excludeId) q = q.neq("id", excludeId);
+  const { data } = await q;
+  return (data ?? []).map((r) => {
+    const w = normalizeWeek(r);
+    return { id: w.id, service_date: w.service_date, announcements: w.announcements };
+  });
+}
+
+/** 공지를 앞선 주보와 이어 붙임 (실패해도 공지는 그대로) */
+export async function linkAnnouncements(list: Announcement[], serviceDate: string | null, excludeId?: string) {
+  try {
+    return linkToPrior(list, await priorWeeks(serviceDate, excludeId));
+  } catch {
+    return list;
+  }
+}
 
 export async function insertDraftWeek(
   week: ExtractedWeek,
   userId: string,
   source?: { paths: string[]; names: string[] },
 ) {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(week.service_date) ? week.service_date : null;
+  const announcements = await linkAnnouncements(mergeDuplicates(week.announcements as Announcement[]), date);
   const { data, error } = await createAdminClient()
     .from("weeks")
     .insert({
@@ -31,7 +65,7 @@ export async function insertDraftWeek(
       title: week.title,
       sermon: week.sermon,
       worship_order: week.worship_order,
-      announcements: week.announcements,
+      announcements,
       prayer_requests: week.prayer_requests,
       notes: week.notes,
       status: "draft",

@@ -28,6 +28,22 @@ export type Announcement = {
   tags: string[];
   /** 첨부 사진 공개 주소 (직접 올린 소식만) */
   images?: string[];
+  /** 앞서 게시된 주보에 같은 공지가 있을 때 */
+  link?: AnnouncementLink;
+};
+
+/**
+ * 같은 공지가 이전 주보에도 있었는지.
+ * same: 내용이 같음 (주보에서는 접어 두고 소식에서는 하나만), updated: 바뀐 것이 있음 (업데이트 표시).
+ * off: 관리자가 "새 공지로 보기"를 골라 비교하지 않음
+ */
+export type AnnouncementLink = {
+  status: "same" | "updated";
+  week_id: string;
+  index: number;
+  date: string;
+  changes: string[];
+  off?: boolean;
 };
 
 /** 소식·캘린더에서 직접 올린 공지·일정 (events 표). 날짜가 있으면 캘린더에도 나옴 */
