@@ -4,6 +4,8 @@ import { PUBLIC_BIBLE_PATHS } from "@/lib/bible-versions";
 
 // 성경 본문은 저작권이 자유로운 번역본만 로그인 없이 (ESV·新译本은 회원만)
 const PUBLIC_PATHS = ["/login", "/auth", "/welcome", ...PUBLIC_BIBLE_PATHS];
+// 비회원도 둘러볼 수 있는 화면: 첫 화면(이번 주 주보)·지난 주보·소식
+const OPEN_PATHS = ["/weeks", "/news"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -32,13 +34,13 @@ export async function proxy(request: NextRequest) {
   const user = data?.claims?.sub ? data.claims : null;
 
   const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + "/"));
+  const isPublic = path === "/" || [...PUBLIC_PATHS, ...OPEN_PATHS].some((p) => path === p || path.startsWith(p + "/"));
   if (!user && !isPublic) {
     if (path.startsWith("/bible/")) return new NextResponse(null, { status: 401 });
     const url = request.nextUrl.clone();
-    // 처음 오는 사람은 환영 페이지로, 다른 주소는 로그인 후 돌아오게
-    url.pathname = path === "/" ? "/welcome" : "/login";
-    url.search = path === "/" ? "" : `?next=${encodeURIComponent(path)}`;
+    // 로그인 후 원래 주소로 돌아오게
+    url.pathname = "/login";
+    url.search = `?next=${encodeURIComponent(path)}`;
     return NextResponse.redirect(url);
   }
   return response;
