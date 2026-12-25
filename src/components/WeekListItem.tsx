@@ -21,10 +21,18 @@ export default function WeekListItem({ w, t, lang }: { w: WeekRow; t: Dict; lang
         {formatDate(w.service_date, lang)}
         <span
           className={`rounded-full px-2 py-0.5 text-[11px] ${
-            w.service_type === "gathering" ? "bg-emerald-50 text-emerald-700" : "bg-accent-soft text-accent"
+            w.service_type === "special"
+              ? "bg-rose-50 text-rose-700"
+              : w.service_type === "gathering"
+                ? "bg-emerald-50 text-emerald-700"
+                : "bg-accent-soft text-accent"
           }`}
         >
-          {w.service_type === "gathering" ? `🌱 ${t.service.short.gathering}` : `⛪ ${t.service.short.sunday}`}
+          {w.service_type === "special"
+            ? `✨ ${t.service.short.special}`
+            : w.service_type === "gathering"
+              ? `🌱 ${t.service.short.gathering}`
+              : `⛪ ${t.service.short.sunday}`}
         </span>
         {w.praise && (
           <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-700">

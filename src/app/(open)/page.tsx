@@ -10,6 +10,7 @@ import SermonVideos from "@/components/SermonVideos";
 import { CHANNEL_URL, latestSermons } from "@/lib/youtube";
 import WeekListItem, { WEEK_ROW_COLUMNS, type WeekRow } from "@/components/WeekListItem";
 import type { Dict, Lang } from "@/lib/i18n";
+import { addDays, todayKST } from "@/lib/calendar";
 
 /** 첫 화면 아래: 지난 주보 몇 개 + 전체 보기 */
 async function PastWeeks({ exclude, t, lang }: { exclude: string[]; t: Dict; lang: Lang }) {
@@ -51,6 +52,17 @@ async function PastWeeks({ exclude, t, lang }: { exclude: string[]; t: Dict; lan
   );
 }
 
+/** 특별예배 여럿 중 첫 화면에 띄울 것: 오늘 것 → 앞으로 가장 가까운 것 → 가장 최근에 지난 것 */
+function pickSpecial<T extends { service_date: string | null }>(rows: T[], today: string): T | null {
+  const dated = rows.filter((r) => !!r.service_date);
+  return (
+    dated.find((r) => r.service_date === today) ??
+    dated.find((r) => r.service_date! > today) ??
+    dated.filter((r) => r.service_date! < today).pop() ??
+    null
+  );
+}
+
 /** 유튜브 최신 설교 (못 가져오면 안 보임). 주보 화면을 기다리게 하지 않도록 따로 불러옴 */
 async function Sermons() {
   const videos = await latestSermons();
@@ -76,9 +88,21 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       .order("published_at", { ascending: false })
       .limit(1)
       .maybeSingle();
-  const [{ data: sunday }, { data: gathering }] = await Promise.all([latest("sunday"), latest("gathering")]);
+  // 특별예배(주중 성탄절 예배 등): 지난 6일 ~ 앞으로 7일 안의 것 중 오늘에 가장 가까운 것
+  const today = todayKST();
+  const specials = supabase
+    .from("weeks")
+    .select("*")
+    .eq("status", "published")
+    .eq("service_type", "special")
+    .gte("service_date", addDays(today, -6))
+    .lte("service_date", addDays(today, 7))
+    .order("service_date", { ascending: true })
+    .limit(10);
+  const [{ data: sunday }, { data: gathering }, { data: specialRows }] = await Promise.all([latest("sunday"), latest("gathering"), specials]);
+  const special = pickSpecial(specialRows ?? [], today);
 
-  if (!sunday && !gathering) {
+  if (!sunday && !gathering && !special) {
     return (
       <>
         <Greeting name={name} t={t} />
@@ -99,13 +123,21 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     );
   }
 
-  const both = sunday && gathering;
-  const tab: ServiceType = both ? (sp.s === "gathering" ? "gathering" : "sunday") : sunday ? "sunday" : "gathering";
-  const data = tab === "sunday" ? sunday : gathering;
+  const byType = { sunday, gathering, special } as Record<ServiceType, typeof sunday>;
   const tabs = [
     { value: "sunday" as const, icon: "⛪", label: t.service.sunday },
     { value: "gathering" as const, icon: "🌱", label: t.service.gathering },
-  ];
+    { value: "special" as const, icon: "✨", label: t.service.special },
+  ].filter((x) => byType[x.value]);
+  // 처음엔 특별예배가 오늘이거나 최신 주일 주보보다 뒤 날짜면 특별예배, 아니면 주일예배
+  const regularDate = [sunday?.service_date, gathering?.service_date].filter(Boolean).sort().pop() ?? "";
+  const specialFirst =
+    !!special?.service_date &&
+    (special.service_date === today || (regularDate !== today && special.service_date > regularDate));
+  const asked = tabs.find((x) => x.value === sp.s)?.value;
+  const tab: ServiceType = asked ?? (specialFirst ? "special" : tabs[0].value);
+  const data = byType[tab]!;
+  const hrefOf = (v: ServiceType) => (v === (specialFirst ? "special" : tabs[0].value) ? "/" : `/?s=${v}`);
 
   return (
     <>
@@ -119,12 +151,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <Suspense>
         <Sermons />
       </Suspense>
-      {both && (
-        <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-white p-1 text-sm md:mx-auto md:max-w-md">
+      {tabs.length > 1 && (
+        <div
+          className={`mb-4 grid gap-1 rounded-xl bg-white p-1 text-sm md:mx-auto ${tabs.length === 3 ? "grid-cols-3 md:max-w-lg" : "grid-cols-2 md:max-w-md"}`}
+        >
           {tabs.map((x) => (
             <Link
               key={x.value}
-              href={x.value === "sunday" ? "/" : "/?s=gathering"}
+              href={hrefOf(x.value)}
               className={`rounded-lg px-3 py-2 text-center ${tab === x.value ? "bg-accent font-semibold text-white" : "text-muted"}`}
             >
               {x.icon} {x.label}
@@ -134,7 +168,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       )}
       <WeekView week={normalizeWeek(data)} t={t} lang={lang} />
       <Suspense>
-        <PastWeeks exclude={[sunday?.id, gathering?.id].filter((x): x is string => !!x)} t={t} lang={lang} />
+        <PastWeeks exclude={[sunday?.id, gathering?.id, special?.id].filter((x): x is string => !!x)} t={t} lang={lang} />
       </Suspense>
     </>
   );

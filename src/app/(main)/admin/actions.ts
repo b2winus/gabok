@@ -8,11 +8,11 @@ import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import type { Grade, GroupKind, Week } from "@/lib/types";
 import { parsePasted } from "@/lib/extract";
-import { insertDraftWeek, linkAnnouncements } from "@/lib/weeks";
+import { insertDraftWeek, linkAnnouncements, specialSchemaHint } from "@/lib/weeks";
 
 type WeekInput = Pick<
   Week,
-  "service_date" | "service_type" | "praise" | "duties" | "title" | "sermon" | "worship_order" | "announcements" | "prayer_requests" | "notes"
+  "service_date" | "service_type" | "service_time" | "praise" | "duties" | "title" | "sermon" | "worship_order" | "announcements" | "prayer_requests" | "notes"
 >;
 
 export async function saveWeek(id: string, input: WeekInput, publish?: boolean) {
@@ -21,11 +21,14 @@ export async function saveWeek(id: string, input: WeekInput, publish?: boolean) 
   const { data: before } = publish === true ? await createAdminClient().from("weeks").select("status").eq("id", id).maybeSingle() : { data: null };
   // 저장할 때마다 앞선 주보와 다시 비교 (내용을 고쳤으면 같음/업데이트가 바뀜)
   const announcements = await linkAnnouncements(input.announcements, input.service_date || null, id);
+  const { service_time, ...rest } = input;
   const update: Record<string, unknown> = {
-    ...input,
+    ...rest,
     announcements,
     service_date: input.service_date || null,
   };
+  // 특별예배 시각 열(v0.18)은 특별예배를 저장할 때만 씀 (주일예배·전체모임 저장은 예전 그대로)
+  if (input.service_type === "special") update.service_time = service_time || "";
   if (publish === true) {
     update.status = "published";
     update.published_at = new Date().toISOString();
@@ -33,7 +36,7 @@ export async function saveWeek(id: string, input: WeekInput, publish?: boolean) 
     update.status = "draft";
   }
   const { error } = await createAdminClient().from("weeks").update(update).eq("id", id);
-  if (error) return { error: error.message };
+  if (error) return { error: specialSchemaHint(error.message) };
   revalidatePath("/", "layout");
   if (publish === true && before && before.status !== "published") {
     const date = input.service_date ? `${Number(input.service_date.slice(5, 7))}월 ${Number(input.service_date.slice(8))}일 ` : "";

@@ -8,6 +8,7 @@ import {
   NEWS_CATEGORIES,
   SERVICE_TYPES,
   isPraiseSunday,
+  koTime,
   DUTY_ROLES,
   type Announcement,
   type Duty,
@@ -20,6 +21,8 @@ import { deleteWeek, saveWeek, sourceFileUrl } from "../../actions";
 import SermonFill from "./SermonFill";
 import PassageFill from "./PassageFill";
 import TagInput from "./TagInput";
+
+const isSunday = (d: string) => new Date(d + "T00:00:00Z").getUTCDay() === 0;
 
 function List<T>({
   items,
@@ -106,6 +109,7 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
         {
           service_date: rest.service_date,
           service_type: rest.service_type,
+          service_time: rest.service_type === "special" ? rest.service_time : "",
           praise: rest.praise,
           duties: rest.duties.filter((d) => d.role.trim() || d.names.trim()),
           title: rest.title,
@@ -178,10 +182,24 @@ export default function Editor({ initial, ai, sermonPrompt }: { initial: Week; a
                   onClick={() => set("service_type", s.value)}
                   className={`rounded-full border px-3.5 py-1.5 text-sm ${w.service_type === s.value ? "border-accent bg-accent text-white" : "border-line bg-white"}`}
                 >
-                  {s.icon} {s.label} <span className="text-xs opacity-70">{s.value === "sunday" ? "11시" : "1시 20분"}</span>
+                  {s.icon} {s.label} <span className="text-xs opacity-70">{s.value === "special" ? "주중" : koTime(s.time)}</span>
                 </button>
               ))}
             </div>
+            {w.service_type === "special" && (
+              <div className="space-y-1.5 rounded-xl bg-paper p-2.5">
+                <p className="text-xs text-muted">
+                  성탄절·송구영신·고난주간처럼 주일이 아닌 날 드리는 예배예요. 날짜와 시각을 넣으면 캘린더 그날에 따로 보이고, 첫 화면에도 특별예배 탭으로 떠요.
+                </p>
+                <label className="block text-[11px] text-muted">
+                  예배 시각
+                  <input type="time" className="input" value={w.service_time} onChange={(e) => set("service_time", e.target.value)} />
+                </label>
+                {w.service_date && isSunday(w.service_date) && (
+                  <p className="text-xs text-amber-700">이 날짜는 주일이에요. 주일 예배라면 주일예배나 전체모임을 고르는 게 맞을 수 있어요.</p>
+                )}
+              </div>
+            )}
           </section>
 
           <section className="card space-y-2">

@@ -11,7 +11,7 @@ type Body = {
   hint?: string;
   mode?: "week" | "sermon";
   /** 관리자가 고른 예배 종류. 없으면 AI가 판단 */
-  serviceType?: "sunday" | "gathering";
+  serviceType?: "sunday" | "gathering" | "special";
 };
 
 /** 올린 파일들을 Claude로 정리해 '임시저장' 주차로 만들기 */
@@ -44,7 +44,9 @@ export async function POST(request: Request) {
         ? "이 자료는 11시 주일예배 주보입니다. "
         : serviceType === "gathering"
           ? "이 자료는 1시 20분 가복청년 전체모임 자료입니다. "
-          : "";
+          : serviceType === "special"
+            ? "이 자료는 주일이 아닌 날 드리는 특별예배 자료입니다. 자료에 적힌 예배 날짜와 시각을 그대로 써 주세요. "
+            : "";
     const week = await extractWeek(inputs, typeHint + (hint ?? ""));
     if (serviceType) week.service_type = serviceType;
     const id = await insertDraftWeek(week, s.userId, {

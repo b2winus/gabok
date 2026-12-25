@@ -5,7 +5,7 @@ import ImageGallery from "@/components/ImageGallery";
 import RichText from "@/components/Embeds";
 import MapLink from "@/components/MapLink";
 import { NEWS_CATEGORIES, type Announcement, type Week } from "@/lib/types";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatTime } from "@/lib/format";
 import { DICTS, type Dict, type Lang } from "@/lib/i18n";
 import ShareButton, { OpenFromHash } from "@/components/ShareButton";
 import { announcementText, weekText } from "@/lib/share";
@@ -20,17 +20,24 @@ export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang:
   const questions = sermon.questions ?? [];
   const twoCol = hasSermon || questions.length > 0 || !!week.praise;
   const gathering = week.service_type === "gathering";
+  const special = week.service_type === "special";
+  const icon = special ? "✨" : gathering ? "🌱" : "⛪";
+  const label = special ? t.service.special : gathering ? t.service.gathering : t.service.sunday;
+  const note = special
+    ? [t.service.specialNote, formatTime(week.service_time, lang)].filter(Boolean).join(" · ")
+    : gathering ? t.service.gatheringNote : t.service.sundayNote;
+  const koLabel = special ? DICTS.ko.service.special : gathering ? DICTS.ko.service.gathering : DICTS.ko.service.sunday;
   return (
     <div className="space-y-4">
       <div className="px-1 pt-2">
         <p className="label">{formatDate(week.service_date, lang) || t.week.noDate}</p>
         <p
           className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-            gathering ? "bg-gold/15 text-[#8a6224]" : "bg-accent-soft text-accent"
+            special ? "bg-rose-50 text-rose-700" : gathering ? "bg-gold/15 text-[#8a6224]" : "bg-accent-soft text-accent"
           }`}
         >
-          {gathering ? "🌱" : "⛪"} {gathering ? t.service.gathering : t.service.sunday}
-          <span className="font-normal opacity-75">· {gathering ? t.service.gatheringNote : t.service.sundayNote}</span>
+          {icon} {label}
+          <span className="font-normal opacity-75">· {note}</span>
         </p>
         <div className="mt-1 flex items-start gap-2">
           <h1 className="min-w-0 flex-1 font-serif text-2xl font-bold leading-snug">
@@ -39,7 +46,7 @@ export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang:
           <ShareButton
             className="mt-1 shrink-0 border border-line bg-white px-2.5 py-1"
             title={week.title || t.week.defaultTitle}
-            text={weekText(week, formatDate(week.service_date, "ko"), gathering ? DICTS.ko.service.gathering : DICTS.ko.service.sunday)}
+            text={weekText(week, formatDate(week.service_date, "ko"), koLabel)}
             path={`/weeks/${week.id}`}
           />
         </div>

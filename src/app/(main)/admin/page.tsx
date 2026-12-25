@@ -59,7 +59,7 @@ export default async function AdminPage() {
               <Link href={`/admin/weeks/${w.id}`} className="card flex items-center justify-between p-4 hover:border-accent/40">
                 <div>
                   <p className="text-xs text-muted">
-                    {formatDate(w.service_date) || "날짜 미정"} · {w.service_type === "gathering" ? "🌱 전체모임" : "⛪ 주일예배"}
+                    {formatDate(w.service_date) || "날짜 미정"} · {w.service_type === "special" ? "✨ 특별예배" : w.service_type === "gathering" ? "🌱 전체모임" : "⛪ 주일예배"}
                     {w.praise ? (w.praise.kind === "afternoon" ? " · 🕑 오후예배" : " · 🎶 찬양예배") : ""}
                   </p>
                   <p className="font-semibold">{w.title || "(제목 없음)"}</p>

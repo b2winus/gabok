@@ -33,6 +33,13 @@ export async function linkAnnouncements(list: Announcement[], serviceDate: strin
   }
 }
 
+/** 특별예배용 DB 변경(v0.18)을 아직 안 했을 때 알아보기 쉬운 안내로 */
+export function specialSchemaHint(message: string) {
+  return /service_type_check|service_time/.test(message)
+    ? "특별예배를 저장하려면 Supabase SQL 편집기에서 supabase/schema.sql 의 v0.18 부분을 한 번 실행해 주세요. (" + message + ")"
+    : message;
+}
+
 export async function insertDraftWeek(
   week: ExtractedWeek,
   userId: string,
@@ -45,6 +52,8 @@ export async function insertDraftWeek(
     .insert({
       service_date: /^\d{4}-\d{2}-\d{2}$/.test(week.service_date) ? week.service_date : null,
       service_type: week.service_type,
+      // 특별예배 시각 열(v0.18)은 특별예배일 때만 씀
+      ...(week.service_type === "special" ? { service_time: /^\d{2}:\d{2}$/.test(week.service_time) ? week.service_time : "" } : {}),
       praise:
         week.praise.included ||
         !!(week.praise.title || week.praise.preacher || week.praise.notes) ||
@@ -75,6 +84,6 @@ export async function insertDraftWeek(
     })
     .select("id")
     .single();
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(specialSchemaHint(error.message));
   return data.id as string;
 }

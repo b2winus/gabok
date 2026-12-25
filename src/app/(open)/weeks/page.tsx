@@ -22,6 +22,7 @@ export default async function WeeksPage({ searchParams }: PageProps<"/weeks">) {
     { value: null, label: t.service.all },
     { value: "sunday", label: `⛪ ${t.service.sunday}` },
     { value: "gathering", label: `🌱 ${t.service.gathering}` },
+    { value: "special", label: `✨ ${t.service.special}` },
   ];
 
   return (

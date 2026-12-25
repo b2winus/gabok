@@ -348,3 +348,18 @@ create table if not exists public.reactions (
   primary key (target, user_id, emoji)
 );
 alter table public.reactions enable row level security;
+
+-- v0.18: 주중 특별예배 (성탄절·송구영신·고난주간 등 주일이 아닌 날). service_type 에 special 추가,
+-- 특별예배 시각은 service_time (HH:MM, 주일예배·전체모임은 빈 문자열). 기존 주보 내용은 바뀌지 않음
+do $$
+declare c text;
+begin
+  for c in
+    select conname from pg_constraint
+    where conrelid = 'public.weeks'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%service_type%'
+  loop
+    execute format('alter table public.weeks drop constraint %I', c);
+  end loop;
+end $$;
+alter table public.weeks add constraint weeks_service_type_check check (service_type in ('sunday', 'gathering', 'special'));
+alter table public.weeks add column if not exists service_time text not null default '';
