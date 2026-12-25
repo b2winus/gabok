@@ -6,8 +6,9 @@ import mammoth from "mammoth";
 export const WeekSchema = z.object({
   service_date: z.string().describe("예배 날짜 YYYY-MM-DD. 모르면 빈 문자열"),
   service_type: z
-    .enum(["sunday", "gathering"])
-    .describe("sunday=11시 주일예배(본예배, 청년·장년 함께) 주보, gathering=1시 20분 가복청년 전체모임 자료"),
+    .enum(["sunday", "gathering", "special"])
+    .describe("sunday=11시 주일예배(본예배, 청년·장년 함께) 주보, gathering=1시 20분 가복청년 전체모임 자료, special=주일이 아닌 날(성탄절, 송구영신, 고난주간 등) 드리는 특별예배"),
+  service_time: z.string().describe("특별예배 시각 HH:MM(24시간). 주일예배·전체모임이거나 모르면 빈 문자열"),
   praise: z
     .object({
       included: z.boolean().describe("자료에 오후예배(청년찬양예배 포함) 내용이 있으면 true"),
@@ -92,7 +93,8 @@ export const SYSTEM = `당신은 보성교회 가복청년(대학·청년부)의
 - 가복청년과 관계없는 다른 부서 예배 순서가 섞여 있으면 청년부 내용 위주로 정리하고 나머지는 notes에 짧게 남깁니다.
 - 날짜에 연도가 없으면 오늘 날짜를 기준으로 가장 가까운 주일로 추정합니다.
 - 예배는 세 가지입니다. ① 11시 주일예배(본예배, 가복청년과 장년이 함께) ② 1시 20분 가복청년 전체모임 ③ 홀수달 넷째 주 1시 20분 청년찬양예배(오후예배, 청년과 장년이 함께).
-- 자료가 11시 주일예배 주보면 service_type은 sunday, 가복청년 전체모임 자료면 gathering입니다. 관리자 메모에 종류가 적혀 있으면 그대로 따릅니다.
+- 자료가 11시 주일예배 주보면 service_type은 sunday, 가복청년 전체모임 자료면 gathering입니다. 성탄절·송구영신·고난주간처럼 주일이 아닌 날 드리는 특별예배 자료면 special로 하고, 그 예배 날짜를 service_date에, 시각을 service_time에 씁니다. 관리자 메모에 종류가 적혀 있으면 그대로 따릅니다.
+- 특별예배(special)는 '가장 가까운 주일'로 날짜를 옮기지 말고 자료에 적힌 그 날짜를 그대로 씁니다.
 - 주일예배 주보에는 보통 오후예배 순서·말씀도 함께 실립니다. '오후예배', '청년찬양예배', '찬양예배', 오후 시각(예: 오후 2시, 1시 20분)이 붙은 예배 순서·설교·본문이 보이면 반드시 praise로 옮깁니다. 오후예배 부분은 worship_order·sermon에 섞지 말고 praise에 따로 옮기고 praise.included를 true로 합니다. 청년찬양예배면 kind=praise(시각 13:20), 다른 오후예배면 kind=afternoon입니다.
 - 대표기도·안내위원·헌금위원·설거지봉사 등 봉사자 명단은 duties에 넣습니다. 이번 주 담당은 when=this, '다음 주일'·'다음 주' 담당은 when=next로 둡니다. 다음 주일 대표기도자도 빠뜨리지 않습니다.`;
 
@@ -169,6 +171,7 @@ export function manualPrompt() {
   const example = {
     service_date: "2027-01-03",
     service_type: "sunday",
+    service_time: "",
     praise: { included: true, kind: "afternoon", date: "2027-01-03", time: "14:00", title: "오후예배 설교 제목", preacher: "", passages: [], worship_order: [], notes: "" },
     duties: [
       { role: "대표기도", names: "홍길동", when: "this" },
@@ -198,7 +201,7 @@ export function manualPrompt() {
 첨부한 주보 자료를 위 규칙대로 정리해서, 아래와 같은 모양의 JSON 하나만 코드블록으로 답해 주세요.
 값이 없으면 빈 문자열("")이나 빈 목록([])으로 두고, 키 이름은 바꾸지 마세요.
 category 는 youth(가복청년 공지), church(보성교회 소식), migrant(이주민 사역부), goel(고엘뱅크) 중 하나입니다.
-service_type 은 sunday(11시 주일예배) 또는 gathering(1시 20분 가복청년 전체모임)입니다. 오후예배 내용이 있으면 praise에 넣고 included를 true로, 청년찬양예배면 kind를 praise로, 다른 오후예배면 afternoon으로 합니다. 없으면 included를 false로 두세요.
+service_type 은 sunday(11시 주일예배), gathering(1시 20분 가복청년 전체모임), special(주일이 아닌 날 드리는 특별예배: 성탄절·송구영신 등) 중 하나입니다. special이면 service_date에 그 예배 날짜를, service_time에 시각(HH:MM)을 씁니다. 오후예배 내용이 있으면 praise에 넣고 included를 true로, 청년찬양예배면 kind를 praise로, 다른 오후예배면 afternoon으로 합니다. 없으면 included를 false로 두세요.
 대표기도·안내위원·헌금위원·설거지봉사 명단은 duties에 넣고, 다음 주일 담당은 when을 next로 합니다.
 
 ${JSON.stringify(example, null, 2)}`;
@@ -226,7 +229,8 @@ export function parsePasted(text: string): ExtractedWeek {
   const pr = rec(o.praise);
   return {
     service_date: str(o.service_date),
-    service_type: o.service_type === "gathering" ? "gathering" : "sunday",
+    service_type: o.service_type === "gathering" ? "gathering" : o.service_type === "special" ? "special" : "sunday",
+    service_time: o.service_type === "special" && typeof o.service_time === "string" && /^\d{2}:\d{2}$/.test(o.service_time.trim()) ? o.service_time.trim() : "",
     praise: {
       // included 를 빠뜨리거나 false 로 둬도 내용이 있으면 오후예배로 살림
       included:

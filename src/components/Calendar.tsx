@@ -31,7 +31,9 @@ const noteOf = (e: CalEvent, t: Dict) =>
       ? t.service.praiseNote
       : e.service === "afternoon"
         ? e.time
-        : t.service.gatheringNote;
+        : e.service === "special"
+          ? [t.service.specialNote, e.time].filter(Boolean).join(" · ")
+          : t.service.gatheringNote;
 const icon = (c: CalEvent["category"]) => (c === "worship" ? "✝" : c === "birthday" ? "🎂" : NEWS_CATEGORIES.find((x) => x.value === c)?.icon);
 
 
@@ -215,7 +217,7 @@ function Worship({ e, t }: { e: CalEvent; t: Dict }) {
   const body = (
     <>
       <p className="label">
-        {e.service === "gathering" ? "🌱" : e.service === "praise" ? "🎶" : e.service === "afternoon" ? "🕑" : "⛪"} {noteOf(e, t)}
+        {e.service === "gathering" ? "🌱" : e.service === "praise" ? "🎶" : e.service === "afternoon" ? "🕑" : e.service === "special" ? "✨" : "⛪"} {noteOf(e, t)}
       </p>
       <p className="mt-1 font-semibold">{titleOf(e, t)}</p>
       {e.sermon && <p className="text-sm text-ink/70">{e.sermon}</p>}

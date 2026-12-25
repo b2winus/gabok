@@ -75,13 +75,25 @@ export const NEWS_CATEGORIES: { value: NewsCategory; label: string; icon: string
 export const isNewsCategory = (v: unknown): v is NewsCategory =>
   NEWS_CATEGORIES.some((c) => c.value === v);
 
-/** 예배 종류. 주보 하나는 둘 중 하나: 11시 주일예배(본예배) 또는 1시 20분 가복청년 전체모임 */
-export type ServiceType = "sunday" | "gathering";
+/**
+ * 예배 종류. 주보 하나는 셋 중 하나: 11시 주일예배(본예배), 1시 20분 가복청년 전체모임,
+ * 또는 주중(주일이 아닌 날)에 따로 드리는 특별예배 (성탄절·송구영신·고난주간 등, 시각은 주보마다 service_time)
+ */
+export type ServiceType = "sunday" | "gathering" | "special";
 export const SERVICE_TYPES: { value: ServiceType; label: string; time: string; icon: string }[] = [
   { value: "sunday", label: "주일예배", time: "11:00", icon: "⛪" },
   { value: "gathering", label: "가복청년 전체모임", time: "13:20", icon: "🌱" },
+  { value: "special", label: "특별예배", time: "", icon: "✨" },
 ];
-export const isServiceType = (v: unknown): v is ServiceType => v === "sunday" || v === "gathering";
+export const isServiceType = (v: unknown): v is ServiceType => v === "sunday" || v === "gathering" || v === "special";
+/** HH:MM → "오후 7시 30분" 처럼 (한국어 관리 화면용) */
+export function koTime(hhmm: string) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
+  if (!m) return "";
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}시${min ? ` ${min}분` : ""}`;
+}
 
 /**
  * 오후예배: 주일예배 주보에 보통 함께 실림.
@@ -122,6 +134,8 @@ export type Week = {
   id: string;
   service_date: string | null;
   service_type: ServiceType;
+  /** 특별예배 시각 HH:MM (주일예배·전체모임은 정해진 시각이라 빈 문자열) */
+  service_time: string;
   praise: PraiseService | null;
   duties: Duty[];
   title: string;
@@ -228,6 +242,7 @@ export function normalizeWeek(row: Record<string, unknown>): Week {
   return {
     ...w,
     service_type: isServiceType(w.service_type) ? w.service_type : "sunday",
+    service_time: typeof w.service_time === "string" && /^\d{2}:\d{2}$/.test(w.service_time) ? w.service_time : "",
     praise: normalizePraise(w.praise),
     duties: normalizeDuties(w.duties),
     sermon: {

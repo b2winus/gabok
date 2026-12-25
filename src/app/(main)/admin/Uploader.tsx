@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { uploadFiles } from "@/lib/upload-client";
-import { SERVICE_TYPES, type ServiceType } from "@/lib/types";
+import { SERVICE_TYPES, koTime, type ServiceType } from "@/lib/types";
 
 export default function Uploader() {
   const router = useRouter();
@@ -62,11 +62,11 @@ export default function Uploader() {
               className={`rounded-full border px-3.5 py-1.5 text-sm ${serviceType === o.value ? "border-accent bg-accent text-white" : "border-line bg-white"}`}
             >
               {o.label}
-              {o.time && <span className="ml-1 text-xs opacity-70">{o.time === "11:00" ? "11시" : "1시 20분"}</span>}
+              {o.value && <span className="ml-1 text-xs opacity-70">{o.value === "special" ? "주중" : koTime(o.time)}</span>}
             </button>
           ))}
         </div>
-        <p className="mt-1.5 text-xs text-muted">주일예배 주보에 실린 오후예배(청년찬양예배)와 봉사자·대표기도 명단은 따로 정리돼요.</p>
+        <p className="mt-1.5 text-xs text-muted">주일예배 주보에 실린 오후예배(청년찬양예배)와 봉사자·대표기도 명단은 따로 정리돼요. 성탄절처럼 주일이 아닌 날 드리는 예배는 특별예배로 올려 주세요.</p>
       </div>
       <div
         onClick={() => inputRef.current?.click()}

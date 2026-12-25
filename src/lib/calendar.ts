@@ -28,7 +28,7 @@ export type CalEvent = {
   /** 연결된 주보 (없으면 "") */
   weekId: string;
   /** 정기 예배: 제목은 화면에서 언어별로 */
-  service?: "sunday" | "gathering" | "praise" | "afternoon";
+  service?: "sunday" | "gathering" | "praise" | "afternoon" | "special";
   announcement?: Announcement;
   sermon?: string;
   /** 캘린더에서 직접 올린 일정이면 그 id */
@@ -121,10 +121,11 @@ export function eventsFromWeeks(weeks: Week[], from: string, to: string): CalEve
     }
   }
   for (const w of weeks) {
-    // 주일이 아닌 날로 올라온 주보도 보이게
-    if (w.service_date && weekday(w.service_date) !== 0 && !seen.has(`${w.service_type}|${w.service_date}`)) {
+    // 특별예배(주중 성탄절 예배 등)와 주일이 아닌 날로 올라온 주보도 그날에 보이게
+    if (w.service_date && (w.service_type === "special" || weekday(w.service_date) !== 0) && !seen.has(`${w.service_type}|${w.service_date}`)) {
       const key = `${w.service_type}|${w.service_date}`;
-      seen.set(key, { key, date: w.service_date, end: w.service_date, time: "", title: w.title, category: "worship", service: w.service_type, weekId: w.id, sermon: sermonOf(w) });
+      const time = w.service_type === "special" ? w.service_time : "";
+      seen.set(key, { key, date: w.service_date, end: w.service_date, time, title: w.title, category: "worship", service: w.service_type, weekId: w.id, sermon: sermonOf(w) });
     }
     // 청년찬양예배가 다른 날짜로 잡힌 경우
     if (w.praise && isDate(w.praise.date) && !seen.has(`praise|${w.praise.date}`) && weekday(w.praise.date) !== 0) {
