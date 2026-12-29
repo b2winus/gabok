@@ -25,6 +25,11 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
     <div className="space-y-6">
       <Link href="/admin" className="text-sm text-muted">← 관리</Link>
       <h1 className="px-1 font-serif text-2xl font-bold">회원 관리</h1>
+      <div className="card flex flex-wrap items-center gap-2">
+        <p className="label w-full">회원 명단 내려받기 (관리자만)</p>
+        <a href="/api/admin/directory" className="btn">📊 엑셀 (.xlsx)</a>
+        <Link href="/admin/members/print" className="btn-ghost">📄 PDF · 인쇄</Link>
+      </div>
 
       <div className="card space-y-1 text-sm leading-6 text-ink/80">
         <p className="label">등급별 권한</p>

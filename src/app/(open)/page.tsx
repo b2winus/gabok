@@ -1,5 +1,5 @@
 import Link from "next/link";
-import WeekView from "@/components/WeekView";
+import WeekView, { guestSafe } from "@/components/WeekView";
 import { createAdminClient } from "@/lib/supabase/server";
 import { normalizeWeek, type ServiceType } from "@/lib/types";
 import { getViewer } from "@/lib/auth";
@@ -166,7 +166,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           ))}
         </div>
       )}
-      <WeekView week={normalizeWeek(data)} t={t} lang={lang} />
+      <WeekView week={guestSafe(normalizeWeek(data), !viewer)} t={t} lang={lang} guest={!viewer} />
       <Suspense>
         <PastWeeks exclude={[sunday?.id, gathering?.id, special?.id].filter((x): x is string => !!x)} t={t} lang={lang} />
       </Suspense>

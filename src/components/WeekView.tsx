@@ -10,7 +10,12 @@ import { DICTS, type Dict, type Lang } from "@/lib/i18n";
 import ShareButton, { OpenFromHash } from "@/components/ShareButton";
 import { announcementText, weekText } from "@/lib/share";
 
-export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang: Lang }) {
+/** 비회원에게는 기도제목 내용을 아예 보내지 않음 (개수만 남김) */
+export function guestSafe(week: Week, guest: boolean): Week {
+  return guest ? { ...week, prayer_requests: week.prayer_requests.map(() => "") } : week;
+}
+
+export default function WeekView({ week, t, lang, guest = false }: { week: Week; t: Dict; lang: Lang; guest?: boolean }) {
   const { sermon } = week;
   const hasSermon =
     sermon.title ||
@@ -172,7 +177,13 @@ export default function WeekView({ week, t, lang }: { week: Week; t: Dict; lang:
             );
           })}
 
-          {week.prayer_requests.length > 0 && (
+          {guest && week.prayer_requests.length > 0 && (
+            <section className="card">
+              <p className="label">{t.week.prayer}</p>
+              <p className="mt-2 text-sm text-muted">🔒 {t.guest.prayerLocked}</p>
+            </section>
+          )}
+          {!guest && week.prayer_requests.length > 0 && (
             <section className="card">
               <p className="label">{t.week.prayer}</p>
               <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-7">

@@ -171,3 +171,10 @@ html[data-ff="system"] body { font-family: system-ui, -apple-system, "Apple SD G
   .gabok-snow { animation-duration: 40s !important; }
   .gabok-bulb, .gabok-star { animation: none; }
 }
+
+/* 회원 명단 인쇄: 머리글·하단 탭 숨기고 가로로 */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  body:has(.gabok-print) header, body:has(.gabok-print) nav { display: none !important; }
+  body:has(.gabok-print) { background: #fff; }
+}
