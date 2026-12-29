@@ -27,6 +27,10 @@ export default async function MePage() {
       <MyProfile profile={profile} />
       <NotifySettings initial={prefsOf((profile as unknown as { notify?: unknown }).notify)} />
       <FontSettings initial={{ ff: pickFamily(c.get("ff")?.value), fs: pickSize(c.get("fs")?.value) }} />
+      <a href="https://forms.gle/dXnJJoxknDtPZNgSA" target="_blank" rel="noopener noreferrer" className="card flex items-center justify-between gap-3 hover:bg-paper">
+        <span><span className="label block">🧾 재정청구서 올리기</span><span className="text-sm text-muted">영수증과 함께 구글폼으로 청구해요 (새 창)</span></span>
+        <span className="text-muted">↗</span>
+      </a>
       <Link href="/install" className="card flex items-center justify-between gap-3 hover:bg-paper">
         <span><span className="label block">📲 앱처럼 설치하기</span><span className="text-sm text-muted">아이폰 · 안드로이드 · PC 바로가기 만드는 법</span></span>
         <span className="text-muted">›</span>
