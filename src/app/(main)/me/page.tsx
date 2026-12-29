@@ -8,6 +8,8 @@ import { getT } from "@/lib/i18n-server";
 import NotifySettings from "@/components/NotifySettings";
 import { prefsOf } from "@/lib/push";
 import FontSettings from "@/components/FontSettings";
+import PinSetting from "@/components/PinSetting";
+import { pinnedItem, quickItems } from "@/lib/quick";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { pickFamily, pickSize } from "@/lib/display";
@@ -26,6 +28,7 @@ export default async function MePage() {
       </h1>
       <MyProfile profile={profile} />
       <NotifySettings initial={prefsOf((profile as unknown as { notify?: unknown }).notify)} />
+      <PinSetting items={quickItems(profile, t).filter((i) => i.key !== "me").map(({ key, icon, label, img }) => ({ key, icon, label, img }))} initial={c.get("pin")?.value === "none" ? "none" : pinnedItem(quickItems(profile, t), c.get("pin")?.value)?.key ?? "finance"} />
       <FontSettings initial={{ ff: pickFamily(c.get("ff")?.value), fs: pickSize(c.get("fs")?.value) }} />
       <a href="https://forms.gle/dXnJJoxknDtPZNgSA" target="_blank" rel="noopener noreferrer" className="card flex items-center justify-between gap-3 hover:bg-paper">
         <span><span className="label block">🧾 재정청구서 올리기</span><span className="text-sm text-muted">영수증과 함께 구글폼으로 청구해요 (새 창)</span></span>

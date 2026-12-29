@@ -2,9 +2,11 @@ import Link from "next/link";
 import { atLeast, type Profile } from "@/lib/types";
 import NavLinks from "./NavLinks";
 import InboxBadge from "./InboxBadge";
-import QuickMenu, { type QuickItem } from "./QuickMenu";
+import QuickMenu from "./QuickMenu";
+import QuickIcon from "./QuickIcon";
+import { cookies } from "next/headers";
+import { menuKeys, pinnedItem, quickItems } from "@/lib/quick";
 import ScrollTop from "./ScrollTop";
-import { FINANCE_FORM } from "@/lib/links";
 import { getT } from "@/lib/i18n-server";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -28,17 +30,10 @@ export default async function Header({ profile, userId }: { profile: Profile; us
     ...(atLeast(profile, "admin") ? [{ href: "/admin", label: n.admin, icon: "admin" }] : []),
   ];
   const q = t.quick;
-  const quick: QuickItem[] = [
-    { href: FINANCE_FORM, icon: "🧾", label: q.finance, external: true },
-    ...(atLeast(profile, "youth") ? [{ href: "/calendar", icon: "📅", label: n.calendar }] : []),
-    { href: "/inbox", icon: "💬", label: q.messages },
-    ...(atLeast(profile, "youth") ? [{ href: "/community", icon: "🙏", label: q.community }] : []),
-    { href: "/weeks", icon: "📖", label: q.weeks },
-    ...(atLeast(profile, "officer") ? [{ href: "/calendar/event", icon: "✏️", label: q.post }] : []),
-    { href: "/me#font", icon: "🔠", label: q.font },
-    { href: "/install", icon: "📲", label: q.install },
-    { href: "/me", icon: "👤", label: n.me },
-  ];
+  const quick = quickItems(profile, t);
+  const jar = await cookies();
+  const pinned = pinnedItem(quick, jar.get("pin")?.value);
+  const shown = menuKeys(jar.get("qm")?.value);
   return (
     <>
       <header className="sticky top-0 z-10 border-b border-line bg-paper/90 backdrop-blur">
@@ -58,17 +53,10 @@ export default async function Header({ profile, userId }: { profile: Profile; us
             </svg>
             <InboxBadge initial={unread ?? 0} />
           </Link>
-          <a
-            href={FINANCE_FORM}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={q.finance}
-            className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-gold/40 bg-[#fbf4e6] px-2.5 text-xs font-semibold text-[#8a6223] hover:border-gold"
-          >
-            <span aria-hidden>🧾</span>
-            <span className="hidden sm:inline">{q.finance}</span>
-          </a>
-          <QuickMenu items={quick} label={q.title} />
+          {pinned && (
+            <PinnedButton item={pinned} />
+          )}
+          <QuickMenu items={quick} shown={shown} label={q.title} pinLabel={q.pinSet} editLabel={q.edit} doneLabel={q.done} editHelp={q.editHelp} />
           <Link
             href="/me"
             aria-label={n.me}
@@ -84,5 +72,20 @@ export default async function Header({ profile, userId }: { profile: Profile; us
       <NavLinks items={items} variant="bottom" />
       <ScrollTop label={q.top} />
     </>
+  );
+}
+
+function PinnedButton({ item }: { item: { href: string; icon: string; label: string; external?: boolean; img?: string } }) {
+  const cls = "flex h-9 shrink-0 items-center gap-1 rounded-full border border-gold/40 bg-[#fbf4e6] px-2.5 text-xs font-semibold text-[#8a6223] hover:border-gold";
+  const inner = (
+    <>
+      <QuickIcon item={item} size={18} />
+      <span className="hidden sm:inline">{item.label}</span>
+    </>
+  );
+  return item.external ? (
+    <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.label} className={cls}>{inner}</a>
+  ) : (
+    <Link href={item.href} aria-label={item.label} className={cls}>{inner}</Link>
   );
 }

@@ -1,4 +1,5 @@
 import { FINANCE_FORM } from "@/lib/links";
+import QuickIcon from "@/components/QuickIcon";
 import Link from "next/link";
 import WeekView, { guestSafe } from "@/components/WeekView";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -73,20 +74,20 @@ async function Sermons() {
 function HomeQuick({ t, youth, prayer }: { t: Dict; youth: boolean; prayer: boolean }) {
   const q = t.quick;
   const items = [
-    { href: FINANCE_FORM, icon: "🧾", label: q.finance, ext: true },
-    ...(youth ? [{ href: "/calendar", icon: "📅", label: q.calendar }] : []),
-    { href: "/inbox", icon: "💬", label: q.messages },
-    ...(prayer ? [{ href: "#prayer", icon: "🙏", label: q.prayer }] : []),
-    { href: "/me#map", icon: "📍", label: q.map },
+    { href: FINANCE_FORM, icon: "🧾", img: "/icons/quick/finance.svg", label: q.finance, ext: true },
+    ...(youth ? [{ href: "/calendar", icon: "📅", img: "/icons/quick/calendar.svg", label: q.calendar }] : []),
+    { href: "/inbox", icon: "💬", img: "/icons/quick/messages.svg", label: q.messages },
+    ...(prayer ? [{ href: "#prayer", icon: "🙏", img: "/icons/quick/community.svg", label: q.prayer }] : []),
+    { href: "/me#map", icon: "📍", img: undefined as string | undefined, label: q.map },
   ];
   return (
     <nav aria-label={q.title} className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0">
       {items.map((it) => {
         const cls = "flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-2 text-sm hover:border-accent/40 active:bg-accent-soft";
         return it.ext ? (
-          <a key={it.href} href={it.href} target="_blank" rel="noopener noreferrer" className={cls}><span aria-hidden>{it.icon}</span>{it.label}</a>
+          <a key={it.href} href={it.href} target="_blank" rel="noopener noreferrer" className={cls}><QuickIcon item={it} size={18} />{it.label}</a>
         ) : (
-          <Link key={it.href} href={it.href} className={cls}><span aria-hidden>{it.icon}</span>{it.label}</Link>
+          <Link key={it.href} href={it.href} className={cls}><QuickIcon item={it} size={18} />{it.label}</Link>
         );
       })}
     </nav>
