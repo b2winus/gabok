@@ -1,4 +1,5 @@
 "use client";
+import Fi from "@/components/Fi";
 
 import { useState } from "react";
 import { useI18n } from "./I18nProvider";
@@ -106,7 +107,7 @@ export default function MapLink({ place, address, className }: { place: string; 
         onClick={click}
         className={className ?? "rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-800 hover:bg-sky-100"}
       >
-        📍 {place || address}
+        <Fi name="marker" size={14} className="mr-1 align-[-0.15em]" />{place || address}
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30" onClick={() => setOpen(false)}>
@@ -114,7 +115,7 @@ export default function MapLink({ place, address, className }: { place: string; 
             className="w-full max-w-md rounded-t-2xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="font-semibold">📍 {place}</p>
+            <p className="font-semibold"><Fi name="marker" size={14} className="mr-1 align-[-0.15em]" />{place}</p>
             {address && address !== place && <p className="text-sm text-muted">{address}</p>}
             <p className="mt-3 text-xs text-muted">{t.map.ask}</p>
             <div className="mt-2 grid grid-cols-2 gap-2">

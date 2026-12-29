@@ -1,3 +1,4 @@
+import Fi from "@/components/Fi";
 import Link from "next/link";
 import { LESSON_ICONS, type Lesson } from "@/lib/learn";
 import type { Dict, Lang } from "@/lib/i18n";
@@ -22,7 +23,7 @@ export default function LessonList({ rows, t, lang, counts = {} }: { rows: Row[]
                 {l.title}
                 {l.files?.length > 0 && <span className="ml-1 text-xs font-normal text-muted">📄</span>}
                 {l.images?.length > 0 && <span className="ml-1 text-xs font-normal text-muted">📷</span>}
-                {counts[l.id] > 0 && <span className="ml-1 text-xs font-normal text-muted">💬 {counts[l.id]}</span>}
+                {counts[l.id] > 0 && <span className="ml-1 text-xs font-normal text-muted"><Fi name="comment-dots" size={14} className="mr-1 align-[-0.15em]" />{counts[l.id]}</span>}
               </p>
               {l.summary && <p className="mt-0.5 line-clamp-2 text-sm text-ink/70">{l.summary}</p>}
             </div>

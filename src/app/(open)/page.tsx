@@ -1,5 +1,6 @@
 import { FINANCE_FORM } from "@/lib/links";
 import QuickIcon from "@/components/QuickIcon";
+import Fi from "@/components/Fi";
 import Link from "next/link";
 import WeekView, { guestSafe } from "@/components/WeekView";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -74,11 +75,11 @@ async function Sermons() {
 function HomeQuick({ t, youth, prayer }: { t: Dict; youth: boolean; prayer: boolean }) {
   const q = t.quick;
   const items = [
-    { href: FINANCE_FORM, icon: "🧾", img: "/icons/quick/finance.svg", label: q.finance, ext: true },
-    ...(youth ? [{ href: "/calendar", icon: "📅", img: "/icons/quick/calendar.svg", label: q.calendar }] : []),
-    { href: "/inbox", icon: "💬", img: "/icons/quick/messages.svg", label: q.messages },
-    ...(prayer ? [{ href: "#prayer", icon: "🙏", img: "/icons/quick/community.svg", label: q.prayer }] : []),
-    { href: "/me#map", icon: "📍", img: undefined as string | undefined, label: q.map },
+    { href: FINANCE_FORM, icon: "🧾", fi: "receipt", label: q.finance, ext: true },
+    ...(youth ? [{ href: "/calendar", icon: "📅", fi: "calendar", label: q.calendar }] : []),
+    { href: "/inbox", icon: "💬", fi: "comment-dots", label: q.messages },
+    ...(prayer ? [{ href: "#prayer", icon: "🙏", fi: "hands-heart", label: q.prayer }] : []),
+    { href: "/me#map", icon: "📍", fi: "marker", label: q.map },
   ];
   return (
     <nav aria-label={q.title} className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0">
@@ -150,9 +151,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   const byType = { sunday, gathering, special } as Record<ServiceType, typeof sunday>;
   const tabs = [
-    { value: "sunday" as const, icon: "⛪", label: t.service.sunday },
-    { value: "gathering" as const, icon: "🌱", label: t.service.gathering },
-    { value: "special" as const, icon: "✨", label: t.service.special },
+    { value: "sunday" as const, icon: "church", label: t.service.sunday },
+    { value: "gathering" as const, icon: "seedling", label: t.service.gathering },
+    { value: "special" as const, icon: "sparkles", label: t.service.special },
   ].filter((x) => byType[x.value]);
   // 처음엔 특별예배가 오늘이거나 최신 주일 주보보다 뒤 날짜면 특별예배, 아니면 주일예배
   const regularDate = [sunday?.service_date, gathering?.service_date].filter(Boolean).sort().pop() ?? "";
@@ -187,7 +188,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               href={hrefOf(x.value)}
               className={`rounded-lg px-3 py-2 text-center ${tab === x.value ? "bg-accent font-semibold text-white" : "text-muted"}`}
             >
-              {x.icon} {x.label}
+              <span className="inline-flex items-center gap-1.5"><Fi name={x.icon} size={14} />{x.label}</span>
             </Link>
           ))}
         </div>

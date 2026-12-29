@@ -1,4 +1,5 @@
 "use client";
+import Fi from "./Fi";
 
 import { useEffect, useState } from "react";
 import { useI18n } from "@/components/I18nProvider";
@@ -86,7 +87,7 @@ export default function NotifySettings({ initial, compact = false }: { initial: 
   if (compact && state === "on") return null;
   return (
     <section className="card space-y-3">
-      <p className="label">🔔 {n.title}</p>
+      <p className="label flex items-center gap-1.5"><Fi name="bell" size={14} /> {n.title}</p>
       {state === "ios-home" && <p className="text-sm text-ink/80">{n.iosHome} <a href="/install" className="text-accent underline">📲 설치 방법</a></p>}
       {state === "unsupported" && <p className="text-sm text-muted">{n.unsupported}</p>}
       {state === "denied" && <p className="text-sm text-ink/80">{n.denied}</p>}

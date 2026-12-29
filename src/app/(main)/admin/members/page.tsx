@@ -1,3 +1,4 @@
+import Fi from "@/components/Fi";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -27,8 +28,8 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
       <h1 className="px-1 font-serif text-2xl font-bold">회원 관리</h1>
       <div className="card flex flex-wrap items-center gap-2">
         <p className="label w-full">회원 명단 내려받기 (관리자만)</p>
-        <a href="/api/admin/directory" className="btn">📊 엑셀 (.xlsx)</a>
-        <Link href="/admin/members/print" className="btn-ghost">📄 PDF · 인쇄</Link>
+        <a href="/api/admin/directory" className="btn"><Fi name="stats" size={14} className="mr-1 align-[-0.15em]" />엑셀 (.xlsx)</a>
+        <Link href="/admin/members/print" className="btn-ghost"><Fi name="file-pdf" size={14} className="mr-1 align-[-0.15em]" />PDF · 인쇄</Link>
       </div>
 
       <div className="card space-y-1 text-sm leading-6 text-ink/80">

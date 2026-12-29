@@ -2,10 +2,14 @@ import { atLeast, type Profile } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { FINANCE_FORM } from "@/lib/links";
 
-export type QuickItem = { key: string; href: string; icon: string; label: string; external?: boolean; img?: string };
+export type QuickItem = { key: string; href: string; icon: string; label: string; external?: boolean; fi?: string };
 
-// 그림 아이콘이 있는 항목 (public/icons/quick/<key>.svg)
-const IMG = new Set(["finance", "calendar", "messages", "community", "square", "learn", "news", "weeks", "post", "admin", "font", "install", "me"]);
+// UIcons 이름 (fi-rr-<이름>)
+const FI: Record<string, string> = {
+  finance: "receipt", calendar: "calendar", messages: "comment-dots", community: "hands-heart", square: "comments",
+  learn: "book-open-reader", news: "megaphone", weeks: "book-alt", post: "edit", admin: "settings",
+  font: "text-size", install: "mobile-notch", me: "user",
+};
 
 /** 바로가기 메뉴 항목 (등급에 따라) */
 export function quickItems(profile: Pick<Profile, "role" | "grade">, t: Dict): QuickItem[] {
@@ -26,7 +30,7 @@ export function quickItems(profile: Pick<Profile, "role" | "grade">, t: Dict): Q
     { key: "install", href: "/install", icon: "📲", label: q.install },
     { key: "me", href: "/me", icon: "👤", label: n.me },
   ];
-  return list.map((i) => (IMG.has(i.key) ? { ...i, img: `/icons/quick/${i.key}.svg` } : i));
+  return list.map((i) => (FI[i.key] ? { ...i, fi: FI[i.key] } : i));
 }
 
 /** 머리글에 꺼내 둘 버튼 (쿠키 pin). 기본은 재정청구, none이면 없음 */

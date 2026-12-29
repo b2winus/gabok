@@ -3,22 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import Fi from "./Fi";
 
-/** icon: public/icons/nav/<icon>.png */
+/** icon: 아이콘 키 (FI 표 참고) */
 type Item = { href: string; label: string; icon: string; external?: boolean };
 
+const FI: Record<string, string> = { home: "home", news: "megaphone", calendar: "calendar", community: "users-alt", walked: "shoe-prints", admin: "settings" };
+
 function Icon({ name, size, dim }: { name: string; size: number; dim: boolean }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={`/icons/nav/${name}.png`}
-      alt=""
-      aria-hidden
-      width={size}
-      height={size}
-      className={`shrink-0 transition ${dim ? "opacity-80" : "scale-110 drop-shadow-sm"}`}
-    />
-  );
+  return <Fi name={FI[name] ?? name} size={size - 2} className={`transition ${dim ? "text-ink/55" : "scale-110 text-accent"}`} />;
 }
 
 // 바깥 웹앱은 새 창으로

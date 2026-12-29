@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { QuickItem } from "@/lib/quick";
 import QuickIcon from "./QuickIcon";
+import Fi from "./Fi";
 
 /** 머리글의 ☰ 바로가기: 자주 쓰는 기능을 한 번에 */
 function saveMenu(keys: string[]) {
@@ -37,11 +38,7 @@ export default function QuickMenu({ items, shown, label, pinLabel, editLabel, do
     <div ref={box} className="relative shrink-0">
       <button type="button" aria-label={label} aria-expanded={open} onClick={() => setOpen((v) => !v)}
         className={`flex h-9 w-9 items-center justify-center rounded-full border bg-white text-ink/70 hover:border-accent/40 ${open ? "border-accent text-accent" : "border-line"}`}>
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
-          <circle cx="5" cy="5" r="2" /><circle cx="12" cy="5" r="2" /><circle cx="19" cy="5" r="2" />
-          <circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" />
-          <circle cx="5" cy="19" r="2" /><circle cx="12" cy="19" r="2" /><circle cx="19" cy="19" r="2" />
-        </svg>
+        <Fi name="apps" size={16} />
       </button>
       {open && (
         <div className="absolute right-0 top-11 z-30 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-line bg-white p-2 shadow-xl">
@@ -49,7 +46,7 @@ export default function QuickMenu({ items, shown, label, pinLabel, editLabel, do
             <p className="text-xs font-semibold text-muted">{label}</p>
             <button type="button" onClick={() => (edit ? finish() : setEdit(true))}
               className={`rounded-full px-2.5 py-1 text-xs font-semibold ${edit ? "bg-accent text-white" : "text-accent hover:bg-accent-soft"}`}>
-              {edit ? doneLabel : `✎ ${editLabel}`}
+              {edit ? doneLabel : <span className="inline-flex items-center gap-1"><Fi name="edit" size={12} />{editLabel}</span>}
             </button>
           </div>
           {edit && <p className="px-2 pb-1 text-xs text-muted">{editHelp}</p>}
@@ -79,7 +76,7 @@ export default function QuickMenu({ items, shown, label, pinLabel, editLabel, do
               );
             })}
           </div>
-          {!edit && <Link href="/me#pin" onClick={() => setOpen(false)} className="mt-1 block rounded-xl px-2 py-2 text-center text-xs text-muted hover:bg-paper">📌 {pinLabel}</Link>}
+          {!edit && <Link href="/me#pin" onClick={() => setOpen(false)} className="mt-1 block rounded-xl px-2 py-2 text-center text-xs text-muted hover:bg-paper"><Fi name="thumbtack" size={14} className="mr-1 align-[-0.15em]" />{pinLabel}</Link>}
         </div>
       )}
     </div>

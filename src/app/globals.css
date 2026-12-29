@@ -178,3 +178,6 @@ html[data-ff="system"] body { font-family: system-ui, -apple-system, "Apple SD G
   body:has(.gabok-print) header, body:has(.gabok-print) nav { display: none !important; }
   body:has(.gabok-print) { background: #fff; }
 }
+
+/* UIcons: 글자 높이에 맞게 */
+.fi::before { line-height: 1; display: block; }

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Nanum_Gothic, Nanum_Myeongjo, Noto_Sans_Bengali, Noto_Serif_Bengali } from "next/font/google";
+import "@flaticon/flaticon-uicons/css/regular/rounded.css";
 import "./globals.css";
 import { getLang } from "@/lib/i18n-server";
 import { I18nProvider } from "@/components/I18nProvider";

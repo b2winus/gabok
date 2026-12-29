@@ -1,3 +1,4 @@
+import Fi from "@/components/Fi";
 import Link from "next/link";
 import { requireGrade } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -26,7 +27,7 @@ export default async function SquarePage({ searchParams }: PageProps<"/community
           <Link href="/community" className="text-sm text-muted">
             ← {t.nav.community}
           </Link>
-          <h1 className="mt-1 font-serif text-2xl font-bold">🏛️ {t.square.title}</h1>
+          <h1 className="mt-1 font-serif text-2xl font-bold"><Fi name="comments" size={14} className="mr-1 align-[-0.15em]" />{t.square.title}</h1>
           <p className="text-sm text-muted">{t.square.sub}</p>
         </div>
       </div>

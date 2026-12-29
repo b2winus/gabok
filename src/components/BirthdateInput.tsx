@@ -1,4 +1,5 @@
 "use client";
+import Fi from "@/components/Fi";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -74,8 +75,7 @@ export default function BirthdateInput({ value, onChange }: { value: string; onC
           onChange={(e) => typed(e.target.value)}
         />
         <button type="button" aria-label="달력" onClick={() => setOpen((o) => !o)} className="btn-ghost shrink-0 px-3 text-lg">
-          📅
-        </button>
+          <Fi name="calendar" size={14} className="mr-1 align-[-0.15em]" />        </button>
       </div>
       {bad && <p className="mt-1 text-xs text-red-600">날짜를 다시 확인해 주세요.</p>}
       {open && (

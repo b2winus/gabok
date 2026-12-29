@@ -1,4 +1,5 @@
 "use client";
+import Fi from "@/components/Fi";
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -64,8 +65,7 @@ export default function BibleRef({ reference, className = "" }: { reference: str
       <button type="button" onClick={() => setOpen(true)} className={`${className} cursor-pointer hover:opacity-85`}>
         {reference}
         <span aria-hidden className="ml-1 text-[0.8em] opacity-80">
-          📖
-        </span>
+          <Fi name="book-alt" size={14} className="mr-1 align-[-0.15em]" />        </span>
       </button>
       {open && <BibleSheet reference={reference} parsed={parsed} onClose={() => setOpen(false)} />}
     </>

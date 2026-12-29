@@ -1,3 +1,4 @@
+import Fi from "@/components/Fi";
 import { requireGrade } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n-server";
@@ -37,8 +38,7 @@ function PersonRow({ p, t, contact, dm = false }: { p: Person; t: Dict; contact:
         <div className="flex shrink-0 gap-1.5">
           {dm && (
             <Link href={`/inbox/${p.id}`} className="btn-ghost px-3 py-1.5 text-xs" aria-label={t.inbox.title}>
-              💬
-            </Link>
+              <Fi name="comment-dots" size={14} className="mr-1 align-[-0.15em]" />            </Link>
           )}
           {contact && p.phone && (
             <>
@@ -179,7 +179,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
                     <p className="text-xs text-muted">{p.name}</p>
                     <p className="line-clamp-2 text-sm leading-6">{p.body}</p>
                   </div>
-                  {p.reply_count > 0 && <span className="shrink-0 text-xs text-accent">💬 {p.reply_count}</span>}
+                  {p.reply_count > 0 && <span className="shrink-0 text-xs text-accent"><Fi name="comment-dots" size={14} className="mr-1 align-[-0.15em]" />{p.reply_count}</span>}
                 </Link>
               </li>
             ))}
@@ -222,7 +222,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
               <h2 className="mt-2 font-serif text-xl font-bold">
                 {sel.name} <span className="text-sm font-normal text-muted">{c.members(membersOf(sel.id).length)}</span>
               </h2>
-              <p className="mt-0.5 text-xs text-muted">🔒 {c.onlyFamily}</p>
+              <p className="mt-0.5 text-xs text-muted"><Fi name="lock" size={14} className="mr-1 align-[-0.15em]" />{c.onlyFamily}</p>
               <ul className="mt-2 divide-y divide-line">
                 {sel.leader_id && byId.get(sel.leader_id) && (
                   <PersonRow p={byId.get(sel.leader_id)!} t={t} contact={showContacts && sel.leader_id !== userId} dm={canDm && sel.leader_id !== userId} />

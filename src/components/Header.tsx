@@ -4,6 +4,7 @@ import NavLinks from "./NavLinks";
 import InboxBadge from "./InboxBadge";
 import QuickMenu from "./QuickMenu";
 import QuickIcon from "./QuickIcon";
+import Fi from "./Fi";
 import { cookies } from "next/headers";
 import { menuKeys, pinnedItem, quickItems } from "@/lib/quick";
 import ScrollTop from "./ScrollTop";
@@ -48,9 +49,7 @@ export default async function Header({ profile, userId }: { profile: Profile; us
             aria-label={t.inbox.title}
             className="relative ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink/70 hover:border-accent/40"
           >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-            </svg>
+            <Fi name="comment-dots" size={16} />
             <InboxBadge initial={unread ?? 0} />
           </Link>
           {pinned && (
@@ -75,7 +74,7 @@ export default async function Header({ profile, userId }: { profile: Profile; us
   );
 }
 
-function PinnedButton({ item }: { item: { href: string; icon: string; label: string; external?: boolean; img?: string } }) {
+function PinnedButton({ item }: { item: { href: string; icon: string; label: string; external?: boolean; fi?: string } }) {
   const cls = "flex h-9 shrink-0 items-center gap-1 rounded-full border border-gold/40 bg-[#fbf4e6] px-2.5 text-xs font-semibold text-[#8a6223] hover:border-gold";
   const inner = (
     <>

@@ -1,3 +1,4 @@
+import Fi from "@/components/Fi";
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import type { Dict, Lang } from "@/lib/i18n";
@@ -28,15 +29,13 @@ export default function WeekListItem({ w, t, lang }: { w: WeekRow; t: Dict; lang
                 : "bg-accent-soft text-accent"
           }`}
         >
-          {w.service_type === "special"
-            ? `✨ ${t.service.short.special}`
-            : w.service_type === "gathering"
-              ? `🌱 ${t.service.short.gathering}`
-              : `⛪ ${t.service.short.sunday}`}
+          <Fi name={w.service_type === "special" ? "sparkles" : w.service_type === "gathering" ? "seedling" : "church"} size={11} className="mr-1 align-[-0.1em]" />
+          {w.service_type === "special" ? t.service.short.special : w.service_type === "gathering" ? t.service.short.gathering : t.service.short.sunday}
         </span>
         {w.praise && (
           <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-700">
-            {w.praise.kind === "afternoon" ? `🕑 ${t.service.short.afternoon}` : `🎶 ${t.service.short.praise}`}
+            <Fi name={w.praise.kind === "afternoon" ? "clock" : "music-alt"} size={11} className="mr-1 align-[-0.1em]" />
+            {w.praise.kind === "afternoon" ? t.service.short.afternoon : t.service.short.praise}
           </span>
         )}
       </p>
