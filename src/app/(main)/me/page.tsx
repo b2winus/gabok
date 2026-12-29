@@ -7,10 +7,15 @@ import { gradeOf } from "@/lib/types";
 import { getT } from "@/lib/i18n-server";
 import NotifySettings from "@/components/NotifySettings";
 import { prefsOf } from "@/lib/push";
+import FontSettings from "@/components/FontSettings";
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { pickFamily, pickSize } from "@/lib/display";
 
 export default async function MePage() {
   const { profile } = await requireMember();
   const { t } = await getT();
+  const c = await cookies();
   return (
     <div className="space-y-4">
       <h1 className="px-1 pt-2 font-serif text-2xl font-bold">
@@ -21,6 +26,11 @@ export default async function MePage() {
       </h1>
       <MyProfile profile={profile} />
       <NotifySettings initial={prefsOf((profile as unknown as { notify?: unknown }).notify)} />
+      <FontSettings initial={{ ff: pickFamily(c.get("ff")?.value), fs: pickSize(c.get("fs")?.value) }} />
+      <Link href="/install" className="card flex items-center justify-between gap-3 hover:bg-paper">
+        <span><span className="label block">📲 앱처럼 설치하기</span><span className="text-sm text-muted">아이폰 · 안드로이드 · PC 바로가기 만드는 법</span></span>
+        <span className="text-muted">›</span>
+      </Link>
       <section className="card flex items-center justify-between gap-3">
         <p className="label">{t.lang.title}</p>
         <LangSwitch full />

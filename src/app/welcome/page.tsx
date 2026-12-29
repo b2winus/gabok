@@ -5,6 +5,7 @@ import BibleRef from "@/components/BibleRef";
 import LangSwitch from "@/components/LangSwitch";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n-server";
+import { WinterBadge, WinterHero, isWinterSeason, newYearOf } from "@/components/WinterDecor";
 
 export const metadata: Metadata = {
   title: "가복청년 · 가라, 복이 되라",
@@ -24,7 +25,8 @@ export default async function WelcomePage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { t } = await getT();
+  const { t, lang } = await getT();
+  const winter = isWinterSeason();
   const w = t.welcome;
   const cta = user ? { href: "/", label: w.seeThisWeek } : { href: "/login", label: w.start };
 
@@ -36,7 +38,9 @@ export default async function WelcomePage() {
           <Hero priority position="47% 60%" tall="(max-width: 767px), (orientation: portrait)" tallPosition="50% 55%" />
           {/* 위쪽 하늘에 글씨가 잘 보이도록 */}
           <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#0b2621]/75 via-[#0b2621]/35 to-transparent" />
+          {winter && <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#1a2f4a]/35 to-transparent mix-blend-multiply" />}
         </div>
+        {winter && <WinterHero />}
         <div className="mx-auto w-full max-w-5xl px-6 pt-[max(1.5rem,env(safe-area-inset-top))] md:px-10">
           <div className="flex items-center justify-between gap-2 py-2 text-sm">
             <span className="font-serif font-bold tracking-wide">{t.appName}</span>
@@ -85,6 +89,7 @@ export default async function WelcomePage() {
               </span>
             ))}
           </p>
+          {winter && <WinterBadge lang={lang} year={newYearOf()} />}
           <div className="gabok-fade mt-8 flex justify-center gap-2" style={{ animationDelay: "0.7s" }}>
             <Link
               href={cta.href}
@@ -121,7 +126,7 @@ export default async function WelcomePage() {
             <BibleRef reference={w.reference} className="underline-offset-4 hover:underline" />
           </p>
           <p aria-hidden className="mt-3 text-center text-[#f3d9a4]/60">
-            ✦
+            {winter ? "❄ ✦ ❄" : "✦"}
           </p>
           <div className="mx-auto mt-8 max-w-2xl space-y-5 font-serif text-[17px] leading-9 md:text-xl md:leading-10">
             {t.verses.map((text, i) => (

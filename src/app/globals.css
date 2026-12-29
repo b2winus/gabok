@@ -145,3 +145,29 @@ body {
 }
 .gabok-sheet { animation: gabok-sheet-up 0.22s ease-out; }
 @media (prefers-reduced-motion: reduce) { .gabok-sheet { animation: none; } }
+
+/* 글꼴·크기 설정 (내 정보 → 화면 글꼴). 쿠키 fs/ff → <html data-fs data-ff> */
+html[data-fs="s"] { font-size: 93.75%; }
+html[data-fs="l"] { font-size: 112.5%; }
+html[data-fs="xl"] { font-size: 125%; }
+html[data-ff="gothic"] body { font-family: var(--font-nanumgothic), "Nanum Gothic", var(--font-sans); }
+html[data-ff="serif"] body { font-family: var(--font-serif); }
+html[data-ff="system"] body { font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", var(--font-bn-sans), sans-serif; }
+
+/* 겨울 장식 */
+@keyframes gabok-snowfall {
+  from { transform: translate3d(0, -2vh, 0); }
+  to { transform: translate3d(var(--drift, 0px), 105svh, 0); }
+}
+.gabok-snow { animation: gabok-snowfall linear infinite; will-change: transform; }
+@keyframes gabok-bulb {
+  0%, 100% { opacity: 1; box-shadow: 0 0 10px 2px currentColor; }
+  50% { opacity: 0.55; box-shadow: 0 0 3px 0 currentColor; }
+}
+.gabok-bulb { animation: gabok-bulb 2.4s ease-in-out infinite; }
+@keyframes gabok-star { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+.gabok-star { display: inline-block; animation: gabok-star 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .gabok-snow { animation-duration: 40s !important; }
+  .gabok-bulb, .gabok-star { animation: none; }
+}
