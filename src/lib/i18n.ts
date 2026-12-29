@@ -205,7 +205,7 @@ const ko = {
     close: "닫기",
     apps: { naver: "네이버 지도", kakao: "카카오맵", tmap: "티맵", google: "구글 지도", apple: "Apple 지도" },
   },
-  quick: { square: "광장", learn: "배움터", pinSet: "머리글 버튼 바꾸기", pinTitle: "머리글 버튼", pinHelp: "바로가기 메뉴 옆에 꺼내 둘 기능을 골라 주세요.", pinNone: "없음", title: "바로가기", finance: "재정청구", messages: "메시지", community: "공동체·기도", weeks: "지난 주보", post: "소식 올리기", font: "글꼴·크기", install: "앱 설치", top: "맨 위로", prayer: "기도제목", map: "오시는 길", calendar: "일정" },
+  quick: { edit: "편집", done: "완료", editHelp: "눌러서 메뉴에 보일 기능을 켜고 끄세요.", square: "광장", learn: "배움터", pinSet: "머리글 버튼 바꾸기", pinTitle: "머리글 버튼", pinHelp: "바로가기 메뉴 옆에 꺼내 둘 기능을 골라 주세요.", pinNone: "없음", title: "바로가기", finance: "재정청구", messages: "메시지", community: "공동체·기도", weeks: "지난 주보", post: "소식 올리기", font: "글꼴·크기", install: "앱 설치", top: "맨 위로", prayer: "기도제목", map: "오시는 길", calendar: "일정" },
   me: { title: "내 정보", directions: "오시는 길", logout: "로그아웃", grade: "등급" },
   service: {
     sunday: "주일예배",
@@ -468,7 +468,7 @@ const en: Dict = {
     close: "Close",
     apps: { naver: "Naver Map", kakao: "Kakao Map", tmap: "TMAP", google: "Google Maps", apple: "Apple Maps" },
   },
-  quick: { square: "Square", learn: "Learn", pinSet: "Change header button", pinTitle: "Header button", pinHelp: "Pick the shortcut shown next to the menu.", pinNone: "None", title: "Shortcuts", finance: "Expense claim", messages: "Messages", community: "Community", weeks: "Bulletins", post: "Post news", font: "Font & size", install: "Install app", top: "Back to top", prayer: "Prayers", map: "Directions", calendar: "Calendar" },
+  quick: { edit: "Edit", done: "Done", editHelp: "Tap to show or hide shortcuts.", square: "Square", learn: "Learn", pinSet: "Change header button", pinTitle: "Header button", pinHelp: "Pick the shortcut shown next to the menu.", pinNone: "None", title: "Shortcuts", finance: "Expense claim", messages: "Messages", community: "Community", weeks: "Bulletins", post: "Post news", font: "Font & size", install: "Install app", top: "Back to top", prayer: "Prayers", map: "Directions", calendar: "Calendar" },
   me: { title: "Me", directions: "Directions", logout: "Log out", grade: "Role" },
   service: {
     sunday: "Sunday Service",
@@ -729,7 +729,7 @@ const zh: Dict = {
     close: "关闭",
     apps: { naver: "Naver 地图", kakao: "Kakao 地图", tmap: "TMAP", google: "Google 地图", apple: "Apple 地图" },
   },
-  quick: { square: "广场", learn: "学习园地", pinSet: "更换顶部按钮", pinTitle: "顶部按钮", pinHelp: "选择显示在菜单旁的快捷功能。", pinNone: "无", title: "快捷方式", finance: "财务报销", messages: "消息", community: "团契·代祷", weeks: "往期周报", post: "发布消息", font: "字体·字号", install: "安装应用", top: "回到顶部", prayer: "代祷", map: "交通指南", calendar: "日程" },
+  quick: { edit: "编辑", done: "完成", editHelp: "点击以显示或隐藏快捷方式。", square: "广场", learn: "学习园地", pinSet: "更换顶部按钮", pinTitle: "顶部按钮", pinHelp: "选择显示在菜单旁的快捷功能。", pinNone: "无", title: "快捷方式", finance: "财务报销", messages: "消息", community: "团契·代祷", weeks: "往期周报", post: "发布消息", font: "字体·字号", install: "安装应用", top: "回到顶部", prayer: "代祷", map: "交通指南", calendar: "日程" },
   me: { title: "我的", directions: "交通指南", logout: "退出登录", grade: "身份" },
   service: {
     sunday: "主日崇拜",
@@ -990,7 +990,7 @@ const bn: Dict = {
     close: "বন্ধ করুন",
     apps: { naver: "Naver Map", kakao: "Kakao Map", tmap: "TMAP", google: "Google Maps", apple: "Apple Maps" },
   },
-  quick: { square: "চত্বর", learn: "শিক্ষা", pinSet: "উপরের বোতাম বদলান", pinTitle: "উপরের বোতাম", pinHelp: "মেনুর পাশে কোন শর্টকাট দেখাবে বেছে নিন।", pinNone: "কিছু না", title: "শর্টকাট", finance: "খরচের দাবি", messages: "বার্তা", community: "সম্প্রদায়", weeks: "বুলেটিন", post: "খবর দিন", font: "ফন্ট ও আকার", install: "অ্যাপ ইনস্টল", top: "উপরে যান", prayer: "প্রার্থনা", map: "পথনির্দেশ", calendar: "ক্যালেন্ডার" },
+  quick: { edit: "সম্পাদনা", done: "সম্পন্ন", editHelp: "দেখাতে বা লুকাতে চাপুন।", square: "চত্বর", learn: "শিক্ষা", pinSet: "উপরের বোতাম বদলান", pinTitle: "উপরের বোতাম", pinHelp: "মেনুর পাশে কোন শর্টকাট দেখাবে বেছে নিন।", pinNone: "কিছু না", title: "শর্টকাট", finance: "খরচের দাবি", messages: "বার্তা", community: "সম্প্রদায়", weeks: "বুলেটিন", post: "খবর দিন", font: "ফন্ট ও আকার", install: "অ্যাপ ইনস্টল", top: "উপরে যান", prayer: "প্রার্থনা", map: "পথনির্দেশ", calendar: "ক্যালেন্ডার" },
   me: { title: "আমার তথ্য", directions: "পথনির্দেশ", logout: "লগআউট", grade: "ভূমিকা" },
   service: {
     sunday: "রবিবারের আরাধনা",

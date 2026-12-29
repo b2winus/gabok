@@ -34,3 +34,10 @@ export function pinnedItem(items: QuickItem[], pin?: string) {
   if (pin === "none") return null;
   return items.find((i) => i.key === pin) ?? items.find((i) => i.key === "finance") ?? null;
 }
+
+/** 바로가기 메뉴 기본 항목 (쿠키 qm이 없을 때) */
+export const DEFAULT_MENU = ["finance", "calendar", "messages", "community", "weeks", "post", "font", "install", "me"];
+export function menuKeys(raw?: string) {
+  const keys = (raw ? decodeURIComponent(raw) : "").split(",").filter(Boolean);
+  return keys.length ? keys : DEFAULT_MENU;
+}

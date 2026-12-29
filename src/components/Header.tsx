@@ -5,7 +5,7 @@ import InboxBadge from "./InboxBadge";
 import QuickMenu from "./QuickMenu";
 import QuickIcon from "./QuickIcon";
 import { cookies } from "next/headers";
-import { pinnedItem, quickItems } from "@/lib/quick";
+import { menuKeys, pinnedItem, quickItems } from "@/lib/quick";
 import ScrollTop from "./ScrollTop";
 import { getT } from "@/lib/i18n-server";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -31,7 +31,9 @@ export default async function Header({ profile, userId }: { profile: Profile; us
   ];
   const q = t.quick;
   const quick = quickItems(profile, t);
-  const pinned = pinnedItem(quick, (await cookies()).get("pin")?.value);
+  const jar = await cookies();
+  const pinned = pinnedItem(quick, jar.get("pin")?.value);
+  const shown = menuKeys(jar.get("qm")?.value);
   return (
     <>
       <header className="sticky top-0 z-10 border-b border-line bg-paper/90 backdrop-blur">
@@ -54,7 +56,7 @@ export default async function Header({ profile, userId }: { profile: Profile; us
           {pinned && (
             <PinnedButton item={pinned} />
           )}
-          <QuickMenu items={quick} label={q.title} pinLabel={q.pinSet} />
+          <QuickMenu items={quick} shown={shown} label={q.title} pinLabel={q.pinSet} editLabel={q.edit} doneLabel={q.done} editHelp={q.editHelp} />
           <Link
             href="/me"
             aria-label={n.me}
