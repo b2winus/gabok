@@ -2,12 +2,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useI18n } from "@/components/I18nProvider";
+import QuickIcon from "./QuickIcon";
 
 function savePin(k: string) {
   document.cookie = `pin=${k}; path=/; max-age=31536000; samesite=lax`;
 }
 
-export default function PinSetting({ items, initial }: { items: { key: string; icon: string; label: string }[]; initial: string }) {
+export default function PinSetting({ items, initial }: { items: { key: string; icon: string; label: string; img?: string }[]; initial: string }) {
   const { t } = useI18n();
   const q = t.quick;
   const router = useRouter();
@@ -25,7 +26,7 @@ export default function PinSetting({ items, initial }: { items: { key: string; i
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {items.map((it) => (
           <button key={it.key} type="button" onClick={() => choose(it.key)} className={chip(pin === it.key)}>
-            <span aria-hidden>{it.icon}</span>{it.label}
+            <QuickIcon item={it} size={20} />{it.label}
           </button>
         ))}
         <button type="button" onClick={() => choose("none")} className={chip(pin === "none")}>✕ {q.pinNone}</button>

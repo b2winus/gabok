@@ -3,6 +3,7 @@ import { atLeast, type Profile } from "@/lib/types";
 import NavLinks from "./NavLinks";
 import InboxBadge from "./InboxBadge";
 import QuickMenu from "./QuickMenu";
+import QuickIcon from "./QuickIcon";
 import { cookies } from "next/headers";
 import { pinnedItem, quickItems } from "@/lib/quick";
 import ScrollTop from "./ScrollTop";
@@ -72,11 +73,11 @@ export default async function Header({ profile, userId }: { profile: Profile; us
   );
 }
 
-function PinnedButton({ item }: { item: { href: string; icon: string; label: string; external?: boolean } }) {
+function PinnedButton({ item }: { item: { href: string; icon: string; label: string; external?: boolean; img?: string } }) {
   const cls = "flex h-9 shrink-0 items-center gap-1 rounded-full border border-gold/40 bg-[#fbf4e6] px-2.5 text-xs font-semibold text-[#8a6223] hover:border-gold";
   const inner = (
     <>
-      <span aria-hidden>{item.icon}</span>
+      <QuickIcon item={item} size={18} />
       <span className="hidden sm:inline">{item.label}</span>
     </>
   );

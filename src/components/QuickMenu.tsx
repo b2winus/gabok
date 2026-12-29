@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import type { QuickItem } from "@/lib/quick";
+import QuickIcon from "./QuickIcon";
 
 /** 머리글의 ☰ 바로가기: 자주 쓰는 기능을 한 번에 */
 export default function QuickMenu({ items, label, pinLabel }: { items: QuickItem[]; label: string; pinLabel: string }) {
@@ -34,7 +35,7 @@ export default function QuickMenu({ items, label, pinLabel }: { items: QuickItem
             {items.map((it) => {
               const inner = (
                 <>
-                  <span className="text-2xl leading-none">{it.icon}</span>
+                  <QuickIcon item={it} size={30} />
                   <span className="mt-1.5 text-xs leading-tight">{it.label}</span>
                 </>
               );

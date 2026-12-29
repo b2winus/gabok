@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="#1F563D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 9.5C13.8 7.8 9.8 7.5 6 8.5V24C9.8 23 13.8 23.3 16 25V9.5Z" fill="#DCE6DF"/>
+  <path d="M16 9.5C18.2 7.8 22.2 7.5 26 8.5V24C22.2 23 18.2 23.3 16 25V9.5Z" fill="#FFFFFF"/>
+  <line x1="9.5" y1="13" x2="13" y2="13"/>
+  <line x1="9.5" y1="17" x2="13" y2="17"/>
+  <line x1="19" y1="13" x2="22.5" y2="13"/>
+  <line x1="19" y1="17" x2="22.5" y2="17"/>
+</svg>
