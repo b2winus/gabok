@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import WeekView from "@/components/WeekView";
+import WeekView, { guestSafe } from "@/components/WeekView";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth";
 import { atLeast } from "@/lib/types";
@@ -18,7 +18,7 @@ export default async function WeekPage({ params }: PageProps<"/weeks/[id]">) {
   return (
     <>
       <Link href="/weeks" className="text-sm text-muted">{t.week.back}</Link>
-      <WeekView week={normalizeWeek(data)} t={t} lang={lang} />
+      <WeekView week={guestSafe(normalizeWeek(data), !viewer)} t={t} lang={lang} guest={!viewer} />
     </>
   );
 }
