@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-export type QuickItem = { href: string; icon: string; label: string; sub?: string; external?: boolean };
+import type { QuickItem } from "@/lib/quick";
 
 /** 머리글의 ☰ 바로가기: 자주 쓰는 기능을 한 번에 */
-export default function QuickMenu({ items, label }: { items: QuickItem[]; label: string }) {
+export default function QuickMenu({ items, label, pinLabel }: { items: QuickItem[]; label: string; pinLabel: string }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -46,6 +46,7 @@ export default function QuickMenu({ items, label }: { items: QuickItem[]; label:
               );
             })}
           </div>
+          <Link href="/me#pin" onClick={() => setOpen(false)} className="mt-1 block rounded-xl px-2 py-2 text-center text-xs text-muted hover:bg-paper">📌 {pinLabel}</Link>
         </div>
       )}
     </div>
