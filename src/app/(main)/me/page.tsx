@@ -35,6 +35,10 @@ export default async function MePage() {
         <span><span className="label flex items-center gap-1.5"><Fi name="receipt" size={14} /> 재정청구서 올리기</span><span className="text-sm text-muted">영수증과 함께 구글폼으로 청구해요 (새 창)</span></span>
         <span className="text-muted">↗</span>
       </a>
+      <Link href="/?guide=1" className="card flex items-center justify-between gap-3 hover:bg-paper">
+        <span><span className="label flex items-center gap-1.5"><Fi name="interrogation" size={14} /> 사용법 다시 보기</span><span className="text-sm text-muted">처음 가입했을 때 나온 안내를 다시 봐요</span></span>
+        <span className="text-muted">›</span>
+      </Link>
       <Link href="/install" className="card flex items-center justify-between gap-3 hover:bg-paper">
         <span><span className="label flex items-center gap-1.5"><Fi name="mobile-notch" size={14} /> 앱처럼 설치하기</span><span className="text-sm text-muted">아이폰 · 안드로이드 · PC 바로가기 만드는 법</span></span>
         <span className="text-muted">›</span>

@@ -1,6 +1,8 @@
 import { FINANCE_FORM } from "@/lib/links";
 import QuickIcon from "@/components/QuickIcon";
 import Fi from "@/components/Fi";
+import Onboarding from "@/components/Onboarding";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import WeekView, { guestSafe } from "@/components/WeekView";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -101,6 +103,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const name = viewer ? viewer.profile.nickname || viewer.profile.name : "";
   const { t, lang } = await getT();
   const sp = await searchParams;
+  const showGuide = !!viewer && ((await cookies()).get("onb")?.value !== "1" || sp.guide === "1");
   const supabase = createAdminClient();
 
   // 주일예배 주보와 가복청년 전체모임 주보를 각각 최신 것으로
@@ -131,7 +134,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   if (!sunday && !gathering && !special) {
     return (
       <>
-        <Greeting name={name} t={t} />
+        {showGuide && <Onboarding name={name} />}
+      <Greeting name={name} t={t} />
       {!viewer && (
         <Link href="/login" className="mb-4 flex items-center gap-3 rounded-2xl border border-accent/30 bg-accent-soft/50 px-4 py-3 text-sm">
           <span className="flex-1">{t.guest.banner}</span>
