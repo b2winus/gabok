@@ -1,7 +1,8 @@
+import { FINANCE_FORM } from "@/lib/links";
 import Link from "next/link";
 import WeekView, { guestSafe } from "@/components/WeekView";
 import { createAdminClient } from "@/lib/supabase/server";
-import { normalizeWeek, type ServiceType } from "@/lib/types";
+import { atLeast, normalizeWeek, type ServiceType } from "@/lib/types";
 import { getViewer } from "@/lib/auth";
 import Greeting from "@/components/Greeting";
 import { getT } from "@/lib/i18n-server";
@@ -67,6 +68,29 @@ function pickSpecial<T extends { service_date: string | null }>(rows: T[], today
 async function Sermons() {
   const videos = await latestSermons();
   return videos.length ? <SermonVideos videos={videos} channelUrl={CHANNEL_URL} /> : null;
+}
+
+function HomeQuick({ t, youth, prayer }: { t: Dict; youth: boolean; prayer: boolean }) {
+  const q = t.quick;
+  const items = [
+    { href: FINANCE_FORM, icon: "🧾", label: q.finance, ext: true },
+    ...(youth ? [{ href: "/calendar", icon: "📅", label: q.calendar }] : []),
+    { href: "/inbox", icon: "💬", label: q.messages },
+    ...(prayer ? [{ href: "#prayer", icon: "🙏", label: q.prayer }] : []),
+    { href: "/me#map", icon: "📍", label: q.map },
+  ];
+  return (
+    <nav aria-label={q.title} className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0">
+      {items.map((it) => {
+        const cls = "flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-2 text-sm hover:border-accent/40 active:bg-accent-soft";
+        return it.ext ? (
+          <a key={it.href} href={it.href} target="_blank" rel="noopener noreferrer" className={cls}><span aria-hidden>{it.icon}</span>{it.label}</a>
+        ) : (
+          <Link key={it.href} href={it.href} className={cls}><span aria-hidden>{it.icon}</span>{it.label}</Link>
+        );
+      })}
+    </nav>
+  );
 }
 
 export default async function Home({ searchParams }: PageProps<"/">) {
@@ -148,6 +172,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <span className="btn shrink-0 px-3 py-1.5 text-xs">{t.guest.join}</span>
         </Link>
       )}
+      {viewer && <HomeQuick t={t} youth={atLeast(viewer.profile, "youth")} prayer={normalizeWeek(data).prayer_requests.length > 0} />}
       <Suspense>
         <Sermons />
       </Suspense>

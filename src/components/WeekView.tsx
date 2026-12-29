@@ -184,7 +184,7 @@ export default function WeekView({ week, t, lang, guest = false }: { week: Week;
             </section>
           )}
           {!guest && week.prayer_requests.length > 0 && (
-            <section className="card">
+            <section id="prayer" className="card scroll-mt-20">
               <p className="label">{t.week.prayer}</p>
               <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-7">
                 {week.prayer_requests.map((p, i) => (

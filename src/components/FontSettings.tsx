@@ -21,7 +21,7 @@ export default function FontSettings({ initial }: { initial: { ff: FontFamily; f
   }
   const chip = (on: boolean) => `rounded-xl border px-3 py-2 text-sm ${on ? "border-accent bg-accent-soft font-semibold text-accent" : "border-line bg-white"}`;
   return (
-    <section className="card space-y-3">
+    <section id="font" className="card scroll-mt-20 space-y-3">
       <p className="label">{t.title}</p>
       <div>
         <p className="mb-1.5 text-sm text-muted">{t.font}</p>

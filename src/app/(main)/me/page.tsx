@@ -39,7 +39,7 @@ export default async function MePage() {
         <p className="label">{t.lang.title}</p>
         <LangSwitch full />
       </section>
-      <section className="card space-y-2">
+      <section id="map" className="card scroll-mt-20 space-y-2">
         <p className="label">{t.me.directions}</p>
         <p className="text-sm">{t.church} · {t.churchAddress}</p>
         <MapLink place="보성교회" address="서울 용산구 장문로 68-12 보성교회" className="btn-ghost w-full" />
