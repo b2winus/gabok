@@ -1,4 +1,5 @@
 "use client";
+import Fi from "@/components/Fi";
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -73,7 +74,7 @@ export default function LessonForm({ initial, id }: { initial: LessonInput; id?:
       {!id && (
         <details className="rounded-xl bg-accent-soft/50 p-3" open>
           <summary className="cursor-pointer list-none text-sm font-semibold text-accent [&::-webkit-details-marker]:hidden">
-            📋 다른 곳에 쓴 글 붙여넣고 자동으로 정리하기
+            <Fi name="clipboard" size={14} className="mr-1 align-[-0.15em]" />다른 곳에 쓴 글 붙여넣고 자동으로 정리하기
           </summary>
           <textarea
             className="input mt-2 min-h-40 bg-white"

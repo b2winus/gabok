@@ -1,4 +1,5 @@
 "use client";
+import Fi from "@/components/Fi";
 
 import RichText from "@/components/Embeds";
 import { useState, useTransition } from "react";
@@ -146,7 +147,7 @@ export default function FamilyPosts({
           <PostForm familyId={familyId} initial={blank(kind)} onDone={() => setOpen(false)} />
         ) : (
           <button type="button" className="btn-ghost mt-3 w-full py-2" onClick={() => setOpen(true)}>
-            ✎ {newLabel}
+            <Fi name="edit" size={14} className="mr-1 align-[-0.15em]" />{newLabel}
           </button>
         ))}
       <ul className="mt-2 divide-y divide-line">

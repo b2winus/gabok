@@ -1,3 +1,4 @@
+import Fi from "@/components/Fi";
 import Reactions from "@/components/Reactions";
 import Link from "next/link";
 import BibleRef from "@/components/BibleRef";
@@ -26,7 +27,7 @@ export default function WeekView({ week, t, lang, guest = false }: { week: Week;
   const twoCol = hasSermon || questions.length > 0 || !!week.praise;
   const gathering = week.service_type === "gathering";
   const special = week.service_type === "special";
-  const icon = special ? "✨" : gathering ? "🌱" : "⛪";
+  const icon = special ? "sparkles" : gathering ? "seedling" : "church";
   const label = special ? t.service.special : gathering ? t.service.gathering : t.service.sunday;
   const note = special
     ? [t.service.specialNote, formatTime(week.service_time, lang)].filter(Boolean).join(" · ")
@@ -41,7 +42,7 @@ export default function WeekView({ week, t, lang, guest = false }: { week: Week;
             special ? "bg-rose-50 text-rose-700" : gathering ? "bg-gold/15 text-[#8a6224]" : "bg-accent-soft text-accent"
           }`}
         >
-          {icon} {label}
+          <Fi name={icon} size={14} className="mr-1 align-[-0.15em]" />{label}
           <span className="font-normal opacity-75">· {note}</span>
         </p>
         <div className="mt-1 flex items-start gap-2">
@@ -180,7 +181,7 @@ export default function WeekView({ week, t, lang, guest = false }: { week: Week;
           {guest && week.prayer_requests.length > 0 && (
             <section className="card">
               <p className="label">{t.week.prayer}</p>
-              <p className="mt-2 text-sm text-muted">🔒 {t.guest.prayerLocked}</p>
+              <p className="mt-2 text-sm text-muted"><Fi name="lock" size={14} className="mr-1 align-[-0.15em]" />{t.guest.prayerLocked}</p>
             </section>
           )}
           {!guest && week.prayer_requests.length > 0 && (
@@ -269,12 +270,12 @@ export function AnnouncementList({
                         href={`/calendar?view=day&date=${a.start_date}`}
                         className="text-accent underline underline-offset-2"
                       >
-                        🗓 {a.when}
+                        <Fi name="calendar" size={14} className="mr-1 align-[-0.15em]" />{a.when}
                       </Link>
                     ) : (
-                      <span>🗓 {a.when}</span>
+                      <span><Fi name="calendar" size={14} className="mr-1 align-[-0.15em]" />{a.when}</span>
                     ))}
-                  {a.contact && <span>☎ {a.contact}</span>}
+                  {a.contact && <span><Fi name="phone-call" size={14} className="mr-1 align-[-0.15em]" />{a.contact}</span>}
                 </p>
               )}
               {linkDates && a.start_date && !a.when && (
@@ -300,7 +301,7 @@ export function AnnouncementList({
                   href={`/calendar?view=day&date=${a.start_date}`}
                   className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent hover:bg-accent hover:text-white"
                 >
-                  🗓 {Number(a.start_date.slice(5, 7))}/
+                  <Fi name="calendar" size={14} className="mr-1 align-[-0.15em]" />{Number(a.start_date.slice(5, 7))}/
                   {Number(a.start_date.slice(8))}
                   {a.time && ` ${a.time}`}
                 </Link>
@@ -340,8 +341,7 @@ function PraiseCard({ praise, t, lang }: { praise: NonNullable<Week["praise"]>; 
   return (
     <section className="card relative overflow-hidden border-gold/40 bg-gradient-to-b from-[#fbf3e3] to-white">
       <span aria-hidden className="absolute -right-6 -top-6 text-7xl opacity-10">
-        ♪
-      </span>
+        <Fi name="music-alt" size={14} className="mr-1 align-[-0.15em]" />      </span>
       <p className="label">{praise.kind === "praise" ? `🎶 ${t.service.praise}` : `🕑 ${t.service.afternoon}`}</p>
       <p className="mt-1 text-xs text-muted">
         {[formatDate(praise.date || null, lang), praise.kind === "praise" ? t.service.praiseNote : praise.time].filter(Boolean).join(" · ")}
@@ -377,7 +377,7 @@ function DutiesCard({ duties, t }: { duties: Week["duties"]; t: Dict }) {
     .filter((g) => g.items.length);
   return (
     <section className="card">
-      <p className="label">🙌 {t.service.duties}</p>
+      <p className="label"><Fi name="hand-holding-heart" size={14} className="mr-1 align-[-0.15em]" />{t.service.duties}</p>
       <div className={`mt-2 grid gap-4 ${groups.length > 1 ? "sm:grid-cols-2" : ""}`}>
         {groups.map((g) => (
           <div key={g.when}>

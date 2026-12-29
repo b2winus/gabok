@@ -1,4 +1,5 @@
 "use client";
+import Fi from "@/components/Fi";
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -69,7 +70,7 @@ export default function EventForm({ initial, id, back }: { initial: EventInput; 
       {!id && (
         <details className="group rounded-xl bg-accent-soft/50 p-3" open>
           <summary className="cursor-pointer list-none text-sm font-semibold text-accent [&::-webkit-details-marker]:hidden">
-            📋 카톡 공지 붙여넣고 자동으로 채우기
+            <Fi name="clipboard" size={14} className="mr-1 align-[-0.15em]" />카톡 공지 붙여넣고 자동으로 채우기
           </summary>
           <textarea
             className="input mt-2 min-h-32 bg-white"

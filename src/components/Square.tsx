@@ -1,4 +1,5 @@
 "use client";
+import Fi from "@/components/Fi";
 
 import Reactions from "@/components/Reactions";
 
@@ -162,7 +163,7 @@ export function PostCard({ p }: { p: SquareView }) {
       </div>
       {p.deleted ? <p className="text-sm italic text-muted">{t.square.deleted}</p> : <p className="line-clamp-6 whitespace-pre-line break-words leading-7">{p.body}</p>}
       <p className="text-sm text-accent">
-        💬 {t.square.replies(p.reply_count)}
+        <Fi name="comment-dots" size={14} className="mr-1 align-[-0.15em]" />{t.square.replies(p.reply_count)}
         {p.reply_count > 0 && <span className="ml-2 text-xs text-muted">· <Ago iso={p.last_at} /></span>}
       </p>
     </Link>
@@ -242,7 +243,7 @@ export function Thread({ root, replies, me, isAdmin }: { root: SquareView; repli
       </article>
 
       <section className="card">
-        <p className="label">💬 {t.square.replies(replies.filter((r) => !r.deleted).length)}</p>
+        <p className="label"><Fi name="comment-dots" size={14} className="mr-1 align-[-0.15em]" />{t.square.replies(replies.filter((r) => !r.deleted).length)}</p>
         {top.length > 0 && <ul className="-mt-1 mb-4">{top.map((r) => node(r, 1))}</ul>}
         <div className={top.length ? "border-t border-line pt-3" : "mt-3"}>
           <Composer parentId={root.id} compact placeholder={t.square.replyPlaceholder} />

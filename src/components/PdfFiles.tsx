@@ -1,4 +1,5 @@
 "use client";
+import Fi from "@/components/Fi";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -18,8 +19,7 @@ export default function PdfFiles({ files }: { files: LessonFile[] }) {
       {files.map((f) => (
         <div key={f.url} className="flex items-center gap-3 rounded-2xl border border-line bg-paper/60 p-3">
           <button type="button" onClick={() => setOpen(f)} className="flex h-12 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-xl shadow-sm" aria-label={t.learn.read}>
-            📄
-          </button>
+            <Fi name="file-pdf" size={14} className="mr-1 align-[-0.15em]" />          </button>
           <div className="min-w-0 flex-1">
             <button type="button" onClick={() => setOpen(f)} className="line-clamp-2 text-left font-semibold leading-snug">
               {f.name.replace(/\.pdf$/i, "")}
@@ -210,7 +210,7 @@ function PdfViewer({ file, onClose }: { file: LessonFile; onClose: () => void })
           <>
             {mode === "flip" && (
               <button type="button" onClick={() => setZoom((z) => !z)} className={`rounded-full px-2.5 py-1 ${zoom ? "bg-white text-neutral-900" : "bg-white/10"}`}>
-                🔍 {t.learn.zoom}
+                <Fi name="search" size={14} className="mr-1 align-[-0.15em]" />{t.learn.zoom}
               </button>
             )}
             <button

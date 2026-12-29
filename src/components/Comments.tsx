@@ -1,4 +1,5 @@
 "use client";
+import Fi from "@/components/Fi";
 
 import Reactions from "@/components/Reactions";
 
@@ -41,7 +42,7 @@ export default function Comments({ target, items, me, isAdmin = false }: { targe
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-3 text-sm text-accent">
-        💬 {t.comments.write}
+        <Fi name="comment-dots" size={14} className="mr-1 align-[-0.15em]" />{t.comments.write}
       </button>
     );
 

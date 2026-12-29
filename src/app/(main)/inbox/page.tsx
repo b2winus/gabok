@@ -1,3 +1,4 @@
+import Fi from "@/components/Fi";
 import Link from "next/link";
 import { requireMember } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -44,7 +45,7 @@ export default async function InboxPage() {
   return (
     <div className="space-y-4 pt-2">
       <div className="flex items-center justify-between px-1">
-        <h1 className="font-serif text-2xl font-bold">💬 {t.inbox.title}</h1>
+        <h1 className="font-serif text-2xl font-bold"><Fi name="comment-dots" size={14} className="mr-1 align-[-0.15em]" />{t.inbox.title}</h1>
         <NewMessage />
       </div>
       <NotifySettings compact initial={prefsOf((profile as unknown as { notify?: unknown }).notify)} />

@@ -1,4 +1,5 @@
 "use client";
+import Fi from "@/components/Fi";
 
 import { useState, useTransition } from "react";
 import { useI18n } from "@/components/I18nProvider";
@@ -155,12 +156,12 @@ export default function PrayerBoard({
   const formProps = { people, defaultRecipient, hasFamily };
   return (
     <section className="card">
-      <p className="label">🙏 {c.prayer}</p>
+      <p className="label"><Fi name="hands-heart" size={14} className="mr-1 align-[-0.15em]" />{c.prayer}</p>
       {open ? (
         <PrayerForm {...formProps} onDone={() => setOpen(false)} />
       ) : (
         <button type="button" className="btn-ghost mt-3 w-full py-2" onClick={() => setOpen(true)}>
-          ✎ {c.newPrayer}
+          <Fi name="edit" size={14} className="mr-1 align-[-0.15em]" />{c.newPrayer}
         </button>
       )}
       <ul className="mt-2 divide-y divide-line">

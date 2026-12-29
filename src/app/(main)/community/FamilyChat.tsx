@@ -1,4 +1,5 @@
 "use client";
+import Fi from "@/components/Fi";
 
 import Reactions from "@/components/Reactions";
 
@@ -86,8 +87,8 @@ export default function FamilyChat({
   return (
     <section className="card flex flex-col p-0">
       <div className="border-b border-line px-5 py-3">
-        <p className="label">💬 {c.chat}</p>
-        <p className="mt-0.5 text-xs text-muted">🔒 {c.chatPrivate}</p>
+        <p className="label"><Fi name="comment-dots" size={14} className="mr-1 align-[-0.15em]" />{c.chat}</p>
+        <p className="mt-0.5 text-xs text-muted"><Fi name="lock" size={14} className="mr-1 align-[-0.15em]" />{c.chatPrivate}</p>
       </div>
       <div
         ref={box}
