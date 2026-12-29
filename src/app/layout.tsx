@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Nanum_Myeongjo, Noto_Sans_Bengali, Noto_Serif_Bengali } from "next/font/google";
+import { Nanum_Gothic, Nanum_Myeongjo, Noto_Sans_Bengali, Noto_Serif_Bengali } from "next/font/google";
 import "./globals.css";
 import { getLang } from "@/lib/i18n-server";
 import { I18nProvider } from "@/components/I18nProvider";
+import { cookies } from "next/headers";
+import { pickFamily, pickSize } from "@/lib/display";
 
 const myeongjo = Nanum_Myeongjo({
   weight: ["400", "700", "800"],
@@ -11,6 +13,8 @@ const myeongjo = Nanum_Myeongjo({
   display: "swap",
   variable: "--font-myeongjo",
 });
+
+const nanumGothic = Nanum_Gothic({ weight: ["400", "700", "800"], subsets: ["latin"], preload: false, display: "swap", variable: "--font-nanumgothic" });
 
 // 벵골어 글꼴: 벵골어 글자가 있을 때만 내려받음 (unicode-range)
 const bnSans = Noto_Sans_Bengali({ subsets: ["bengali"], weight: ["400", "600", "700"], preload: false, display: "swap", variable: "--font-bn-sans" });
@@ -38,8 +42,11 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const lang = await getLang();
+  const c = await cookies();
+  const fs = pickSize(c.get("fs")?.value);
+  const ff = pickFamily(c.get("ff")?.value);
   return (
-    <html lang={lang} className={`h-full antialiased ${myeongjo.variable} ${bnSans.variable} ${bnSerif.variable}`}>
+    <html lang={lang} data-fs={fs} data-ff={ff} className={`h-full antialiased ${myeongjo.variable} ${nanumGothic.variable} ${bnSans.variable} ${bnSerif.variable}`}>
       <body className="min-h-full">
         <I18nProvider lang={lang}>{children}</I18nProvider>
       </body>

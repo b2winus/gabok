@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { PUBLIC_BIBLE_PATHS } from "@/lib/bible-versions";
 
 // 성경 본문은 저작권이 자유로운 번역본만 로그인 없이 (ESV·新译本은 회원만)
-const PUBLIC_PATHS = ["/login", "/auth", "/welcome", ...PUBLIC_BIBLE_PATHS];
+const PUBLIC_PATHS = ["/login", "/install", "/auth", "/welcome", ...PUBLIC_BIBLE_PATHS];
 // 비회원도 둘러볼 수 있는 화면: 첫 화면(이번 주 주보)·지난 주보·소식
 const OPEN_PATHS = ["/weeks", "/news"];
 

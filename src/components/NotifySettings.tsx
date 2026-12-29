@@ -87,7 +87,7 @@ export default function NotifySettings({ initial, compact = false }: { initial: 
   return (
     <section className="card space-y-3">
       <p className="label">🔔 {n.title}</p>
-      {state === "ios-home" && <p className="text-sm text-ink/80">{n.iosHome}</p>}
+      {state === "ios-home" && <p className="text-sm text-ink/80">{n.iosHome} <a href="/install" className="text-accent underline">📲 설치 방법</a></p>}
       {state === "unsupported" && <p className="text-sm text-muted">{n.unsupported}</p>}
       {state === "denied" && <p className="text-sm text-ink/80">{n.denied}</p>}
       {state === "off" && (
