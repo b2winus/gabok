@@ -210,8 +210,8 @@ const ko = {
   service: {
     sunday: "주일예배",
     sundayNote: "11시 · 본예배 (청년·장년 함께)",
-    gathering: "가복청년 전체모임",
-    gatheringNote: "1시 20분",
+    gathering: "가복청년",
+    gatheringNote: "1시 20분 · 전체모임",
     praise: "청년찬양예배",
     praiseNote: "1시 20분 · 오후예배 (청년·장년 함께)",
     all: "전체",
